@@ -282,6 +282,8 @@ void Game::update(const InputFrame& in, float dt) {
         if (placeHeld_) tryPlace();
         placeTap_ = false;
         if (mining) tryMine(dt); else mineProgress_ *= 0.80f;
+        stepLift_ *= 0.86f;
+        if (stepLift_ < 0.004f) stepLift_ = 0.0f;
     } else {
         if (freeCam) { /* photo mode: camera driven from outside */ }
         mineProgress_ = 0;
@@ -324,7 +326,7 @@ void Game::physics(float dt) {
     bool ground0 = onGround_;      // grounded state from the frame start, used by the step-up test
     auto boxHits = [&](float px, float py, float pz) {
         int x0 = (int)floorf(px - hw), x1 = (int)floorf(px + hw);
-        int y0 = (int)floorf(py + 0.02f), y1 = (int)floorf(py + ht - 0.02f);
+        int y0 = (int)floorf(py + 0.001f), y1 = (int)floorf(py + ht - 0.02f);
         int z0 = (int)floorf(pz - hw), z1 = (int)floorf(pz + hw);
         for (int y = y0; y <= y1; ++y)
             for (int x = x0; x <= x1; ++x)
@@ -372,6 +374,20 @@ void Game::physics(float dt) {
     };
 
     onGround_ = false;
+    // resting on a block: cancel gravity so the camera does not sink a couple of centimetres
+    // and get snapped back every few frames (that read as the character vibrating on the spot)
+    {
+        int fy = (int)floorf(camPos.y - 0.02f);
+        int ax = (int)floorf(camPos.x - hw + 0.06f), bx = (int)floorf(camPos.x + hw - 0.06f);
+        int az = (int)floorf(camPos.z - hw + 0.06f), bz = (int)floorf(camPos.z + hw - 0.06f);
+        bool support = world.solid(ax, fy, az) || world.solid(bx, fy, az) ||
+                       world.solid(ax, fy, bz) || world.solid(bx, fy, bz);
+        if (support && vy_ <= 0.0f) {
+            vy_ = 0.0f;
+            camPos.y = (float)fy + 1.0f;
+            onGround_ = true;
+        }
+    }
     tryMove(wish.x * speed * dt, vy_ * dt, wish.z * speed * dt);
     if (!onGround_) fallV_ = std::max(fallV_, -vy_);
     if (onGround_) { bobT_ += dt * len(wish) * 3.2f; fallV_ = 0; }
@@ -436,8 +452,6 @@ void Game::respawn() {
 // ---------------------------------------------------------------- render
 void Game::render(Renderer& r, float time) {
     layout();
-    stepLift_ *= 0.86f;
-    if (stepLift_ < 0.004f) stepLift_ = 0.0f;
     float bobPh = bobT_ * 2.2f;
     float bobY = sinf(bobPh * 2.0f) * 0.040f * walkSpd_;
     float bobX = sinf(bobPh) * 0.026f * walkSpd_;

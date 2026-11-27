@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "0.2.4",
+  "versionCode": 5,
+  "versionName": "0.2.5",
   "apkUrl": "https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/StarIsle.apk",
-  "notes": "Camera sensitivity slider, mine-while-dragging fix, no camera roll, better collision"
+  "notes": "Standing still no longer vibrates: gravity is cancelled while a block supports you, and the step-up offset eases out in update instead of render"
 }
