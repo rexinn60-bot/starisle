@@ -16,6 +16,8 @@ public:
     void drawSky(const M4& invVP, V3 cam, float time, float spin = 0.0f);
     void drawWorld(const M4& vp, V3 cam, float time);
     void drawHighlight(int x, int y, int z, const M4& vp, float progress, int nx, int ny, int nz);
+    // a small textured cube in the world: dropped items bobbing on the ground
+    void drawBlockItem(const M4& vp, V3 c, float size, int tile, float spin, float time);
 
     // ---- 2D ui (pixel coords, y down)
     void uiBegin(int w, int h);
@@ -56,6 +58,7 @@ private:
     GLuint atlas_ = 0, uiTex_ = 0, whiteTex_ = 0, cjkTex_ = 0, crackTex_ = 0;
     int cjkCols_ = 16, cjkRows_ = 0;
     GLuint skyVao_ = 0, skyVbo_ = 0, lineVao_ = 0, lineVbo_ = 0, uiVao_ = 0, uiVbo_ = 0;
+    GLuint itemVao_ = 0, itemVbo_ = 0;
     GLuint quadVao_ = 0, quadVbo_ = 0, progQuad_ = 0;
     GLint qVP_ = -1, qTex_ = -1;
     std::vector<float> uiVerts_;

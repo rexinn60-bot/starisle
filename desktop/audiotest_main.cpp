@@ -1,6 +1,7 @@
 // audiotest_main.cpp — offline check of the synth/mixer: writes a wav and prints levels.
 #include "audio.h"
 #include <cstdio>
+#include <cstdlib>
 #include <cmath>
 #include <vector>
 
@@ -9,7 +10,7 @@ int main(int argc, char** argv) {
     Audio a;
     a.init();
     int sr = a.sampleRate();
-    int frames = sr * 6;
+    int frames = sr * (argc > 2 ? atoi(argv[2]) : 6);
     std::vector<float> buf((size_t)frames * 2, 0.0f);
 
     // schedule: click at 0.2s, two steps at 0.5/0.9, break at 1.6s, place at 2.6s, click at 3.0s

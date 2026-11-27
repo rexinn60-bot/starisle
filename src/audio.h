@@ -28,6 +28,7 @@ public:
     void blockBreak(float hardness);    // break a block
     void place();                       // put a block down
     void splash();                      // soft whoosh when the logo appears / leaves
+    void pickup();                      // item picked up off the ground
 
     // pulls one stereo block; used by the device callback and by the wav-dump test
     void mix(float* interleavedStereo, int frames);
@@ -39,7 +40,7 @@ public:
 private:
     struct Sample { std::vector<float> pcm; };
     struct Voice { int bank = -1; int idx = 0; float pos = 0, rate = 1.0f, gain = 0.0f; bool loop = false; bool live = false; };
-    enum { B_CLICK = 0, B_STEP, B_BREAK, B_PLACE, B_WHOOSH, B_COUNT };
+    enum { B_CLICK = 0, B_STEP, B_BREAK, B_PLACE, B_WHOOSH, B_PICK, B_COUNT };
 
     void buildBank();
     void startVoice(int bank, float gain, float rate, bool loop);
@@ -51,7 +52,7 @@ private:
 
     int sr_ = 44100;
     std::vector<Sample> bank_;
-    std::vector<float> music_;          // 12 s seamless pad loop
+    std::vector<float> music_;          // 24 s seamless lonely-melody loop
     float musicPos_ = 0.0f;
     std::vector<Voice> voices_;
     float musicVol_ = 0.62f, sfxVol_ = 0.88f, stepVol_ = 0.80f;

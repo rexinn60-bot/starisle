@@ -406,6 +406,41 @@ int main(int argc, char** argv) {
         check("mining throws shards", hs.g.world.get(19, 32, 26) == B_AIR && hs.g.parts_.size() >= 8, buf);
     }
 
+    // 25b) a broken block becomes a drop on the ground and is collected by walking over it
+    {
+        int invBefore = hs.g.inv[B_REGOLITH];
+        hs.g.drops_.clear();
+        for (int x = 10; x < 26; ++x) for (int z = 20; z < 32; ++z) {
+            for (int y = 31; y < 40; ++y) hs.g.world.set(x, y, z, B_AIR);
+            hs.g.world.set(x, 30, z, B_REGOLITH);
+        }
+        hs.g.world.set(19, 32, 26, B_REGOLITH);
+        hs.g.world.markAllDirty();
+        hs.g.camPos = v3(19.5f, 31.0f, 30.6f);       // 4 blocks away: too far to vacuum it up
+        hs.g.yaw = 0.0f; hs.g.pitch = 0.0f;
+        hs.g.vy_ = 0; hs.g.onGround_ = true;
+        hs.g.mineHeld_ = true;
+        for (int i = 0; i < 120 && hs.g.world.get(19, 32, 26) != B_AIR; ++i) hs.frame();
+        hs.g.mineHeld_ = false;
+        for (int i = 0; i < 80; ++i) hs.frame();
+        int dropped = (int)hs.g.drops_.size();
+        bool landed = dropped > 0 && hs.g.drops_[0].rest;
+        int invMid = hs.g.inv[B_REGOLITH];
+        snprintf(buf, sizeof buf, "drops=%d landed=%d inv %d->%d", dropped, (int)landed, invBefore, invMid);
+        check("broken block drops an item", dropped == 1 && landed && invMid == invBefore, buf);
+
+        // now walk to it: the pickup is automatic, no button
+        if (dropped > 0) {
+            V3 dp = hs.g.drops_[0].p;
+            hs.g.camPos = v3(dp.x, dp.y - 0.85f, dp.z);
+            hs.g.vy_ = 0; hs.g.onGround_ = true;
+            for (int i = 0; i < 12; ++i) hs.frame();
+            int invAfter = hs.g.inv[B_REGOLITH];
+            snprintf(buf, sizeof buf, "inv %d->%d drops=%d", invMid, invAfter, (int)hs.g.drops_.size());
+            check("walking over the drop picks it up", invAfter == invMid + 1 && hs.g.drops_.empty(), buf);
+        }
+    }
+
     // 26) title screen: three rows, continue starts the game
     {
         Harness hm2;
@@ -436,14 +471,16 @@ int main(int argc, char** argv) {
     }
 
 
-    // 28) the boot splash owns the first ~2.6 s, then the title screen appears
+    // 28) the boot splash owns the first four seconds, then the title screen appears
     {
         static Game gp;
         gp.init(hs.w, hs.h, dir, true);
         bool splash0 = (gp.screen_ == SC_SPLASH);
-        for (int i = 0; i < 200; ++i) gp.update(InputFrame(), 1.0f / 60.0f);
-        snprintf(buf, sizeof buf, "boot screen=%d splash=%d after_menu=%d", (int)gp.screen_, (int)splash0, (int)gp.screen_);
-        check("boot shows the splash then the title", splash0 && gp.screen_ == SC_MENU, buf);
+        for (int i = 0; i < 190; ++i) gp.update(InputFrame(), 1.0f / 60.0f);   // 3.1 s: still the logo
+        bool stillLogo = (gp.screen_ == SC_SPLASH);
+        for (int i = 0; i < 60; ++i) gp.update(InputFrame(), 1.0f / 60.0f);    // 4.1 s: title
+        snprintf(buf, sizeof buf, "boot splash=%d at3s=%d screen=%d", (int)splash0, (int)stillLogo, (int)gp.screen_);
+        check("boot shows the splash then the title", splash0 && stillLogo && gp.screen_ == SC_MENU, buf);
     }
 
     // 29) the pack opens with the bag button and can refill the selected slot

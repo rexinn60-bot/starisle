@@ -153,72 +153,68 @@ int main(int argc, char** argv) {
     float bagx = 0, bagy = 0;
     float minex = 0, miney = 0;
     float musicX = 0, musicY = 0, layX = 0, layY = 0, backX = 0, backY = 0;
+    float glideYaw = 0, glidePitch = 0;
 
     float t = 0;
     for (int f = 0; f < N; ++f) {
         InputFrame in; in.width = W; in.height = H;
         auto ev = [&](int type, int id, float x, float y) { TouchEvent e; e.type = type; e.id = id; e.x = x; e.y = y; in.touches.push_back(e); };
 
-        // ---- 0.0-1.5 s: the logo fades in, holds, and a tap cuts it short
-        if (f == 78) { ev(0, 1, 0.5f, 0.5f); ev(2, 1, 0.5f, 0.5f); }
-        // ---- 1.5-2.4 s: title screen
-        if (f == 96) center(BTN_CONTINUE, chinx, chiny);
-        if (f == 118) { ev(0, 2, chinx, chiny); }
-        if (f == 124) {
+        // ---- 0.0-2.5 s: the logo breathes in, holds, then a tap cuts it short
+        if (f == 150) { ev(0, 1, 0.5f, 0.5f); ev(2, 1, 0.5f, 0.5f); }
+        // ---- 2.5-3.0 s: title screen
+        if (f == 160) center(BTN_CONTINUE, chinx, chiny);
+        if (f == 172) ev(0, 2, chinx, chiny);
+        if (f == 178) {
             ev(2, 2, chinx, chiny);
             center(BTN_BAG, bagx, bagy);
             center(BTN_MINE, minex, miney);
             center(BTN_SET, sigx, sigy);
         }
-        // ---- 2.6-3.6 s: walk to the terrace wall
-        if (f == 160) ev(0, 3, 0.186f, 0.814f);
-        if (f == 161) ev(1, 3, 0.186f, 0.814f);
-        if (f > 161 && f <= 198) { float u = (f - 161) / 37.0f; ev(1, 3, 0.186f, 0.814f - 0.098f * u); }
-        if (f == 199) ev(2, 3, 0.186f, 0.716f);
-        // ---- 3.6-4.9 s: hold 挖 on the rock, shards fly, thumb still pans
-        if (f == 212) ev(0, 4, minex, miney);
-        if (f > 226 && f <= 262) { float u = (f - 226) / 36.0f; ev(1, 4, minex - 0.038f * u, miney + 0.030f * u); }
-        if (f == 263) ev(1, 4, minex, miney);
-        if (f == 282) ev(2, 4, minex, miney);
-        // ---- 4.9-5.9 s: open the pack, put a block into the selected slot, close
-        if (f == 294 && bagx > 0) { ev(0, 5, bagx, bagy); ev(2, 5, bagx, bagy); }
-        if (f == 306) {
-            float cx2, cy2;
-            if (center(BTN_INV_BASE + (int)B_CRYSTAL - 1, cx2, cy2)) { ev(0, 6, cx2, cy2); ev(2, 6, cx2, cy2); }
+        // ---- 3.0 s: build a clean yard for the demo so the drop lands where we walk
+        if (f == 190) {
+            const int AY = 34;
+            for (int x = 22; x <= 42; ++x)
+                for (int z = 30; z <= 50; ++z) {
+                    for (int y = AY + 1; y < AY + 6 && y < WSY; ++y) game.world.set(x, y, z, B_AIR);
+                    game.world.set(x, AY, z, B_REGOLITH);
+                }
+            game.world.set(32, AY + 1, 40, B_CRYSTAL);       // 4 m straight ahead
+            game.world.set(31, AY + 1, 40, B_ICE);           // and a neighbour, for the wall look
+            game.world.set(33, AY + 1, 40, B_ICE);
+            game.world.markAllDirty();
+            game.camPos = v3(32.5f, (float)AY + 1.0f, 44.5f);
+            game.vy_ = 0; game.onGround_ = true;
+            game.setLook(0.0f, -0.27f);
         }
-        if (f == 330 && backX == 0) { center(BTN_INV_CLOSE, backX, backY); }
-        if (f == 334 && backX > 0) { ev(0, 7, backX, backY); ev(2, 7, backX, backY); }
-        // ---- 5.9-7.3 s: settings sheet: drag the music fader down, then jump into layout editing
-        if (f == 344 && sigx > 0) { ev(0, 8, sigx, sigy); ev(2, 8, sigx, sigy); }
-        if (f == 356) {
-            game.layout();
-            // the layout button lives on the settings sheet, it is hit-tested by rect not by id
-            layX = (game.setLayX_ + game.setLayW_ * 0.5f) / W;
-            layY = (game.setLayY_ + game.setLayH_ * 0.5f) / H;
-            musicX = (game.setTrackX_ + game.setTrackW_ * 0.62f) / W;
-            musicY = (game.setTrackY_ + game.setTrackGap_) / H;
+        // ---- 3.3-4.0 s: walk up to the terrace wall
+        if (f == 210) ev(0, 3, 0.25f, 0.60f);      // small nudge forward, then let go
+        if (f > 210 && f <= 226) { float u = (f - 210) / 16.0f; ev(1, 3, 0.25f, 0.60f - 0.05f * u); }
+        if (f == 227) ev(2, 3, 0.25f, 0.55f);
+        // ---- 4.2-5.3 s: hold 挖, the block breaks and its drop tumbles out, thumb still pans
+        if (f == 252) ev(0, 4, minex, miney);
+        if (f > 266 && f <= 303) { float u = (f - 266) / 37.0f; ev(1, 4, minex - 0.038f * u, miney + 0.030f * u); }
+        if (f == 304) ev(1, 4, minex, miney);
+        if (f == 322) ev(2, 4, minex, miney);
+        // ---- 5.4-6.6 s: walk over the drop, it snaps into the bag with a pickup chirp
+        if (f == 330) ev(0, 5, 0.186f, 0.814f);
+        if (f > 330 && f <= 356) { float u = (f - 330) / 26.0f; ev(1, 5, 0.186f, 0.814f - 0.16f * u); }
+        if (f == 357) ev(2, 5, 0.186f, 0.654f);
+        // ---- 6.6-7.8 s: open the pack, look at the stacks, then close it
+        if (f == 400 && bagx > 0) { ev(0, 6, bagx, bagy); ev(2, 6, bagx, bagy); }
+        if (f == 430) { float cx2, cy2; if (center(BTN_INV_BASE + (int)B_CRYSTAL - 1, cx2, cy2)) { ev(0, 7, cx2, cy2); ev(2, 7, cx2, cy2); } }
+        if (f == 448 && backX == 0) center(BTN_INV_CLOSE, backX, backY);
+        if (f == 452 && backX > 0) { ev(0, 8, backX, backY); ev(2, 8, backX, backY); }
+        // ---- 7.9-10.6 s: tilt up, glide past Neptune and over to the ringed one
+        if (f == 470 || f == 700) { glideYaw = game.yaw; glidePitch = game.pitch; }
+        if (f > 470 && f <= 520) {
+            float u = smooth01((f - 470) / 50.0f);
+            game.setLook(glideYaw + (-0.17f - glideYaw) * u, glidePitch + (0.40f - glidePitch) * u);
         }
-        if (f == 364) ev(0, 9, musicX, musicY);
-        if (f > 364 && f <= 384) { float u = (f - 364) / 20.0f; ev(1, 9, musicX - 0.22f * u, musicY); }
-        if (f == 385) ev(2, 9, musicX - 0.22f, musicY);
-        if (f == 398 && layX > 0) { ev(0, 10, layX, layY); ev(2, 10, layX, layY); }
-        // ---- 7.3-8.6 s: drag the jump button up-left, save, done
-        if (f == 410) {
-            float jx, jy;
-            if (center(BTN_JUMP, jx, jy)) { ev(0, 11, jx, jy); }
+        if (f > 700 && f <= 760) {
+            float u = smooth01((f - 700) / 60.0f);
+            game.setLook(glideYaw + (0.92f - glideYaw) * u, glidePitch + (0.42f - glidePitch) * u);
         }
-        if (f > 410 && f <= 448) { float u = (f - 410) / 38.0f; ev(1, 11, 0.86f - 0.10f * u, 0.50f - 0.08f * u); }
-        if (f == 449) ev(2, 11, 0.76f, 0.42f);
-        if (f == 462) { float sx, sy; if (center(BTN_LAY_SAVE, sx, sy)) { ev(0, 12, sx, sy); ev(2, 12, sx, sy); } }
-        if (f == 492) { float dx, dy; if (center(BTN_LAY_DONE, dx, dy)) { ev(0, 13, dx, dy); ev(2, 13, dx, dy); } }
-        // ---- 8.6-11 s: back in the world, look around and dig once more
-        if (f == 520) ev(0, 14, 0.60f, 0.45f);
-        if (f > 520 && f <= 556) { float u = (f - 520) / 36.0f; ev(1, 14, 0.60f + 0.18f * u, 0.45f - 0.10f * u); }
-        if (f == 557) ev(2, 14, 0.78f, 0.35f);
-        if (f == 586) { float mx2, my2; if (center(BTN_MINE, mx2, my2)) { ev(0, 15, mx2, my2); } }
-        if (f > 600 && f <= 640) { float u = (f - 600) / 40.0f; ev(1, 15, 0.86f - 0.03f * u, 0.62f - 0.02f * u); }
-        if (f == 660) ev(2, 15, 0.83f, 0.60f);
-
         game.update(in, 1.0f / 60.0f);
 
         // pull one frame worth of audio out of the same mixer the phone uses

@@ -120,7 +120,25 @@ int main(int argc, char** argv) {
     if (getenv("SAVES")) game.savesOpen_ = true;
     if (getenv("SETTINGS")) game.settingsOpen_ = true;
     if (getenv("INV")) game.invOpen_ = true;
+    if (getenv("DROP")) {
+        // a few freshly broken blocks lying on the ground in front of the camera
+        game.setLook(-0.10f, -0.22f);
+        float gy = (float)game.world.topAt((int)game.camPos.x, (int)game.camPos.z - 3) + 0.2f;
+        const uint8_t kinds[3] = {B_REGOLITH, B_CRYSTAL, B_ICE};
+        for (int i = 0; i < 3; ++i) {
+            Drop d;
+            d.p = v3(game.camPos.x - 0.9f + 0.8f * (float)i, gy, game.camPos.z - 2.6f);
+            d.blk = kinds[i]; d.rest = true; d.t = 0.5f * (float)i; d.spin = 0.8f + 0.5f * (float)i;
+            game.drops_.push_back(d);
+        }
+    }
     if (getenv("LAYOUT")) { game.layoutEdit_ = true; game.lox_[1] = -60; game.loy_[1] = -40; }
+    if (getenv("SKY")) { game.setLook(-0.166f, 0.433f); game.hideHud = true; }   // Neptune
+    if (getenv("SKY2")) { game.setLook(0.916f, 0.435f); game.hideHud = true; }  // Saturn
+    if (getenv("SKYN") || getenv("SKYS")) {
+        game.freeCam = true; game.hideHud = true; game.camPos.y += 70;
+        game.setLook(getenv("SKYS") ? 0.916f : -0.166f, getenv("SKYS") ? 0.435f : 0.433f);
+    }
     game.layout();
 
     float t = 0, lo = 1e9f, hi = -1e9f;

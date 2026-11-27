@@ -482,7 +482,7 @@ void Game::update(const InputFrame& in, float dt) {
 
     if (screen_ == SC_SPLASH) {
         splashT_ += dt;
-        if (splashT_ > 2.6f) { screen_ = SC_MENU; splashT_ = 0; audio_.splash(); }
+        if (splashT_ > 4.0f) { screen_ = SC_MENU; splashT_ = 0; audio_.splash(); }
         return;
     }
 
@@ -490,6 +490,7 @@ void Game::update(const InputFrame& in, float dt) {
         // title screen: no physics, no mining, no autosave - just the turning sky
         menuT_ += dt;
         updateParts(dt);
+        updateDrops(dt);
         for (Ptr& p : ptrs_) p.t += dt;
         return;
     }
@@ -509,6 +510,7 @@ void Game::update(const InputFrame& in, float dt) {
         stepLift_ *= 0.86f;
         if (stepLift_ < 0.004f) stepLift_ = 0.0f;
         updateParts(dt);
+        updateDrops(dt);
     } else {
         if (freeCam) { /* photo mode: camera driven from outside */ }
         mineProgress_ = 0;
@@ -659,6 +661,54 @@ void Game::survival(float dt) {
     if (hp <= 0) { dead = true; sayId(S_DEAD); }
 }
 
+void Game::drawDrops(Renderer& r) {
+    float time = clockT_;
+    for (const Drop& d : drops_) {
+        if (d.p.y < -4.0f) continue;
+        int tile = blockDef(d.blk).top;
+        float bob = 0.12f + 0.05f * sinf(d.t * 2.0f + d.spin);
+        float s = 0.32f;
+        r.drawBlockItem(vp_, v3(d.p.x, d.p.y + bob, d.p.z), s, tile, d.spin, time);
+    }
+}
+
+void Game::updateDrops(float dt) {
+    const float gravity = 9.0f;
+    V3 pc = v3(camPos.x, camPos.y + 0.85f, camPos.z);
+    for (size_t i = 0; i < drops_.size();) {
+        Drop& d = drops_[i];
+        d.t += dt;
+        d.spin += dt * 1.1f;
+        if (!d.rest) {
+            d.vy -= gravity * dt;
+            if (d.vy < -16.0f) d.vy = -16.0f;
+            d.p.y += d.vy * dt;
+            if (d.vy <= 0.0f) {
+                int bx = (int)floorf(d.p.x), bz = (int)floorf(d.p.z);
+                int by = (int)floorf(d.p.y - 0.21f);
+                if (by >= 0 && by < WSY && world.solid(bx, by, bz)) {
+                    d.p.y = (float)(by + 1) + 0.22f;
+                    d.vy = 0.0f;
+                    d.rest = true;
+                }
+            }
+            if (d.p.y < -8.0f) { drops_.erase(drops_.begin() + i); continue; }
+        }
+        // pickup: walk within 1.5 m, no button needed
+        if (d.t > 0.30f) {
+            float dx = d.p.x - pc.x, dy = d.p.y - pc.y, dz = d.p.z - pc.z;
+            if (dx * dx + dy * dy + dz * dz < 1.5f * 1.5f) {
+                uint8_t b = d.blk;
+                if (b > 0 && b < B_COUNT) inv[b] = std::min(255, inv[b] + 1);
+                audio_.pickup();
+                drops_.erase(drops_.begin() + i);
+                continue;
+            }
+        }
+        ++i;
+    }
+}
+
 void Game::tryMine(float dt) {
     if (!aim.hit) return;
     uint8_t b = world.get(aim.x, aim.y, aim.z);
@@ -670,7 +720,20 @@ void Game::tryMine(float dt) {
         world.markDirtyAround(aim.x, aim.y, aim.z);
         burstParts(aim.x, aim.y, aim.z, b);
         audio_.blockBreak(blockDef(b).hardness);
-        inv[b] = std::min(255, inv[b] + 1);
+        // the block becomes a physical item on the ground; the player has to go and get it
+        {
+            uint32_t seed = (uint32_t)(aim.x * 73856093 ^ aim.y * 19349663 ^ aim.z * 83492791) + (uint32_t)(clockT_ * 1000.0f);
+            auto frand = [&]() { seed = seed * 1664525u + 1013904223u; return (float)((seed >> 8) & 0xffff) / 65535.0f; };
+            Drop d;
+            d.p = v3((float)aim.x + 0.5f + (frand() - 0.5f) * 0.30f,
+                     (float)aim.y + 0.62f,
+                     (float)aim.z + 0.5f + (frand() - 0.5f) * 0.30f);
+            d.blk = b;
+            d.vy = 1.35f + frand() * 0.85f;
+            d.spin = frand() * 6.28f;
+            d.t = 0.0f;
+            if (drops_.size() < 96) drops_.push_back(d);
+        }
         mineProgress_ = 0;
         flashT_ = 0.08f;
     }
@@ -747,6 +810,7 @@ void Game::render(Renderer& r, float time) {
             if (mp > 0.02f) r.drawCrack(aim.x, aim.y, aim.z, vp, mp, aim.nx, aim.ny, aim.nz);
         }
     }
+    if (!hideHud) drawDrops(r);
     if (!hideHud) {
         if (screen_ == SC_MENU) drawMenu(r);
         else drawHud(r);      // the pack / layout sheets are painted inside the same ui batch
@@ -918,10 +982,10 @@ void Game::drawMenu(Renderer& r) {
             textCenterS(r, cx, ty, px, t, 0.86f, 0.80f, 0.62f, 0.95f, u);
         }
         // plain build tag bottom-right, minecraft style; the play hint has no place on a menu
-        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.2"), h_ - 34 * u, 1.6f * u,
-                 "STARISLE  v0.3.2", 0.05f, 0.05f, 0.06f, 0.9f);
-        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.2"), h_ - 36 * u, 1.6f * u,
-                 "STARISLE  v0.3.2", 0.62f, 0.66f, 0.72f, 0.9f);
+        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.3"), h_ - 34 * u, 1.6f * u,
+                 "STARISLE  v0.3.3", 0.05f, 0.05f, 0.06f, 0.9f);
+        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.3"), h_ - 36 * u, 1.6f * u,
+                 "STARISLE  v0.3.3", 0.62f, 0.66f, 0.72f, 0.9f);
     }
 
     if (savesOpen_) {
@@ -1155,8 +1219,8 @@ void Game::drawSplash(Renderer& r) {
     float cx = w_ * 0.5f, cy = h_ * 0.5f;
     float t = splashT_;
     float a = 1.0f;
-    if (t < 0.95f) a = t / 0.95f;                       // fade in
-    else if (t > 2.05f) a = clampf((2.6f - t) / 0.55f, 0, 1);   // fade out
+    if (t < 1.50f) a = t / 1.50f;                       // slow fade in
+    else if (t > 2.90f) a = clampf((4.0f - t) / 1.05f, 0, 1);   // slow fade out
     a = a * a * (3.0f - 2.0f * a);                      // smoothstep
 
     r.uiBegin(w_, h_);
@@ -1174,8 +1238,8 @@ void Game::drawSplash(Renderer& r) {
     textCenterS(r, cx, cy + 78 * u, 7.0f * u, T(lang, S_TITLE), 0.97f, 0.98f, 1.0f, a, u);
     textCenterS(r, cx, cy + 152 * u, 2.0f * u, "S T A R I S L E   C O.", 0.66f, 0.74f, 0.86f, a, u);
 
-    if (t > 1.2f) {
-        float blink = 0.55f + 0.45f * sinf((t - 1.2f) * 5.0f);
+    if (t > 2.30f) {
+        float blink = 0.55f + 0.45f * sinf((t - 2.30f) * 5.0f);
         textCenterS(r, cx, h_ - 64 * u, 1.9f * u, T(lang, S_TAP_START), 0.80f, 0.84f, 0.90f, a * blink, u);
     }
     r.uiEnd();

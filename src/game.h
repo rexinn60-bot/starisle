@@ -26,6 +26,8 @@ enum Screen { SC_SPLASH = 0, SC_MENU, SC_PLAY };
 enum LayElem { LE_JOY = 0, LE_JUMP, LE_MINE, LE_PLACE, LE_BAG, LE_COUNT };
 
 struct Part { V3 p, v; float life = 0, maxLife = 1, size = 0.10f, r = 1, g = 1, b = 1; };
+// a broken block that tumbles out of the wall and sits on the ground until the player walks over it
+struct Drop { V3 p; float vy = 0, t = 0, spin = 0, lift = 0; uint8_t blk = 0; bool rest = false; };
 
 struct Btn { float x, y, w, h; int id; std::string label; };
 
@@ -77,6 +79,7 @@ public:
     bool hasSave_ = false;
     float menuT_ = 0;
     std::vector<Part> parts_;
+    std::vector<Drop> drops_;
     M4 vp_ = m4Identity();           // current view-projection, the particle layer projects with it
 
     static const int kHotbar[9];
@@ -107,6 +110,8 @@ private:
     void startGame(bool load);
     void burstParts(int x, int y, int z, uint8_t blk);
     void updateParts(float dt);
+    void updateDrops(float dt);
+    void drawDrops(Renderer& r);
     void saveWorld();
     void loadWorld();
     bool blockedAt(float x, float y, float z) const;
