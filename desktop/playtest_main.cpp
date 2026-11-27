@@ -22,6 +22,9 @@ struct Harness {
         g.update(in, 1.0f / 60.0f);
     }
     void tap(float nx, float ny) { touch(1, 0, nx, ny); touch(1, 2, nx, ny); frame(); }
+    void tapMove(float nx, float ny, float nx2, float ny2) {
+        touch(1, 0, nx, ny); touch(1, 1, nx2, ny2); touch(1, 2, nx2, ny2); frame();
+    }
 };
 
 static int countSolid(Game& g) {
@@ -197,14 +200,22 @@ int main(int argc, char** argv) {
         check("space keeps rotating", hs.g.skySpin - spin0 > 0.012f, buf);
     }
 
-    // 7c) language switch re-labels the HUD
+    // 7c) language switch lives on the title screen now (no EN button in game any more)
     {
         int lang0 = hs.g.lang;
+        bool inGameEn = false;
+        for (const Btn& b : hs.g.buttons()) if (b.id == BTN_LANG) inGameEn = true;
+        hs.g.screen_ = SC_MENU;
+        hs.g.savesOpen_ = false;
+        hs.g.settingsOpen_ = false;
+        hs.g.layout();
         const Btn* lb = nullptr;
         for (const Btn& b : hs.g.buttons()) if (b.id == BTN_LANG) lb = &b;
         if (lb) hs.tap((lb->x + lb->w * 0.5f) / hs.w, (lb->y + lb->h * 0.5f) / hs.h);
-        snprintf(buf, sizeof buf, "lang %d -> %d, EDIT slot label '%s'", lang0, hs.g.lang, hs.g.buttons()[1].label.c_str());
-        check("language toggle", hs.g.lang != lang0, buf);
+        snprintf(buf, sizeof buf, "title-only EN button: inGame=%d, lang %d -> %d", (int)inGameEn, lang0, hs.g.lang);
+        check("language toggle only on the title screen", !inGameEn && hs.g.lang != lang0, buf);
+        hs.g.screen_ = SC_PLAY;
+        hs.g.layout();
     }
 
     // 8) low gravity jump lifts the player off the ground
@@ -422,6 +433,79 @@ int main(int argc, char** argv) {
         for (const Btn& b : hs.g.buttons()) if (b.id >= BTN_SLOT_BASE) ++slots;
         snprintf(buf, sizeof buf, "slots=%d sel=%d", slots, hs.g.sel);
         check("hotbar has nine slots", slots == 9, buf);
+    }
+
+
+    // 28) the boot splash owns the first ~2.6 s, then the title screen appears
+    {
+        static Game gp;
+        gp.init(hs.w, hs.h, dir, true);
+        bool splash0 = (gp.screen_ == SC_SPLASH);
+        for (int i = 0; i < 200; ++i) gp.update(InputFrame(), 1.0f / 60.0f);
+        snprintf(buf, sizeof buf, "boot screen=%d splash=%d after_menu=%d", (int)gp.screen_, (int)splash0, (int)gp.screen_);
+        check("boot shows the splash then the title", splash0 && gp.screen_ == SC_MENU, buf);
+    }
+
+    // 29) the pack opens with the bag button and can refill the selected slot
+    {
+        hs.g.screen_ = SC_PLAY;
+        hs.g.invOpen_ = false;
+        hs.g.hotbar_[2] = B_ICE;
+        hs.g.layout();
+        const Btn* bag = nullptr;
+        for (const Btn& b : hs.g.buttons()) if (b.id == BTN_BAG) bag = &b;
+        bool opened = false;
+        if (bag) { hs.tap((bag->x + bag->w * 0.5f) / hs.w, (bag->y + bag->h * 0.5f) / hs.h); opened = hs.g.invOpen_; }
+        hs.g.sel = 2;
+        hs.g.layout();
+        const Btn* cell = nullptr;
+        for (const Btn& b : hs.g.buttons()) if (b.id == BTN_INV_BASE + (int)B_GLASS - 1) cell = &b;
+        if (cell) hs.tap((cell->x + cell->w * 0.5f) / hs.w, (cell->y + cell->h * 0.5f) / hs.h);
+        snprintf(buf, sizeof buf, "bag open=%d slot2 %d -> %d", (int)opened, (int)B_ICE, (int)hs.g.hotbar_[2]);
+        check("backpack refills a hotbar slot", opened && hs.g.hotbar_[2] == B_GLASS, buf);
+        hs.g.invOpen_ = false;
+        hs.g.layout();
+    }
+
+    // 30) layout edit: dragging the jump button moves it and the offset is written to prefs.txt
+    {
+        float x0 = 0;
+        const Btn* jb = nullptr;
+        for (const Btn& b : hs.g.buttons()) if (b.id == BTN_JUMP) jb = &b;
+        if (jb) x0 = jb->x;
+        hs.g.layoutEdit_ = true;
+        hs.g.layout();
+        const Btn* jb2 = nullptr;
+        for (const Btn& b : hs.g.buttons()) if (b.id == BTN_JUMP) jb2 = &b;
+        float cx0 = jb2 ? (jb2->x + jb2->w * 0.5f) / hs.w : 0.9f;
+        float cy0 = jb2 ? (jb2->y + jb2->h * 0.5f) / hs.h : 0.7f;
+        float x1 = 0;
+        if (jb2) {
+            hs.tapMove(cx0, cy0, cx0 - 0.08f, cy0 - 0.05f);
+            const Btn* jb3 = nullptr;
+            for (const Btn& b : hs.g.buttons()) if (b.id == BTN_JUMP) jb3 = &b;
+            if (jb3) x1 = jb3->x;
+        }
+        bool saved = false;
+        FILE* pf = fopen((std::string(dir) + "/prefs.txt").c_str(), "r");
+        if (pf) { char ln[128]; while (fgets(ln, sizeof ln, pf)) if (strstr(ln, "lay 1")) saved = true; fclose(pf); }
+        snprintf(buf, sizeof buf, "jump x %.1f -> %.1f, written=%d", x0, x1, (int)saved);
+        check("layout drag reshapes + saves", x1 < x0 - 20 && saved, buf);
+        hs.g.layoutEdit_ = false;
+        hs.g.layout();
+    }
+
+    // 31) the mixer actually produces sound when a button is clicked
+    {
+        float peak = 0;
+        for (int i = 0; i < 40; ++i) {
+            hs.g.audio_.click();
+            float blk[256 * 2];
+            hs.g.audio_.mix(blk, 256);
+            for (int k = 0; k < 256; ++k) peak = fmaxf(peak, fabsf(blk[k * 2]));
+        }
+        snprintf(buf, sizeof buf, "peak %.3f", peak);
+        check("button clicks make sound", peak > 0.05f, buf);
     }
 
     printf("\n%d passed, %d failed\n", gPass, gFail);

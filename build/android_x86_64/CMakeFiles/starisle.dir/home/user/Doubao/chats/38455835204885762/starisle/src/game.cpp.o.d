@@ -702,4 +702,8 @@ CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/ga
   /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/GLES3/gl3.h \
   /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/GLES3/gl3platform.h \
   /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/KHR/khrplatform.h \
-  /home/user/Doubao/chats/38455835204885762/starisle/android/cpp/../../src/lang.h
+  /home/user/Doubao/chats/38455835204885762/starisle/android/cpp/../../src/lang.h \
+  /home/user/Doubao/chats/38455835204885762/starisle/android/cpp/../../src/audio.h \
+  /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/aaudio/AAudio.h \
+  /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/stdbool.h \
+  /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include/stdbool.h

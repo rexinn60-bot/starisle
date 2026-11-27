@@ -1,5 +1,7 @@
 file(REMOVE_RECURSE
   "CMakeFiles/starisle.dir/link.d"
+  "CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o"
+  "CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o.d"
   "CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/game.cpp.o"
   "CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/game.cpp.o.d"
   "CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/renderer.cpp.o"

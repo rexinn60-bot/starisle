@@ -114,10 +114,24 @@ CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/ga
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/game.cpp.s"
 	/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=x86_64-none-linux-android26 --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/user/Doubao/chats/38455835204885762/starisle/src/game.cpp -o CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/game.cpp.s
 
+CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o: CMakeFiles/starisle.dir/flags.make
+CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o: /home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp
+CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o: CMakeFiles/starisle.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o"
+	/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=x86_64-none-linux-android26 --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o -MF CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o.d -o CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o -c /home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp
+
+CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.i"
+	/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=x86_64-none-linux-android26 --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp > CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.i
+
+CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.s"
+	/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=x86_64-none-linux-android26 --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp -o CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.s
+
 CMakeFiles/starisle.dir/jni_main.cpp.o: CMakeFiles/starisle.dir/flags.make
 CMakeFiles/starisle.dir/jni_main.cpp.o: /home/user/Doubao/chats/38455835204885762/starisle/android/cpp/jni_main.cpp
 CMakeFiles/starisle.dir/jni_main.cpp.o: CMakeFiles/starisle.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/starisle.dir/jni_main.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/starisle.dir/jni_main.cpp.o"
 	/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=x86_64-none-linux-android26 --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/starisle.dir/jni_main.cpp.o -MF CMakeFiles/starisle.dir/jni_main.cpp.o.d -o CMakeFiles/starisle.dir/jni_main.cpp.o -c /home/user/Doubao/chats/38455835204885762/starisle/android/cpp/jni_main.cpp
 
 CMakeFiles/starisle.dir/jni_main.cpp.i: cmake_force
@@ -131,7 +145,7 @@ CMakeFiles/starisle.dir/jni_main.cpp.s: cmake_force
 CMakeFiles/starisle.dir/home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c.o: CMakeFiles/starisle.dir/flags.make
 CMakeFiles/starisle.dir/home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c.o: /home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c
 CMakeFiles/starisle.dir/home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c.o: CMakeFiles/starisle.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object CMakeFiles/starisle.dir/home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building C object CMakeFiles/starisle.dir/home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c.o"
 	/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --target=x86_64-none-linux-android26 --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/starisle.dir/home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c.o -MF CMakeFiles/starisle.dir/home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c.o.d -o CMakeFiles/starisle.dir/home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c.o -c /home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c
 
 CMakeFiles/starisle.dir/home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c.i: cmake_force
@@ -147,6 +161,7 @@ starisle_OBJECTS = \
 "CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/world.cpp.o" \
 "CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/renderer.cpp.o" \
 "CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/game.cpp.o" \
+"CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o" \
 "CMakeFiles/starisle.dir/jni_main.cpp.o" \
 "CMakeFiles/starisle.dir/home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c.o"
 
@@ -156,12 +171,13 @@ starisle_EXTERNAL_OBJECTS =
 libstarisle.so: CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/world.cpp.o
 libstarisle.so: CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/renderer.cpp.o
 libstarisle.so: CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/game.cpp.o
+libstarisle.so: CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o
 libstarisle.so: CMakeFiles/starisle.dir/jni_main.cpp.o
 libstarisle.so: CMakeFiles/starisle.dir/home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c.o
 libstarisle.so: CMakeFiles/starisle.dir/build.make
 libstarisle.so: CMakeFiles/starisle.dir/compiler_depend.ts
 libstarisle.so: CMakeFiles/starisle.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Linking CXX shared library libstarisle.so"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Linking CXX shared library libstarisle.so"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/starisle.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

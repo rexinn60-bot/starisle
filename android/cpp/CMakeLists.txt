@@ -10,6 +10,7 @@ add_library(starisle SHARED
         ../../src/world.cpp
         ../../src/renderer.cpp
         ../../src/game.cpp
+        ../../src/audio.cpp
         jni_main.cpp
         ${ANDROID_NDK}/sources/android/native_app_glue/android_native_app_glue.c)
 
@@ -18,4 +19,4 @@ target_include_directories(starisle PRIVATE
         ${ANDROID_NDK}/sources/android/native_app_glue)
 target_compile_options(starisle PRIVATE -O2 -fno-exceptions -fno-rtti -Wall)
 target_link_options(starisle PRIVATE "-Wl,-u,ANativeActivity_onCreate")
-target_link_libraries(starisle android log EGL GLESv3)
+target_link_libraries(starisle android log EGL GLESv3 aaudio)

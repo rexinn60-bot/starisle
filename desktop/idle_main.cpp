@@ -116,8 +116,12 @@ int main(int argc, char** argv) {
     game.setLook(-0.10f, -0.55f);      // slight down-tilt: nearby blocks make any jitter obvious
     game.o2 = 100; game.hp = 100;
     game.screen_ = getenv("MENU") ? SC_MENU : SC_PLAY;
+    if (getenv("SPLASH")) { game.screen_ = SC_SPLASH; game.splashT_ = 1.2f; }
     if (getenv("SAVES")) game.savesOpen_ = true;
     if (getenv("SETTINGS")) game.settingsOpen_ = true;
+    if (getenv("INV")) game.invOpen_ = true;
+    if (getenv("LAYOUT")) { game.layoutEdit_ = true; game.lox_[1] = -60; game.loy_[1] = -40; }
+    game.layout();
 
     float t = 0, lo = 1e9f, hi = -1e9f;
     for (int f = 0; f < N; ++f) {

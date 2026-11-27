@@ -2,6 +2,7 @@
 #include "game.h"
 #include <cstdarg>
 #include <cstdlib>
+#include <cstring>
 
 const int Game::kHotbar[9] = {B_REGOLITH, B_ROCK, B_ICE, B_CRYSTAL, B_METAL, B_LAMP, B_O2GEN, B_GLASS, B_STRUT};
 
@@ -31,11 +32,18 @@ void Game::init(int w, int h, const char* saveDir, bool touch) {
     inv[B_LAMP] = 4;
     inv[B_O2GEN] = 1;
     loadPrefs();
+    for (int i = 0; i < 9; ++i) hotbar_[i] = (uint8_t)kHotbar[i];
     spawn();
     std::string sp2 = dir_ + "/world.sisl";
     FILE* sf = fopen(sp2.c_str(), "rb");
     if (sf) { hasSave_ = true; fclose(sf); }
-    screen_ = SC_MENU;          // boot into the title screen, like a normal game
+    audio_.init();
+    audio_.setMusicVol(volMusic_);
+    audio_.setSfxVol(volSfx_);
+    audio_.setStepVol(volStep_);
+    screen_ = SC_SPLASH;        // logo fades in, then the title screen
+    splashT_ = 0.0f;
+    audio_.splash();
     layout();
 }
 
@@ -43,15 +51,33 @@ void Game::loadPrefs() {
     std::string p = dir_ + "/prefs.txt";
     FILE* f = fopen(p.c_str(), "r");
     if (!f) return;
-    char k[32] = {0};
-    int v = 0;
-    if (fscanf(f, "%31s %d", k, &v) == 2 && std::string(k) == "lang") lang = (v == 1) ? LANG_ZH : LANG_EN;
-    fclose(f);
-    f = fopen(p.c_str(), "r");
-    if (!f) return;
-    char k2[32] = {0}; int s2 = 100;
-    while (fscanf(f, "%31s %d", k2, &s2) == 2) {
-        if (std::string(k2) == "sens") sens_ = clampf(s2 / 100.0f, 0.4f, 2.2f);
+    char line[128];
+    for (int i = 0; i < LE_COUNT; ++i) { lox_[i] = 0; loy_[i] = 0; }
+    while (fgets(line, sizeof line, f)) {
+        char key[32] = {0};
+        if (sscanf(line, "lay %31s", key) == 1) {
+            int idx = atoi(key);
+            float dx = 0, dy = 0;
+            char* c1 = strchr(line, ' ');
+            char* c2 = c1 ? strchr(c1 + 1, ' ') : nullptr;
+            char* c3 = c2 ? strchr(c2 + 1, ' ') : nullptr;
+            if (idx >= 0 && idx < LE_COUNT && c2 && c3) {
+                dx = (float)atof(c2 + 1);
+                dy = (float)atof(c3 + 1);
+                lox_[idx] = clampf(dx, -400.0f, 400.0f);
+                loy_[idx] = clampf(dy, -400.0f, 400.0f);
+            }
+            continue;
+        }
+        int v = 0;
+        if (sscanf(line, "%31s %d", key, &v) == 2) {
+            std::string k(key);
+            if (k == "lang") lang = (v == 1) ? LANG_ZH : LANG_EN;
+            else if (k == "sens") sens_ = clampf(v / 100.0f, 0.4f, 2.2f);
+            else if (k == "volmus") volMusic_ = clampf(v / 100.0f, 0, 1);
+            else if (k == "volsfx") volSfx_ = clampf(v / 100.0f, 0, 1);
+            else if (k == "volstep") volStep_ = clampf(v / 100.0f, 0, 1);
+        }
     }
     fclose(f);
 }
@@ -62,6 +88,11 @@ void Game::savePrefs() {
     if (!f) return;
     fprintf(f, "lang %d\n", lang == LANG_ZH ? 1 : 0);
     fprintf(f, "sens %d\n", (int)(sens_ * 100.0f + 0.5f));
+    fprintf(f, "volmus %d\n", (int)(volMusic_ * 100.0f + 0.5f));
+    fprintf(f, "volsfx %d\n", (int)(volSfx_ * 100.0f + 0.5f));
+    fprintf(f, "volstep %d\n", (int)(volStep_ * 100.0f + 0.5f));
+    for (int i = 0; i < LE_COUNT; ++i)
+        fprintf(f, "lay %d %.3f %.3f\n", i, lox_[i], loy_[i]);
     fclose(f);
 }
 
@@ -94,11 +125,14 @@ void Game::layout() {
     };
 
     // ---- settings sheet geometry (shared by draw + hit test, both screens use it)
-    setPw_ = 520 * u; setPh_ = 300 * u;
+    setPw_ = 520 * u; setPh_ = 396 * u;
     setPx_ = (w_ - setPw_) * 0.5f; setPy_ = (h_ - setPh_) * 0.5f;
+    setLayW_ = 150 * u; setLayH_ = 52 * u;
+    setLayX_ = setPx_ + 28 * u; setLayY_ = setPy_ + setPh_ - setLayH_ - 26 * u;
     setTrackX_ = setPx_ + 56 * u; setTrackY_ = setPy_ + 96 * u; setTrackW_ = setPw_ - 112 * u;
+    setTrackGap_ = 54 * u;
     setBackW_ = 180 * u; setBackH_ = 52 * u;
-    setBackX_ = setPx_ + (setPw_ - setBackW_) * 0.5f; setBackY_ = setPy_ + setPh_ - setBackH_ - 26 * u;
+    setBackX_ = setPx_ + setPw_ - setBackW_ - 28 * u; setBackY_ = setPy_ + setPh_ - setBackH_ - 26 * u;
 
     if (screen_ == SC_MENU) {
         // title screen: one wide column of chunky buttons, Minecraft style
@@ -126,25 +160,27 @@ void Game::layout() {
         return;
     }
 
-    // ---- in-game: language, options and the pause button, top-right
+    // ---- in-game: bag, options and the pause button, top-right (language lives on the title screen only)
     float lw = 58 * u, lh = 54 * u;
-    add(right - lw, 22 * u, lw, lh, BTN_LANG, (lang == LANG_ZH) ? "EN" : "\xE4\xB8\xAD");
-    add(right - lw - lh - 8 * u, 22 * u, lh, lh, BTN_SET, "");
-    add(right - lw - 2 * lh - 16 * u, 22 * u, lh, lh, BTN_PAUSE, "");
+    add(right - lw + lox_[LE_BAG] * u, 22 * u + loy_[LE_BAG] * u, lw, lh, BTN_BAG, "");
+    if (!layoutEdit_) {                          // during layout editing these two are in the way
+        add(right - lw - lh - 8 * u, 22 * u, lh, lh, BTN_SET, "");
+        add(right - lw - 2 * lh - 16 * u, 22 * u, lh, lh, BTN_PAUSE, "");
+    }
 
     // ---- action column (right, thumb reach)
     float bw = 112 * u, gapV = 12 * u, bottom = 26 * u;
     float yPlace = h_ - bottom - bw;
     float yMine = yPlace - gapV - bw;
     float yJump = yMine - gapV - 96 * u;
-    add(right - bw, yJump, bw, 96 * u, BTN_JUMP, T(lang, S_JUMP));
-    add(right - bw, yMine, bw, bw, BTN_MINE, T(lang, S_MINE));
-    add(right - bw, yPlace, bw, bw, BTN_PLACE, T(lang, S_PLACE));
+    add(right - bw + lox_[LE_JUMP] * u, yJump + loy_[LE_JUMP] * u, bw, 96 * u, BTN_JUMP, T(lang, S_JUMP));
+    add(right - bw + lox_[LE_MINE] * u, yMine + loy_[LE_MINE] * u, bw, bw, BTN_MINE, T(lang, S_MINE));
+    add(right - bw + lox_[LE_PLACE] * u, yPlace + loy_[LE_PLACE] * u, bw, bw, BTN_PLACE, T(lang, S_PLACE));
 
     // ---- round free joystick (left)
     joyR_ = 104 * u;
-    joyOX_ = 30 * u + joyR_;
-    joyOY_ = h_ - 30 * u - joyR_;
+    joyOX_ = 30 * u + joyR_ + lox_[LE_JOY] * u;
+    joyOY_ = h_ - 30 * u - joyR_ + loy_[LE_JOY] * u;
     joyKnob_ = 42 * u;
 
     // ---- hotbar: nine slots in one chunky strip
@@ -153,24 +189,61 @@ void Game::layout() {
     float x0 = (w_ - total) * 0.5f;
     float y0 = h_ - 28 * u - hs;
     for (int i = 0; i < 9; ++i) add(x0 + i * (hs + hg), y0, hs, hs, BTN_SLOT_BASE + i, "");
+
+    if (layoutEdit_) {
+        // one row at the top-left: keep the whole right cluster free for dragging
+        float hy = 14 * u, hh = 48 * u;
+        add(16 * u, hy, 118 * u, hh, BTN_LAY_SAVE, T(lang, S_LAY_SAVE));
+        add(16 * u + 126 * u, hy, 118 * u, hh, BTN_LAY_RESET, T(lang, S_LAY_RESET));
+        add(16 * u + 252 * u, hy, 118 * u, hh, BTN_LAY_DONE, T(lang, S_CLOSE));
+    }
+
+    if (invOpen_) {
+        btns_.clear();
+        float cw = 74 * u, cg = 10 * u;
+        float total2 = 3 * cw + 2 * cg;
+        float gx = (w_ - total2) * 0.5f, gy = (h_ - total2) * 0.5f + 12 * u;
+        for (int i = 0; i < B_COUNT - 1; ++i)
+            add(gx + (i % 3) * (cw + cg), gy + (i / 3) * (cw + cg), cw, cw, BTN_INV_BASE + i, "");
+        add((w_ - 180 * u) * 0.5f, gy + total2 + 20 * u, 180 * u, 52 * u, BTN_INV_CLOSE, T(lang, S_BACK));
+    }
 }
 
 // ---------------------------------------------------------------- input
 void Game::onDown(int id, float x, float y) {
     float u = h_ / 720.0f;
+    if (splashT_ >= 0.0f && screen_ == SC_SPLASH) {        // tap the logo to skip it
+        splashT_ = 99.0f;
+        return;
+    }
     if (settingsOpen_) {
-        // slider band, generous vertical slack so a thumb can grab it
-        if (x >= setTrackX_ - 40 * u && x <= setTrackX_ + setTrackW_ + 40 * u &&
-            y >= setTrackY_ - 46 * u && y <= setTrackY_ + 46 * u) {
-            for (Ptr& p : ptrs_) if (p.id == id) { p.role = 4; p.px = x; p.py = y; }
-            setPtr_ = id;
-            float t = (x - setTrackX_) / std::max(1.0f, setTrackW_);
-            sens_ = clampf(0.4f + t * 1.8f, 0.4f, 2.2f);
+        // three vertical sliders: camera sensitivity, ambience, effects (footsteps are their own)
+        for (int i = 0; i < 3; ++i) {
+            float ty = setTrackY_ + (float)i * setTrackGap_;
+            if (x >= setTrackX_ - 40 * u && x <= setTrackX_ + setTrackW_ + 40 * u &&
+                y >= ty - 32 * u && y <= ty + 32 * u) {
+                for (Ptr& p : ptrs_) if (p.id == id) { p.role = 4; p.btn = 10 + i; p.px = x; p.py = y; }
+                setPtr_ = id;
+                float t = clampf((x - setTrackX_) / std::max(1.0f, setTrackW_), 0, 1);
+                if (i == 0) sens_ = clampf(0.4f + t * 1.8f, 0.4f, 2.2f);
+                else if (i == 1) { volMusic_ = t; audio_.setMusicVol(t); }
+                else { volSfx_ = t; audio_.setSfxVol(t); }
+                return;
+            }
+        }
+        if (x >= setLayX_ && x <= setLayX_ + setLayW_ && y >= setLayY_ && y <= setLayY_ + setLayH_) {
+            settingsOpen_ = false;
+            savePrefs();
+            layoutEdit_ = true;
+            screen_ = SC_PLAY;
+            audio_.click();
+            layout();
             return;
         }
         if (x >= setBackX_ && x <= setBackX_ + setBackW_ && y >= setBackY_ && y <= setBackY_ + setBackH_) {
             settingsOpen_ = false;
             savePrefs();
+            audio_.click();
             return;
         }
         if (!(x >= setPx_ && x <= setPx_ + setPw_ && y >= setPy_ && y <= setPy_ + setPh_)) {
@@ -181,9 +254,69 @@ void Game::onDown(int id, float x, float y) {
         return;                                  // taps on the sheet body do nothing else
     }
 
+    if (layoutEdit_) {
+        for (const Btn& b : btns_) {
+            if (x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) continue;
+            if (b.id == BTN_LAY_SAVE) { savePrefs(); sayId(S_LAYOUT_SAVED); audio_.click(); return; }
+            if (b.id == BTN_LAY_RESET) {
+                for (int i = 0; i < LE_COUNT; ++i) { lox_[i] = 0; loy_[i] = 0; }
+                audio_.click();
+                layout();
+                return;
+            }
+            if (b.id == BTN_LAY_DONE) {
+                savePrefs();
+                layoutEdit_ = false;
+                dragElem_ = -1;
+                audio_.click();
+                layout();
+                return;
+            }
+            int elem = -1;
+            if (b.id == BTN_JUMP) elem = LE_JUMP;
+            else if (b.id == BTN_MINE) elem = LE_MINE;
+            else if (b.id == BTN_PLACE) elem = LE_PLACE;
+            else if (b.id == BTN_BAG) elem = LE_BAG;
+            if (elem >= 0) {
+                for (Ptr& p : ptrs_) if (p.id == id) { p.role = 8; p.btn = elem; p.px = x; p.py = y; }
+                dragElem_ = elem; dragPx_ = x; dragPy_ = y;
+                audio_.click();
+                return;
+            }
+            return;
+        }
+        float jdx = x - joyOX_, jdy = y - joyOY_;
+        if (jdx * jdx + jdy * jdy < (joyR_ * 1.04f) * (joyR_ * 1.04f)) {
+            for (Ptr& p : ptrs_) if (p.id == id) { p.role = 8; p.btn = LE_JOY; p.px = x; p.py = y; }
+            dragElem_ = LE_JOY; dragPx_ = x; dragPy_ = y;
+            return;
+        }
+        return;                                  // editing owns every touch: no digging, no looking
+    }
+
+    if (invOpen_) {
+        for (const Btn& b : btns_) {
+            if (x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) continue;
+            if (b.id == BTN_INV_CLOSE) { invOpen_ = false; audio_.click(); layout(); return; }
+            if (b.id >= BTN_INV_BASE) {
+                int idx = b.id - BTN_INV_BASE;
+                if (idx >= 0 && idx < B_COUNT - 1) {
+                    hotbar_[sel] = (uint8_t)(idx + 1);   // cell i holds block i+1 (block 0 is air)
+                    audio_.click();
+                    sayId(S_HOTBAR_SET);
+                }
+                invOpen_ = false;
+                layout();
+                return;
+            }
+        }
+        return;
+    }
+
     if (screen_ == SC_MENU) {
         for (const Btn& b : btns_) {
             if (x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) continue;
+            audio_.click();
             switch (b.id) {
                 case BTN_LANG: lang = (lang == LANG_ZH) ? LANG_EN : LANG_ZH; savePrefs(); layout(); return;
                 case BTN_CONTINUE: startGame(true); return;
@@ -202,7 +335,7 @@ void Game::onDown(int id, float x, float y) {
     if (dead) { respawn(); return; }
     for (const Btn& b : btns_) {
         if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
-            if (b.id >= BTN_SLOT_BASE) { sel = b.id - BTN_SLOT_BASE; return; }
+            if (b.id >= BTN_SLOT_BASE && b.id < BTN_INV_BASE) { sel = b.id - BTN_SLOT_BASE; audio_.click(); return; }
             switch (b.id) {
                 case BTN_JUMP: jumpHeld_ = true; break;
                 case BTN_MINE: mineHeld_ = true; break;
@@ -211,11 +344,12 @@ void Game::onDown(int id, float x, float y) {
                 case BTN_BACK: mvB_ = true; break;
                 case BTN_LEFT: mvL_ = true; break;
                 case BTN_RIGHT: mvR_ = true; break;
-                case BTN_LANG: lang = (lang == LANG_ZH) ? LANG_EN : LANG_ZH; savePrefs(); layout(); return;
-                case BTN_SET: settingsOpen_ = !settingsOpen_; if (!settingsOpen_) savePrefs(); return;
+                case BTN_BAG: invOpen_ = true; audio_.click(); layout(); return;
+                case BTN_SET: settingsOpen_ = !settingsOpen_; if (!settingsOpen_) savePrefs(); audio_.click(); return;
                 case BTN_PAUSE: saveWorld(); screen_ = SC_MENU; layout();
                     ptrs_.clear(); joyX_ = joyY_ = 0; joyPtr_ = -1;
                     mineHeld_ = placeHeld_ = jumpHeld_ = false;
+                    audio_.click();
                     return;
             }
             // remember which pointer pressed the button
@@ -230,9 +364,7 @@ void Game::onDown(int id, float x, float y) {
         joyPtr_ = id; joyX_ = 0; joyY_ = 0;
         return;
     }
-    // anything that is not a button is free camera space: a second finger can drag while MINE is held.
-    // every such finger is a look pointer (no single "lookPtr_" lock any more, so a lost up event
-    // can never wedge the camera again).
+    // anything that is not a button is free camera space: a second finger can drag while MINE is held
     for (Ptr& p : ptrs_) if (p.id == id) { p.role = 2; p.px = x; p.py = y; p.ox = x; p.oy = y; }
     if (lookPtr_ < 0) lookPtr_ = id;
 }
@@ -266,9 +398,22 @@ void Game::onMove(int id, float x, float y) {
             joyX_ = dx / joyR_; joyY_ = dy / joyR_;
             p.px = x; p.py = y;
         } else if (p.role == 4) {
-            float t = (x - setTrackX_) / std::max(1.0f, setTrackW_);
-            sens_ = clampf(0.4f + t * 1.8f, 0.4f, 2.2f);
+            float t = clampf((x - setTrackX_) / std::max(1.0f, setTrackW_), 0, 1);
+            if (p.btn == 10) sens_ = clampf(0.4f + t * 1.8f, 0.4f, 2.2f);
+            else if (p.btn == 11) { volMusic_ = t; audio_.setMusicVol(t); }
+            else if (p.btn == 12) { volSfx_ = t; audio_.setSfxVol(t); }
             p.px = x; p.py = y;
+        } else if (p.role == 8) {
+            float u = h_ / 720.0f;
+            int e = p.btn;
+            if (e >= 0 && e < LE_COUNT) {
+                lox_[e] += (x - dragPx_) / std::max(1.0f, u);
+                loy_[e] += (y - dragPy_) / std::max(1.0f, u);
+                lox_[e] = clampf(lox_[e], -520.0f, 520.0f);
+                loy_[e] = clampf(loy_[e], -520.0f, 520.0f);
+                dragPx_ = x; dragPy_ = y;
+                layout();
+            }
         }
         p.px = x; p.py = y;
         (void)x; (void)y;
@@ -283,6 +428,7 @@ void Game::onUp(int id, float x, float y) {
         if (p.role == 2 && lookPtr_ == p.id) lookPtr_ = -1;
         if (p.role == 1 && joyPtr_ == p.id) { joyPtr_ = -1; joyX_ = 0; joyY_ = 0; }
         if (p.role == 4 && setPtr_ == p.id) { setPtr_ = -1; savePrefs(); }
+        if (p.role == 8) { dragElem_ = -1; savePrefs(); }
         if (p.btn == BTN_JUMP) jumpHeld_ = false;
         if (p.btn == BTN_MINE) mineHeld_ = false;
         if (p.btn == BTN_PLACE) placeHeld_ = false;
@@ -332,6 +478,12 @@ void Game::update(const InputFrame& in, float dt) {
             onUp(e.id, x, y);
             for (size_t i = 0; i < ptrs_.size(); ++i) if (ptrs_[i].id == e.id) { ptrs_.erase(ptrs_.begin() + i); break; }
         }
+    }
+
+    if (screen_ == SC_SPLASH) {
+        splashT_ += dt;
+        if (splashT_ > 2.6f) { screen_ = SC_MENU; splashT_ = 0; audio_.splash(); }
+        return;
     }
 
     if (screen_ == SC_MENU) {
@@ -472,7 +624,18 @@ void Game::physics(float dt) {
     }
     tryMove(wish.x * speed * dt, vy_ * dt, wish.z * speed * dt);
     if (!onGround_) fallV_ = std::max(fallV_, -vy_);
-    if (onGround_) { bobT_ += dt * len(wish) * 3.2f; fallV_ = 0; }
+    if (onGround_) {
+        bobT_ += dt * len(wish) * 3.2f;
+        fallV_ = 0;
+        stepAcc_ += dt * len(wish) * speed;
+        if (stepAcc_ > 1.05f) {                 // ~1 m per step, alternating feet
+            stepAcc_ = 0;
+            stepLeft_ = !stepLeft_;
+            audio_.step(stepLeft_);
+        }
+    } else {
+        stepAcc_ = 0;
+    }
     wasGround_ = onGround_;
 }
 
@@ -506,6 +669,7 @@ void Game::tryMine(float dt) {
         world.set(aim.x, aim.y, aim.z, B_AIR);
         world.markDirtyAround(aim.x, aim.y, aim.z);
         burstParts(aim.x, aim.y, aim.z, b);
+        audio_.blockBreak(blockDef(b).hardness);
         inv[b] = std::min(255, inv[b] + 1);
         mineProgress_ = 0;
         flashT_ = 0.08f;
@@ -517,12 +681,13 @@ void Game::tryPlace() {
     int tx = aim.x + aim.nx, ty = aim.y + aim.ny, tz = aim.z + aim.nz;
     if (tx < 0 || ty < 0 || tz < 0 || tx >= WSX || ty >= WSY || tz >= WSZ) return;
     if (world.solid(tx, ty, tz)) return;
-    uint8_t b = (uint8_t)kHotbar[sel];
+    uint8_t b = (uint8_t)hotbar_[sel];
     if (inv[b] <= 0) { sayId(S_NO_BLOCKS); return; }
     // don't place inside the player
     if (tx >= camPos.x - 0.35f && tx <= camPos.x + 0.35f && tz >= camPos.z - 0.35f && tz <= camPos.z + 0.35f && ty >= camPos.y - 0.1f && ty <= camPos.y + 1.76f) return;
     world.set(tx, ty, tz, b);
     world.markDirtyAround(tx, ty, tz);
+    audio_.place();
     inv[b]--;
     placeCooldown_ = 0.16f;
     flashT_ = 0.1f;
@@ -535,6 +700,13 @@ void Game::respawn() {
 // ---------------------------------------------------------------- render
 void Game::render(Renderer& r, float time) {
     layout();
+    if (screen_ == SC_SPLASH) {                 // cold boot: black, then the logo
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        r.setViewport(w_, h_);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        drawSplash(r);
+        return;
+    }
     V3 eyeP, fwd, upv;
     if (screen_ == SC_MENU) {
         // title screen backdrop: a slow orbit around the island
@@ -577,7 +749,7 @@ void Game::render(Renderer& r, float time) {
     }
     if (!hideHud) {
         if (screen_ == SC_MENU) drawMenu(r);
-        else drawHud(r);
+        else drawHud(r);      // the pack / layout sheets are painted inside the same ui batch
     }
 }
 
@@ -746,10 +918,10 @@ void Game::drawMenu(Renderer& r) {
             textCenterS(r, cx, ty, px, t, 0.86f, 0.80f, 0.62f, 0.95f, u);
         }
         // plain build tag bottom-right, minecraft style; the play hint has no place on a menu
-        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.1"), h_ - 34 * u, 1.6f * u,
-                 "STARISLE  v0.3.1", 0.05f, 0.05f, 0.06f, 0.9f);
-        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.1"), h_ - 36 * u, 1.6f * u,
-                 "STARISLE  v0.3.1", 0.62f, 0.66f, 0.72f, 0.9f);
+        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.2"), h_ - 34 * u, 1.6f * u,
+                 "STARISLE  v0.3.2", 0.05f, 0.05f, 0.06f, 0.9f);
+        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.2"), h_ - 36 * u, 1.6f * u,
+                 "STARISLE  v0.3.2", 0.62f, 0.66f, 0.72f, 0.9f);
     }
 
     if (savesOpen_) {
@@ -778,27 +950,36 @@ void Game::drawSettingsSheet(Renderer& r) {
 }
 
 void Game::drawSettingsBody(Renderer& r, float u) {
-    textCenter(r, setPx_ + setPw_ * 0.5f, setPy_ + 22 * u, 2.9f * u, T(lang, S_SENS), 0.13f, 0.13f, 0.15f, 1.0f);
-    r.uiRect(setPx_ + 28 * u, setPy_ + 64 * u, setPw_ - 56 * u, 2.0f * u, 0.38f, 0.39f, 0.41f, 1.0f);
+    textCenter(r, setPx_ + setPw_ * 0.5f, setPy_ + 20 * u, 2.9f * u, T(lang, S_SETTINGS), 0.13f, 0.13f, 0.15f, 1.0f);
+    r.uiRect(setPx_ + 28 * u, setPy_ + 58 * u, setPw_ - 56 * u, 2.0f * u, 0.38f, 0.39f, 0.41f, 1.0f);
 
-    // slider: dark inset track, plain knob, no glow anywhere
-    float tt = 10.0f * u;
-    float t01 = (sens_ - 0.4f) / 1.8f;
-    r.uiRect(setTrackX_, setTrackY_ - tt * 0.5f, setTrackW_, tt, 0.24f, 0.25f, 0.26f, 1.0f);
-    r.uiRect(setTrackX_, setTrackY_ - tt * 0.5f, setTrackW_, 1.5f * u, 0.16f, 0.17f, 0.18f, 1.0f);
-    r.uiRect(setTrackX_ + 2 * u, setTrackY_ - tt * 0.5f + 2 * u, (setTrackW_ - 4 * u) * t01, tt - 4 * u, 0.46f, 0.62f, 0.44f, 1.0f);
-    float kx2 = setTrackX_ + setTrackW_ * t01;
-    float ks = 30 * u;
-    r.uiRect(kx2 - ks * 0.5f, setTrackY_ - ks * 0.5f, ks, ks, 0.12f, 0.12f, 0.13f, 1.0f);
-    r.uiRect(kx2 - ks * 0.5f + 2 * u, setTrackY_ - ks * 0.5f + 2 * u, ks - 4 * u, ks - 4 * u, 0.62f, 0.63f, 0.64f, 1.0f);
-    r.uiRect(kx2 - ks * 0.5f + 2 * u, setTrackY_ - ks * 0.5f + 2 * u, ks - 4 * u, 2 * u, 0.85f, 0.86f, 0.88f, 1.0f);
+    const char* labels[4] = { T(lang, S_SENS), T(lang, S_MUSIC), T(lang, S_SFX), T(lang, S_STEP_VOL) };
+    float vals[4] = { (sens_ - 0.4f) / 1.8f, volMusic_, volSfx_, volStep_ };
+    char txt[4][16];
+    snprintf(txt[0], sizeof(txt[0]), "%.2fx", sens_);
+    snprintf(txt[1], sizeof(txt[1]), "%d%%", (int)(volMusic_ * 100.0f + 0.5f));
+    snprintf(txt[2], sizeof(txt[2]), "%d%%", (int)(volSfx_ * 100.0f + 0.5f));
+    snprintf(txt[3], sizeof(txt[3]), "%d%%", (int)(volStep_ * 100.0f + 0.5f));
 
-    char sb[32];
-    snprintf(sb, sizeof(sb), "%.2fx", sens_);
-    r.uiText(setPx_ + setPw_ - 26 * u - r.uiTextWidth(1.9f * u, sb), setPy_ + 24 * u, 1.9f * u, sb, 0.16f, 0.16f, 0.18f, 1.0f);
+    float tt = 10.0f * u, ks = 30 * u;
+    for (int i = 0; i < 4; ++i) {
+        float ty = setTrackY_ + (float)i * setTrackGap_;
+        float t01 = clampf(vals[i], 0, 1);
+        r.uiTextAuto(setTrackX_, ty - 30 * u, 1.7f * u, labels[i], 0.20f, 0.21f, 0.23f, 1.0f);
+        r.uiText(setPx_ + setPw_ - 30 * u - r.uiTextWidth(1.7f * u, txt[i]), ty - 30 * u, 1.7f * u, txt[i], 0.16f, 0.16f, 0.18f, 1.0f);
+        // plain inset track + grey knob, the same language as the hotbar slots
+        r.uiRect(setTrackX_, ty - tt * 0.5f, setTrackW_, tt, 0.24f, 0.25f, 0.26f, 1.0f);
+        r.uiRect(setTrackX_, ty - tt * 0.5f, setTrackW_, 1.5f * u, 0.16f, 0.17f, 0.18f, 1.0f);
+        r.uiRect(setTrackX_ + 2 * u, ty - tt * 0.5f + 2 * u, (setTrackW_ - 4 * u) * t01, tt - 4 * u,
+                 0.46f, 0.62f, 0.44f, 1.0f);
+        float kx2 = setTrackX_ + setTrackW_ * t01;
+        r.uiRect(kx2 - ks * 0.5f, ty - ks * 0.5f, ks, ks, 0.12f, 0.12f, 0.13f, 1.0f);
+        r.uiRect(kx2 - ks * 0.5f + 2 * u, ty - ks * 0.5f + 2 * u, ks - 4 * u, ks - 4 * u, 0.62f, 0.63f, 0.64f, 1.0f);
+        r.uiRect(kx2 - ks * 0.5f + 2 * u, ty - ks * 0.5f + 2 * u, ks - 4 * u, 2 * u, 0.85f, 0.86f, 0.88f, 1.0f);
+    }
 
-    r.uiTextAuto(setPx_ + 28 * u, setPy_ + 150 * u, 1.7f * u, T(lang, S_SENS_HINT), 0.20f, 0.21f, 0.23f, 1.0f);
-
+    if (screen_ == SC_PLAY)
+        mcButton(r, setLayX_, setLayY_, setLayW_, setLayH_, u, false, T(lang, S_LAYOUT), 1.9f * u);
     mcButton(r, setBackX_, setBackY_, setBackW_, setBackH_, u, false, T(lang, S_BACK), 2.2f * u);
 }
 
@@ -810,6 +991,7 @@ void Game::drawHud(Renderer& r) {
     char buf[64];
 
     drawParts(r);
+    if (layoutEdit_) drawLayoutOverlay(r);      // backdrop + titles first, buttons paint on top
 
     // ------------- vitals: two plain bars, minecraft legibility, no neon frame
     {
@@ -855,7 +1037,7 @@ void Game::drawHud(Renderer& r) {
     r.uiRect(x0 - 6 * u, y0 + hs + 4 * u, total + 12 * u, 1.6f * u, 0.25f, 0.26f, 0.27f, 0.7f);
     for (int i = 0; i < 9; ++i) {
         float x = x0 + i * (hs + hg);
-        uint8_t b = (uint8_t)kHotbar[i];
+        uint8_t b = (uint8_t)hotbar_[i];
         bool on = (i == sel);
         mcSlot(r, x, y0, hs, u, on);
         int tile = blockDef(b).top;
@@ -867,8 +1049,8 @@ void Game::drawHud(Renderer& r) {
         r.uiText(x + hs - 17 * u, y0 + hs - 15 * u, 1.7f * u, buf, 1.0f, 1.0f, 1.0f, 1.0f);
     }
     // selected item name, minecraft-style, above the strip
-    if (inv[(uint8_t)kHotbar[sel]] > 0 || true) {
-        std::string nm = T(lang, blockStrId((uint8_t)kHotbar[sel]));
+    if (inv[(uint8_t)hotbar_[sel]] > 0 || true) {
+        std::string nm = T(lang, blockStrId((uint8_t)hotbar_[sel]));
         textCenterS(r, cx, y0 - 26 * u, 2.0f * u, nm, 0.96f, 0.96f, 0.96f, 1.0f, u);
     }
 
@@ -912,10 +1094,24 @@ void Game::drawHud(Renderer& r) {
             r.uiRect(b.x + b.w * 0.22f, yy0, b.w * 0.56f, 3.2f * u, 0.92f, 0.93f, 0.94f, 1.0f);
             r.uiRect(b.x + b.w * 0.22f, (yy0 + yy1) * 0.5f - 1.6f * u, b.w * 0.56f, 3.2f * u, 0.92f, 0.93f, 0.94f, 1.0f);
             r.uiRect(b.x + b.w * 0.22f, yy1 - 3.2f * u, b.w * 0.56f, 3.2f * u, 0.92f, 0.93f, 0.94f, 1.0f);
+        } else if (b.id == BTN_BAG) {
+            r.uiRect(b.x, b.y, b.w, b.h, 0.11f, 0.11f, 0.12f, 1.0f);
+            r.uiRect(b.x + 2 * u, b.y + 2 * u, b.w - 4 * u, b.h - 4 * u, 0.54f, 0.55f, 0.56f, 1.0f);
+            r.uiRect(b.x + 2 * u, b.y + 2 * u, b.w - 4 * u, 1.6f * u, 0.78f, 0.79f, 0.80f, 1.0f);
+            r.uiRect(b.x + 2 * u, b.y + b.h - 3.6f * u, b.w - 4 * u, 1.6f * u, 0.34f, 0.35f, 0.36f, 1.0f);
+            // backpack: body, flap, two straps
+            float bx0 = b.x + b.w * 0.24f, bw0 = b.w * 0.52f;
+            float by0 = b.y + b.h * 0.34f, bh0 = b.h * 0.44f;
+            r.uiRect(bx0, by0, bw0, bh0, 0.24f, 0.22f, 0.18f, 1.0f);
+            r.uiRect(bx0 + 1.5f * u, by0 + 1.5f * u, bw0 - 3 * u, bh0 * 0.42f, 0.40f, 0.35f, 0.26f, 1.0f);
+            r.uiRect(bx0 + bw0 * 0.34f, by0 + bh0 * 0.52f, bw0 * 0.32f, 3.2f * u, 0.52f, 0.50f, 0.42f, 1.0f);
+            r.uiRect(bx0 + bw0 * 0.10f, by0 - b.h * 0.12f, 3.0f * u, b.h * 0.20f, 0.34f, 0.31f, 0.24f, 1.0f);
+            r.uiRect(bx0 + bw0 * 0.84f, by0 - b.h * 0.12f, 3.0f * u, b.h * 0.20f, 0.34f, 0.31f, 0.24f, 1.0f);
         } else if (b.id == BTN_LANG) {
             mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 1.9f * u);
         } else {
-            mcButton(r, b.x, b.y, b.w, b.h, u, hot, b.label, 2.4f * u);
+            bool small = (b.id == BTN_LAY_SAVE || b.id == BTN_LAY_RESET || b.id == BTN_LAY_DONE);
+            mcButton(r, b.x, b.y, b.w, b.h, u, hot, b.label, (small ? 1.85f : 2.4f) * u);
         }
     }
 
@@ -943,12 +1139,110 @@ void Game::drawHud(Renderer& r) {
         textCenterS(r, cx, cy + 24 * u, 2.2f * u, T(lang, S_RESPAWN), 0.88f, 0.90f, 0.92f, 0.90f, u);
     }
 
+    if (invOpen_) drawInventory(r);
+    if (layoutEdit_) drawLayoutTicks(r);
     if (settingsOpen_) {
         r.uiRect(0, 0, (float)w_, (float)h_, 0.0f, 0.0f, 0.0f, 0.45f);
         mcPanel(r, setPx_, setPy_, setPw_, setPh_, u);
         drawSettingsBody(r, u);
     }
     r.uiEnd();
+}
+
+// ---------------------------------------------------------------- splash / pack / layout editor
+void Game::drawSplash(Renderer& r) {
+    float u = h_ / 720.0f;
+    float cx = w_ * 0.5f, cy = h_ * 0.5f;
+    float t = splashT_;
+    float a = 1.0f;
+    if (t < 0.95f) a = t / 0.95f;                       // fade in
+    else if (t > 2.05f) a = clampf((2.6f - t) / 0.55f, 0, 1);   // fade out
+    a = a * a * (3.0f - 2.0f * a);                      // smoothstep
+
+    r.uiBegin(w_, h_);
+    r.uiRect(0, 0, (float)w_, (float)h_, 0.015f, 0.022f, 0.035f, 1.0f);
+
+    // emblem: two thin orbit rings, a small ringed planet and a star, all drawn from rects/arcs
+    float lift = (1.0f - a) * 10 * u;
+    float orbit = 118 * u * (0.90f + 0.10f * a);
+    r.uiRing(cx, cy - 62 * u + lift, orbit, 2.2f * u, 0.62f, 0.70f, 0.84f, 0.55f * a, 56);
+    r.uiArc(cx, cy - 62 * u + lift, orbit * 0.72f, 2.0f * u, 0.35f, 2.35f, 0.80f, 0.86f, 0.96f, 0.75f * a, 40);
+    r.uiCircle(cx, cy - 62 * u + lift, 22 * u, 0.52f, 0.60f, 0.74f, 0.85f * a, 28);
+    r.uiRing(cx, cy - 62 * u + lift, 34 * u, 1.8f * u, 0.86f, 0.90f, 0.98f, 0.45f * a, 40);
+    r.uiRect(cx - 3 * u, cy - 62 * u + lift - orbit - 4 * u, 6 * u, 6 * u, 0.95f, 0.96f, 1.0f, a);
+
+    textCenterS(r, cx, cy + 78 * u, 7.0f * u, T(lang, S_TITLE), 0.97f, 0.98f, 1.0f, a, u);
+    textCenterS(r, cx, cy + 152 * u, 2.0f * u, "S T A R I S L E   C O.", 0.66f, 0.74f, 0.86f, a, u);
+
+    if (t > 1.2f) {
+        float blink = 0.55f + 0.45f * sinf((t - 1.2f) * 5.0f);
+        textCenterS(r, cx, h_ - 64 * u, 1.9f * u, T(lang, S_TAP_START), 0.80f, 0.84f, 0.90f, a * blink, u);
+    }
+    r.uiEnd();
+}
+
+void Game::drawInventory(Renderer& r) {
+    float u = h_ / 720.0f;
+    float cx = w_ * 0.5f;
+    r.uiRect(0, 0, (float)w_, (float)h_, 0.0f, 0.0f, 0.0f, 0.52f);
+
+    float pw = 3 * 74 * u + 2 * 10 * u + 56 * u;
+    float phh = 3 * 74 * u + 2 * 10 * u + 168 * u;
+    float px = (w_ - pw) * 0.5f, py = (h_ - phh) * 0.5f;
+    mcPanel(r, px, py, pw, phh, u);
+    textCenterS(r, cx, py + 20 * u, 3.0f * u, T(lang, S_BAG), 0.95f, 0.96f, 0.97f, 1.0f, u);
+    r.uiRect(px + 24 * u, py + 62 * u, pw - 48 * u, 2.0f * u, 0.36f, 0.37f, 0.39f, 1.0f);
+    textCenterS(r, cx, py + 74 * u, 1.55f * u, T(lang, S_INV_HINT), 0.86f, 0.86f, 0.84f, 0.95f, u);
+
+    for (const Btn& b : btns_) {
+        if (b.id < BTN_INV_BASE || b.id == BTN_INV_CLOSE) continue;
+        int idx = b.id - BTN_INV_BASE;
+        if (idx < 0 || idx >= B_COUNT - 1) continue;
+        uint8_t blk = (uint8_t)(idx + 1);
+        bool inSlot = (hotbar_[sel] == blk);
+        mcSlot(r, b.x, b.y, b.w, u, inSlot);
+        float pad = 10 * u;
+        float lvl = inv[blk] > 0 ? 1.0f : 0.48f;
+        r.uiIcon(b.x + pad, b.y + pad, b.w - 2 * pad, b.w - 2 * pad, blockDef(blk).top, lvl, lvl, lvl, 1.0f);
+        char cb[16];
+        snprintf(cb, sizeof(cb), "%d", inv[blk]);
+        r.uiText(b.x + b.w - 17 * u + 1.2f * u, b.y + b.w - 16 * u + 1.2f * u, 1.7f * u, cb, 0.06f, 0.06f, 0.08f, 0.9f);
+        r.uiText(b.x + b.w - 17 * u, b.y + b.w - 16 * u, 1.7f * u, cb, 1.0f, 1.0f, 1.0f, 1.0f);
+    }
+    for (const Btn& b : btns_)
+        if (b.id == BTN_INV_CLOSE) mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 2.2f * u);
+}
+
+void Game::drawLayoutOverlay(Renderer& r) {
+    float u = h_ / 720.0f;
+    float cx = w_ * 0.5f;
+    // dim the world a little and put a title strip up top (buttons paint over the strip below)
+    r.uiRect(0, 0, (float)w_, (float)h_, 0.0f, 0.0f, 0.0f, 0.10f);
+    r.uiRect(0, 0, (float)w_, 76 * u, 0.06f, 0.06f, 0.07f, 0.72f);
+    r.uiRect(0, 76 * u, (float)w_, 1.6f * u, 0.60f, 0.61f, 0.63f, 0.5f);
+    textCenterS(r, cx, 20 * u, 2.4f * u, T(lang, S_LAYOUT), 0.96f, 0.97f, 0.98f, 1.0f, u);
+    textCenterS(r, cx, 48 * u, 1.7f * u, T(lang, S_LAYOUT_HINT), 0.80f, 0.82f, 0.86f, 0.95f, u);
+}
+
+void Game::drawLayoutTicks(Renderer& r) {
+    float u = h_ / 720.0f;
+    // corner ticks around every movable control so it is obvious what can be dragged
+    auto ticks = [&](float x, float y, float ww, float hh) {
+        float t = 8 * u, th = 2.4f * u, col = 0.95f;
+        r.uiRect(x, y, t, th, col, col, col, 0.85f);
+        r.uiRect(x, y, th, t, col, col, col, 0.85f);
+        r.uiRect(x + ww - t, y, t, th, col, col, col, 0.85f);
+        r.uiRect(x + ww - th, y, th, t, col, col, col, 0.85f);
+        r.uiRect(x, y + hh - th, t, th, col, col, col, 0.85f);
+        r.uiRect(x, y + hh - t, th, t, col, col, col, 0.85f);
+        r.uiRect(x + ww - t, y + hh - th, t, th, col, col, col, 0.85f);
+        r.uiRect(x + ww - th, y + hh - t, th, t, col, col, col, 0.85f);
+    };
+    for (const Btn& b : btns_) {
+        if (b.id == BTN_JUMP || b.id == BTN_MINE || b.id == BTN_PLACE || b.id == BTN_BAG) ticks(b.x, b.y, b.w, b.h);
+    }
+    r.uiRing(joyOX_, joyOY_, joyR_, 2.6f * u, 0.95f, 0.95f, 0.95f, 0.55f, 48);
+    r.uiRing(joyOX_, joyOY_, joyR_ * 0.52f, 2.2f * u, 0.95f, 0.95f, 0.95f, 0.45f, 32);
 }
 
 // ---------------------------------------------------------------- world transitions

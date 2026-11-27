@@ -138,6 +138,12 @@ static void onCmd(android_app* app, int32_t cmd) {
                 LOGI("engine ready");
             }
             break;
+        case APP_CMD_GAINED_FOCUS:
+            e.game.audio_.setPlaying(true);
+            break;
+        case APP_CMD_LOST_FOCUS:
+            e.game.audio_.setPlaying(false);
+            break;
         case APP_CMD_TERM_WINDOW:
             if (e.ready) { e.renderer.shutdown(); eglTerm(e); }
             break;
@@ -218,5 +224,6 @@ void android_main(android_app* app) {
             }
         }
     }
+    gEng.game.audio_.shutdown();
     if (gEng.ready) { gEng.renderer.shutdown(); eglTerm(gEng); }
 }

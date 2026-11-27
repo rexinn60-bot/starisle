@@ -129,6 +129,30 @@ starisle/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/starisle.dir/build.make CMakeFiles/starisle.dir/build
 .PHONY : starisle/fast
 
+home/user/Doubao/chats/38455835204885762/starisle/src/audio.o: home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o
+.PHONY : home/user/Doubao/chats/38455835204885762/starisle/src/audio.o
+
+# target to build an object file
+home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/starisle.dir/build.make CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o
+.PHONY : home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.o
+
+home/user/Doubao/chats/38455835204885762/starisle/src/audio.i: home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.i
+.PHONY : home/user/Doubao/chats/38455835204885762/starisle/src/audio.i
+
+# target to preprocess a source file
+home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/starisle.dir/build.make CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.i
+.PHONY : home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.i
+
+home/user/Doubao/chats/38455835204885762/starisle/src/audio.s: home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.s
+.PHONY : home/user/Doubao/chats/38455835204885762/starisle/src/audio.s
+
+# target to generate assembly for a file
+home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/starisle.dir/build.make CMakeFiles/starisle.dir/home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.s
+.PHONY : home/user/Doubao/chats/38455835204885762/starisle/src/audio.cpp.s
+
 home/user/Doubao/chats/38455835204885762/starisle/src/game.o: home/user/Doubao/chats/38455835204885762/starisle/src/game.cpp.o
 .PHONY : home/user/Doubao/chats/38455835204885762/starisle/src/game.o
 
@@ -258,6 +282,9 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... starisle"
+	@echo "... home/user/Doubao/chats/38455835204885762/starisle/src/audio.o"
+	@echo "... home/user/Doubao/chats/38455835204885762/starisle/src/audio.i"
+	@echo "... home/user/Doubao/chats/38455835204885762/starisle/src/audio.s"
 	@echo "... home/user/Doubao/chats/38455835204885762/starisle/src/game.o"
 	@echo "... home/user/Doubao/chats/38455835204885762/starisle/src/game.i"
 	@echo "... home/user/Doubao/chats/38455835204885762/starisle/src/game.s"

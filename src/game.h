@@ -4,6 +4,7 @@
 #include "world.h"
 #include "renderer.h"
 #include "lang.h"
+#include "audio.h"
 
 enum BtnId {
     BTN_JUMP = 0, BTN_PLACE, BTN_EDIT, BTN_UP, BTN_DOWN, BTN_SAVE, BTN_LOAD, BTN_NEW,
@@ -12,10 +13,17 @@ enum BtnId {
     BTN_PAUSE,                                // in-game: back to the title screen
     BTN_CONTINUE, BTN_SAVES, BTN_MENU_SET,    // title screen rows
     BTN_W_SAVE, BTN_W_LOAD, BTN_W_NEW, BTN_MENU_BACK,
-    BTN_SLOT_BASE = 100
+    BTN_BAG,                                  // in-game: open the backpack
+    BTN_LAYOUT,                               // settings: enter the drag-your-buttons mode
+    BTN_LAY_SAVE, BTN_LAY_RESET, BTN_LAY_DONE,
+    BTN_INV_CLOSE,
+    BTN_SLOT_BASE = 100,
+    BTN_INV_BASE = 200
 };
 
-enum Screen { SC_MENU = 0, SC_PLAY };
+enum Screen { SC_SPLASH = 0, SC_MENU, SC_PLAY };
+// movable on-screen controls: [0] stick, [1] jump, [2] mine, [3] place, [4] bag
+enum LayElem { LE_JOY = 0, LE_JUMP, LE_MINE, LE_PLACE, LE_BAG, LE_COUNT };
 
 struct Part { V3 p, v; float life = 0, maxLife = 1, size = 0.10f, r = 1, g = 1, b = 1; };
 
@@ -48,6 +56,12 @@ public:
     bool hideSky = false;        // render the island against transparent background  // >=0: preview/photo mode draws this mining progress
     float toastT = 0;
     float bootT = 0;
+    Audio audio_;                 // procedural sound: ambience / effects / footsteps
+    uint8_t hotbar_[9];           // what the nine slots actually hold (the pack can reassign them)
+    bool invOpen_ = false;        // backpack sheet over the world
+    bool layoutEdit_ = false;     // drag controls around and save
+    float lox_[LE_COUNT], loy_[LE_COUNT];   // per-control offsets, in "u" units, persisted
+    float splashT_ = 0;
 
     const std::vector<Btn>& buttons() const { return btns_; }
     V3 eye() const { return v3(camPos.x, camPos.y + 1.62f, camPos.z); }
@@ -83,6 +97,10 @@ private:
     void savePrefs();
     void drawHud(Renderer& r);
     void drawMenu(Renderer& r);
+    void drawSplash(Renderer& r);
+    void drawInventory(Renderer& r);
+    void drawLayoutOverlay(Renderer& r);
+    void drawLayoutTicks(Renderer& r);
     void drawSettingsSheet(Renderer& r);
     void drawSettingsBody(Renderer& r, float u);
     void drawParts(Renderer& r);
@@ -104,10 +122,16 @@ private:
     float mineProgress_ = 0, placeCooldown_ = 0, bobT_ = 0, hurtT_ = 0, flashT_ = 0;
     float walkSpd_ = 0, stepLift_ = 0;
     float sens_ = 1.0f;                 // camera sensitivity multiplier (0.4 - 2.2)
+    float volMusic_ = 0.62f, volSfx_ = 0.88f, volStep_ = 0.80f;
+    int dragElem_ = -1;                 // layout edit: which control the thumb is moving
+    float dragPx_ = 0, dragPy_ = 0;
+    float stepAcc_ = 0;                 // metres walked since the last footstep
+    bool stepLeft_ = false;
     bool settingsOpen_ = false;
     int setPtr_ = -1;
     float setPx_ = 0, setPy_ = 0, setPw_ = 0, setPh_ = 0, setTrackX_ = 0, setTrackY_ = 0, setTrackW_ = 0;
-    float setBackX_ = 0, setBackY_ = 0, setBackW_ = 0, setBackH_ = 0;
+    float setBackX_ = 0, setBackY_ = 0, setBackW_ = 0, setBackH_ = 0, setTrackGap_ = 58;
+    float setLayX_ = 0, setLayY_ = 0, setLayW_ = 0, setLayH_ = 0;
 
     float clockT_ = 0, autosaveT_ = 0;
     float vy_ = 0, fallV_ = 0;

@@ -96,10 +96,32 @@ static void grab(const std::string& path) {
 }
 
 
+
+static void writeWav(const std::string& path, const std::vector<float>& buf, int sr) {
+    FILE* f = fopen(path.c_str(), "wb");
+    if (!f) return;
+    fwrite("RIFF", 1, 4, f);
+    uint32_t sz = (uint32_t)(buf.size() * 2); fwrite(&sz, 4, 1, f);
+    fwrite("WAVEfmt ", 1, 8, f);
+    uint32_t fmtsz = 16; fwrite(&fmtsz, 4, 1, f);
+    uint16_t fmt = 1, ch = 1; fwrite(&fmt, 2, 1, f); fwrite(&ch, 2, 1, f);
+    uint32_t rate = (uint32_t)sr; fwrite(&rate, 4, 1, f);
+    uint32_t br = (uint32_t)sr * 2; fwrite(&br, 4, 1, f);
+    uint16_t ba = 2; fwrite(&ba, 2, 1, f);
+    uint16_t bits = 16; fwrite(&bits, 2, 1, f);
+    fwrite("data", 1, 4, f);
+    uint32_t dsz = (uint32_t)(buf.size() * 2); fwrite(&dsz, 4, 1, f);
+    for (float v : buf) {
+        int16_t s = (int16_t)((v > 1 ? 1 : (v < -1 ? -1 : v)) * 32000.0f);
+        fwrite(&s, 2, 1, f);
+    }
+    fclose(f);
+}
+
 int main(int argc, char** argv) {
     int W = 1280, H = 720;
     std::string outDir = ".";
-    int N = 560;
+    int N = 700;
     if (argc > 1) outDir = argv[1];
     if (argc > 2) N = atoi(argv[2]);
     if (argc > 3) { W = atoi(argv[3]); H = atoi(argv[4]); }
@@ -109,77 +131,110 @@ int main(int argc, char** argv) {
     static Renderer renderer;
     std::string err;
     if (!renderer.init(&err)) { printf("init failed:\n%s\n", err.c_str()); return 1; }
-    game.init(W, H, outDir.c_str(), false);   // fresh save dir: no world yet -> menu + "no save" hint
+    game.init(W, H, outDir.c_str(), false);
     game.freeCam = false;
-    game.screen_ = SC_MENU;
 
-    int fy = 0; (void)fy;
-    const Btn* cont = nullptr;
-    for (const Btn& b : game.buttons()) if (b.id == BTN_CONTINUE) cont = &b;
-    float cxb = cont ? (cont->x + cont->w * 0.5f) / W : 0.5f;
-    float cyb = cont ? (cont->y + cont->h * 0.5f) / H : 0.45f;
+    const int sr = game.audio_.sampleRate();
+    std::vector<float> sound;                       // stereo, grown frame by frame
+
+    auto findBtn = [&](int id) -> const Btn* {
+        for (const Btn& b : game.buttons()) if (b.id == id) return &b;
+        return nullptr;
+    };
+    auto center = [&](int id, float& nx, float& ny) {
+        const Btn* b = findBtn(id);
+        if (!b) { nx = 0.5f; ny = 0.5f; return false; }
+        nx = (b->x + b->w * 0.5f) / W; ny = (b->y + b->h * 0.5f) / H;
+        return true;
+    };
+
+    float chinx = 0.5f, chiny = 0.5f;
+    float sigx = 0, sigy = 0;                        // settings gear
+    float bagx = 0, bagy = 0;
+    float minex = 0, miney = 0;
+    float musicX = 0, musicY = 0, layX = 0, layY = 0, backX = 0, backY = 0;
 
     float t = 0;
-    const Btn* mb = nullptr; const Btn* pb = nullptr; const Btn* st = nullptr;
-    float mx = 0.9f, my = 0.7f;
     for (int f = 0; f < N; ++f) {
         InputFrame in; in.width = W; in.height = H;
         auto ev = [&](int type, int id, float x, float y) { TouchEvent e; e.type = type; e.id = id; e.x = x; e.y = y; in.touches.push_back(e); };
 
-        if (f == 78) { ev(0, 1, cxb, cyb); }
-        if (f == 84) { ev(2, 1, cxb, cyb);
-            // tapping 继续游戏 enters the world; grab the in-game buttons now that layout() ran
-            for (const Btn& b : game.buttons()) {
-                if (b.id == BTN_MINE) mb = &b;
-                if (b.id == BTN_PLACE) pb = &b;
-                if (b.id == BTN_SET) st = &b;
-            }
-            if (mb) { mx = (mb->x + mb->w * 0.5f) / W; my = (mb->y + mb->h * 0.5f) / H; }
+        // ---- 0.0-1.5 s: the logo fades in, holds, and a tap cuts it short
+        if (f == 78) { ev(0, 1, 0.5f, 0.5f); ev(2, 1, 0.5f, 0.5f); }
+        // ---- 1.5-2.4 s: title screen
+        if (f == 96) center(BTN_CONTINUE, chinx, chiny);
+        if (f == 118) { ev(0, 2, chinx, chiny); }
+        if (f == 124) {
+            ev(2, 2, chinx, chiny);
+            center(BTN_BAG, bagx, bagy);
+            center(BTN_MINE, minex, miney);
+            center(BTN_SET, sigx, sigy);
         }
-
-        if (f == 90) {
-            // stand on the plaza edge, terraces and sky in one frame
-            game.camPos = v3(28.5f, (float)game.world.topAt(28, 29) + 1.0f, 29.5f);
-            game.setLook(-0.05f, -0.50f);
+        // ---- 2.6-3.6 s: walk to the terrace wall
+        if (f == 160) ev(0, 3, 0.186f, 0.814f);
+        if (f == 161) ev(1, 3, 0.186f, 0.814f);
+        if (f > 161 && f <= 198) { float u = (f - 161) / 37.0f; ev(1, 3, 0.186f, 0.814f - 0.098f * u); }
+        if (f == 199) ev(2, 3, 0.186f, 0.716f);
+        // ---- 3.6-4.9 s: hold 挖 on the rock, shards fly, thumb still pans
+        if (f == 212) ev(0, 4, minex, miney);
+        if (f > 226 && f <= 262) { float u = (f - 226) / 36.0f; ev(1, 4, minex - 0.038f * u, miney + 0.030f * u); }
+        if (f == 263) ev(1, 4, minex, miney);
+        if (f == 282) ev(2, 4, minex, miney);
+        // ---- 4.9-5.9 s: open the pack, put a block into the selected slot, close
+        if (f == 294 && bagx > 0) { ev(0, 5, bagx, bagy); ev(2, 5, bagx, bagy); }
+        if (f == 306) {
+            float cx2, cy2;
+            if (center(BTN_INV_BASE + (int)B_CRYSTAL - 1, cx2, cy2)) { ev(0, 6, cx2, cy2); ev(2, 6, cx2, cy2); }
         }
-        // 1.5-3.0 s: hold 挖 on the terrace wall - shards fly, then the same thumb slides
-        if (f == 112) ev(0, 2, mx, my);
-        if (f > 130 && f <= 170) { float u = (f - 130) / 40.0f; ev(1, 2, mx - 0.045f * u, my + 0.030f * u); }
-        if (f == 171) ev(1, 2, mx, my);
-        if (f == 186) ev(2, 2, mx, my);
-        // 3.1-5.0 s: slow pan around - Neptune leaves, Saturn and its rings, then the huge sun
-        if (f > 190 && f <= 300) {
-            float u = smooth01((f - 190) / 110.0f);
-            game.setLook(-0.05f + 3.95f * u, -0.50f + 0.44f * u);
+        if (f == 330 && backX == 0) { center(BTN_INV_CLOSE, backX, backY); }
+        if (f == 334 && backX > 0) { ev(0, 7, backX, backY); ev(2, 7, backX, backY); }
+        // ---- 5.9-7.3 s: settings sheet: drag the music fader down, then jump into layout editing
+        if (f == 344 && sigx > 0) { ev(0, 8, sigx, sigy); ev(2, 8, sigx, sigy); }
+        if (f == 356) {
+            game.layout();
+            // the layout button lives on the settings sheet, it is hit-tested by rect not by id
+            layX = (game.setLayX_ + game.setLayW_ * 0.5f) / W;
+            layY = (game.setLayY_ + game.setLayH_ * 0.5f) / H;
+            musicX = (game.setTrackX_ + game.setTrackW_ * 0.62f) / W;
+            musicY = (game.setTrackY_ + game.setTrackGap_) / H;
         }
-        // 5.0-5.8 s: straight down at the regolith, the horizon stays level
-        if (f > 305 && f <= 340) {
-            float u = smooth01((f - 305) / 35.0f);
-            game.setLook(3.90f, -0.06f - 1.05f * u);
+        if (f == 364) ev(0, 9, musicX, musicY);
+        if (f > 364 && f <= 384) { float u = (f - 364) / 20.0f; ev(1, 9, musicX - 0.22f * u, musicY); }
+        if (f == 385) ev(2, 9, musicX - 0.22f, musicY);
+        if (f == 398 && layX > 0) { ev(0, 10, layX, layY); ev(2, 10, layX, layY); }
+        // ---- 7.3-8.6 s: drag the jump button up-left, save, done
+        if (f == 410) {
+            float jx, jy;
+            if (center(BTN_JUMP, jx, jy)) { ev(0, 11, jx, jy); }
         }
-        // 5.8-6.4 s: back up to eye level
-        if (f > 345 && f <= 380) {
-            float u = smooth01((f - 345) / 35.0f);
-            game.setLook(3.90f, -1.11f + 0.81f * u);
-        }
-        // 6.4-7.4 s: walk with the stick, brushing two blocks - no auto hop
-        if (f == 386) ev(0, 7, 0.186f, 0.814f);
-        if (f == 387) ev(1, 7, 0.186f, 0.814f);
-        if (f > 387 && f <= 440) { float u = (f - 387) / 53.0f; ev(1, 7, 0.186f, 0.814f - 0.105f * u); }
-        if (f == 441) ev(2, 7, 0.186f, 0.709f);
+        if (f > 410 && f <= 448) { float u = (f - 410) / 38.0f; ev(1, 11, 0.86f - 0.10f * u, 0.50f - 0.08f * u); }
+        if (f == 449) ev(2, 11, 0.76f, 0.42f);
+        if (f == 462) { float sx, sy; if (center(BTN_LAY_SAVE, sx, sy)) { ev(0, 12, sx, sy); ev(2, 12, sx, sy); } }
+        if (f == 492) { float dx, dy; if (center(BTN_LAY_DONE, dx, dy)) { ev(0, 13, dx, dy); ev(2, 13, dx, dy); } }
+        // ---- 8.6-11 s: back in the world, look around and dig once more
+        if (f == 520) ev(0, 14, 0.60f, 0.45f);
+        if (f > 520 && f <= 556) { float u = (f - 520) / 36.0f; ev(1, 14, 0.60f + 0.18f * u, 0.45f - 0.10f * u); }
+        if (f == 557) ev(2, 14, 0.78f, 0.35f);
+        if (f == 586) { float mx2, my2; if (center(BTN_MINE, mx2, my2)) { ev(0, 15, mx2, my2); } }
+        if (f > 600 && f <= 640) { float u = (f - 600) / 40.0f; ev(1, 15, 0.86f - 0.03f * u, 0.62f - 0.02f * u); }
+        if (f == 660) ev(2, 15, 0.83f, 0.60f);
 
         game.update(in, 1.0f / 60.0f);
+
+        // pull one frame worth of audio out of the same mixer the phone uses
+        int af = sr / 60;
+        std::vector<float> blk((size_t)af * 2, 0.0f);
+        game.audio_.mix(blk.data(), af);
+        for (int i = 0; i < af; ++i) sound.push_back((blk[i * 2] + blk[i * 2 + 1]) * 0.5f);
+
         t += 1.0f / 60.0f;
         game.render(renderer, t);
         char buf[512];
         snprintf(buf, sizeof(buf), "%s/f_%03d.png", outDir.c_str(), f);
         grab(buf);
-        if (f % 20 == 0)
-            printf("f%3d screen=%d yaw=%.2f pitch=%.2f aim=%d(%d,%d,%d) parts=%d mp=%.2f\n",
-                   f, (int)game.screen_, game.yaw, game.pitch, (int)game.aim.hit, game.aim.x, game.aim.y, game.aim.z,
-                   (int)game.parts_.size(), game.mineProgress_);
         fflush(stdout);
     }
-    printf("done %d frames\n", N);
+    writeWav(outDir + "/sound.wav", sound, sr);
+    printf("done %d frames, wav %zu samples\n", N, sound.size());
     return 0;
 }

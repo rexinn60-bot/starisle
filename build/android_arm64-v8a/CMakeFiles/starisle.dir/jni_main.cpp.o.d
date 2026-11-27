@@ -730,4 +730,6 @@ CMakeFiles/starisle.dir/jni_main.cpp.o: \
   /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/cstdarg \
   /home/user/Doubao/chats/38455835204885762/starisle/android/cpp/../../src/world.h \
   /home/user/Doubao/chats/38455835204885762/starisle/android/cpp/../../src/renderer.h \
-  /home/user/Doubao/chats/38455835204885762/starisle/android/cpp/../../src/lang.h
+  /home/user/Doubao/chats/38455835204885762/starisle/android/cpp/../../src/lang.h \
+  /home/user/Doubao/chats/38455835204885762/starisle/android/cpp/../../src/audio.h \
+  /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/aaudio/AAudio.h

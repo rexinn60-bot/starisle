@@ -11,7 +11,9 @@ enum StrId {
     S_HINT_MINE, S_HINT_PLACE, S_HINT_MOVE, S_LANG, S_OXY,
     S_EDIT_ON, S_EDIT_OFF, S_NO_BLOCKS, S_GRAV, S_SENS, S_SENS_HINT, S_CLOSE,
     S_SAVES, S_CONTINUE, S_SETTINGS, S_SAVE_W, S_LOAD_W, S_NEW_W, S_BACK, S_PAUSE,
-    S_MENU_HINT, S_NO_SAVE_YET, S_TITLE, S_COUNT
+    S_MENU_HINT, S_NO_SAVE_YET, S_TITLE,
+    S_MUSIC, S_SFX, S_LAYOUT, S_LAYOUT_HINT, S_LAYOUT_SAVED, S_HOTBAR_SET,
+    S_BAG, S_INV_HINT, S_STEP_VOL, S_LAY_SAVE, S_LAY_RESET, S_TAP_START, S_COUNT
 };
 
 struct StrDef { const char* en; const char* zh; };
@@ -74,6 +76,18 @@ static const StrDef kStrings[S_COUNT] = {
     /* S_MENU_HINT   */ {"TOUCH TO LOOK, HOLD MINE TO DIG", "拖动转视角 按住挖方块"},
     /* S_NO_SAVE_YET */ {"NO SAVE YET - A FRESH ISLAND", "还没有存档 - 直接开新岛"},
     /* S_TITLE       */ {"STARISLE", "星屿"},
+    /* S_MUSIC       */ {"MUSIC", "太空旋律"},
+    /* S_SFX         */ {"SOUND FX", "音效"},
+    /* S_LAYOUT      */ {"LAYOUT", "自定义布局"},
+    /* S_LAYOUT_HINT */ {"DRAG THE BUTTONS, THEN SAVE", "拖动按钮 摆好后保存"},
+    /* S_LAYOUT_SAVED*/ {"LAYOUT SAVED", "布局已保存"},
+    /* S_HOTBAR_SET  */ {"PUT INTO THIS SLOT", "已放入当前格"},
+    /* S_BAG         */ {"PACK", "背包"},
+    /* S_INV_HINT    */ {"TAP A BLOCK TO FILL THE SELECTED SLOT", "点方块 放进选中的格子"},
+    /* S_STEP_VOL    */ {"FOOTSTEPS", "脚步声"},
+    /* S_LAY_SAVE    */ {"SAVE", "保存"},
+    /* S_LAY_RESET   */ {"RESET", "复位"},
+    /* S_TAP_START   */ {"TOUCH TO START", "点击开始"},
 };
 
 inline const char* T(int lang, int id) { return (lang == LANG_ZH) ? kStrings[id].zh : kStrings[id].en; }
