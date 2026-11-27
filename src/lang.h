@@ -9,7 +9,8 @@ enum StrId {
     S_B_AIR, S_B_ROCK, S_B_REGOLITH, S_B_ICE, S_B_CRYSTAL, S_B_METAL, S_B_GLASS, S_B_O2GEN, S_B_LAMP, S_B_STRUT,
     S_EDIT, S_EXIT, S_UP, S_DOWN, S_PLACE, S_MINE, S_JUMP, S_SAVE, S_LOAD, S_NEW,
     S_HINT_MINE, S_HINT_PLACE, S_HINT_MOVE, S_LANG, S_OXY,
-    S_EDIT_ON, S_EDIT_OFF, S_NO_BLOCKS, S_GRAV, S_SENS, S_SENS_HINT, S_CLOSE, S_COUNT
+    S_EDIT_ON, S_EDIT_OFF, S_NO_BLOCKS, S_GRAV, S_SENS, S_SENS_HINT, S_CLOSE,
+    S_UPD, S_UPD_BUSY, S_VER, S_COUNT
 };
 
 struct StrDef { const char* en; const char* zh; };
@@ -61,6 +62,9 @@ static const StrDef kStrings[S_COUNT] = {
     /* S_SENS        */ {"CAMERA SENSITIVITY", "镜头灵敏度"},
     /* S_SENS_HINT   */ {"DRAG THE SLIDER, THEN TAP OUTSIDE", "拖动滑块 点击面板外关闭"},
     /* S_CLOSE       */ {"DONE", "完成"},
+    /* S_UPD         */ {"CHECK UPDATE", "检查更新"},
+    /* S_UPD_BUSY    */ {"CHECKING ...", "检查中 ..."},
+    /* S_VER         */ {"v0.2.6", "v0.2.6"},
 };
 
 inline const char* T(int lang, int id) { return (lang == LANG_ZH) ? kStrings[id].zh : kStrings[id].en; }

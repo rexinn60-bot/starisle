@@ -991,6 +991,26 @@ void Renderer::uiRing(float cx, float cy, float rad, float thick, float r, float
     }
 }
 
+void Renderer::uiArc(float cx, float cy, float rad, float thick, float a0, float a1, float r, float g, float b, float a, int segs) {
+    useUiTex(uiTex_);
+    const float u0 = 132.0f / 136.0f, v0 = 0.5f / 64.0f;
+    auto put = [&](float x, float y) {
+        uiVerts_.push_back(x); uiVerts_.push_back(y);
+        uiVerts_.push_back(u0); uiVerts_.push_back(v0);
+        uiVerts_.push_back(r); uiVerts_.push_back(g); uiVerts_.push_back(b); uiVerts_.push_back(a);
+    };
+    float ri = rad - thick, ro = rad;
+    for (int i = 0; i < segs; ++i) {
+        float b0 = a0 + (a1 - a0) * i / segs, b1 = a0 + (a1 - a0) * (i + 1) / segs;
+        float x0i = cx + cosf(b0) * ri, y0i = cy + sinf(b0) * ri;
+        float x0o = cx + cosf(b0) * ro, y0o = cy + sinf(b0) * ro;
+        float x1i = cx + cosf(b1) * ri, y1i = cy + sinf(b1) * ri;
+        float x1o = cx + cosf(b1) * ro, y1o = cy + sinf(b1) * ro;
+        put(x0i, y0i); put(x0o, y0o); put(x1o, y1o);
+        put(x0i, y0i); put(x1o, y1o); put(x1i, y1i);
+    }
+}
+
 void Renderer::uiFrame(float x, float y, float w, float h, float t, float r, float g, float b, float a) {
     uiRect(x, y, w, t, r, g, b, a);
     uiRect(x, y + h - t, w, t, r, g, b, a);

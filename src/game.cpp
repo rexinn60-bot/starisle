@@ -95,9 +95,12 @@ void Game::layout() {
     add(right - lw - lh - 8 * u, 22 * u, lh, lh, BTN_SET, "");
 
     // settings sheet (drawn into the same overlay); geometry shared by draw + hit test
-    setPw_ = 520 * u; setPh_ = 236 * u;
+    setPw_ = 520 * u; setPh_ = 316 * u;
     setPx_ = (w_ - setPw_) * 0.5f; setPy_ = (h_ - setPh_) * 0.5f;
-    setTrackX_ = setPx_ + 56 * u; setTrackY_ = setPy_ + 132 * u; setTrackW_ = setPw_ - 112 * u;
+    setTrackX_ = setPx_ + 56 * u; setTrackY_ = setPy_ + 96 * u; setTrackW_ = setPw_ - 112 * u;
+    // update row inside the sheet (the game UI is native GL, so this is its own button)
+    updX_ = setPx_ + 56 * u; updW_ = setPw_ - 112 * u;
+    updY_ = setPy_ + 186 * u; updH_ = 58 * u;
 
     // action column (right, thumb reach)
     float bw = 112 * u, gapV = 12 * u, bottom = 26 * u;
@@ -134,6 +137,11 @@ void Game::onDown(int id, float x, float y) {
             float t = (x - setTrackX_) / std::max(1.0f, setTrackW_);
             sens_ = clampf(0.4f + t * 1.8f, 0.4f, 2.2f);
             return;
+        }
+        if (x >= updX_ && x <= updX_ + updW_ && y >= updY_ && y <= updY_ + updH_) {
+            updReq_ = true;                 // the platform layer picks this up and opens the update dialog
+            updFlashT_ = 0.9f; updWaitT_ = 7.0f;
+            return;                        // pointer keeps role 0: it neither looks nor walks
         }
         if (!(x >= setPx_ && x <= setPx_ + setPw_ && y >= setPy_ && y <= setPy_ + setPh_)) {
             settingsOpen_ = false;
@@ -236,6 +244,8 @@ void Game::update(const InputFrame& in, float dt) {
     if (in.width != w_ || in.height != h_) { w_ = in.width; h_ = in.height; layout(); }
     dt = clampf(dt, 0.0f, 0.08f);
     bootT += dt;
+    if (updFlashT_ > 0) updFlashT_ -= dt;
+    if (updWaitT_ > 0) updWaitT_ -= dt;
     clockT_ += dt;
     // slow drift of the whole starfield / ringed planet: the station feels like it is turning
     skySpin += dt * 0.0085f;
@@ -649,7 +659,29 @@ void Game::drawHud(Renderer& r) {
         char sb[32];
         snprintf(sb, sizeof(sb), "%.2fx", sens_);
         r.uiText(setTrackX_ + setTrackW_ - 60 * du, setTrackY_ - 46 * du, 2.6f * du, sb, 0.92f, 0.97f, 1.0f, 0.95f);
-        r.uiTextAuto(setPx_ + 26 * du, setPy_ + setPh_ - 40 * du, 1.7f * du, T(lang, S_SENS_HINT), 0.55f, 0.72f, 0.82f, 0.85f);
+        r.uiTextAuto(setPx_ + 26 * du, setPy_ + 146 * du, 1.7f * du, T(lang, S_SENS_HINT), 0.55f, 0.72f, 0.82f, 0.85f);
+
+        // ---- update row: one tap asks the platform layer to check the channel and, if there is
+        // a newer build, pop the install dialog. Still works on a network where github is blocked
+        // because the downloader walks a list of mirrors.
+        float uf = clampf(updFlashT_, 0, 1);
+        r.uiRect(updX_, updY_, updW_, updH_, 0.06f + 0.10f * uf, 0.10f + 0.16f * uf, 0.16f + 0.12f * uf, 0.90f);
+        r.uiFrame(updX_, updY_, updW_, updH_, 1.4f * du, 0.35f + 0.35f * uf, 0.80f, 1.0f, 0.55f + 0.35f * uf);
+        // refresh glyph: a circular arrow drawn from two arcs + a tick, no font needed
+        float igx = updX_ + 34 * du, igy = updY_ + updH_ * 0.5f, igr = 13 * du;
+        r.uiArc(igx, igy, igr, 2.2f * du, 0.62f, 5.30f, 0.55f, 0.88f, 1.0f, 0.95f, 18);
+        // arrow head at the end of the arc, pointing down-right
+        r.uiRect(igx + igr * 0.62f, igy - igr * 1.22f, 3.2f * du, 8 * du, 0.55f, 0.88f, 1.0f, 0.95f);
+        r.uiRect(igx + igr * 0.30f, igy - igr * 1.10f, 3.2f * du, 8 * du, 0.55f, 0.88f, 1.0f, 0.95f);
+        r.uiRect(igx + igr * 0.34f, igy - igr * 1.52f, 9 * du, 3.2f * du, 0.55f, 0.88f, 1.0f, 0.95f);
+        const char* updTxt = (updWaitT_ > 0) ? T(lang, S_UPD_BUSY) : T(lang, S_UPD);
+        r.uiTextAuto(updX_ + 62 * du, updY_ + (updH_ - 34 * du) * 0.5f, 2.1f * du, updTxt, 0.88f, 0.97f, 1.0f, 0.95f);
+        r.uiText(setPx_ + setPw_ - 92 * du, updY_ + (updH_ - 22 * du) * 0.5f, 1.7f * du, T(lang, S_VER), 0.45f, 0.62f, 0.76f, 0.85f);
+
+        // offline note under the row
+        r.uiTextAuto(setPx_ + 26 * du, updY_ + updH_ + 14 * du, 1.5f * du,
+                     "MIRRORS: GITHUB / JSDELIVR / GHPROXY",
+                     0.42f, 0.58f, 0.70f, 0.80f);
     }
     r.uiEnd();
 }

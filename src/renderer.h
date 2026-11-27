@@ -25,6 +25,7 @@ public:
     void uiTri(float x0, float y0, float x1, float y1, float x2, float y2, float r, float g, float b, float a);
     void uiCircle(float cx, float cy, float rad, float r, float g, float b, float a, int segs = 40);
     void uiRing(float cx, float cy, float rad, float thick, float r, float g, float b, float a, int segs = 48);
+    void uiArc(float cx, float cy, float rad, float thick, float a0, float a1, float r, float g, float b, float a, int segs = 20);
     void uiText(float x, float y, float px, const std::string& text, float r, float g, float b, float a);
     float uiTextWidth(float px, const std::string& text);
     // mixed ascii + CJK (bilingual HUD); px is the 5x7 ascii scale

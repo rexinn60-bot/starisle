@@ -1,17 +1,25 @@
 package com.starisle.game;
 
+import android.app.AlertDialog;
 import android.app.NativeActivity;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import org.json.JSONObject;
 
@@ -24,17 +32,42 @@ import java.net.URL;
 
 /**
  * 横屏 + 沉浸式全屏 + 隐藏导航栏。渲染全部在 C++ (NativeActivity + GLES3)。
- * Java 侧只做三件事：藏系统 UI、拉取更新清单、把新版 APK 丢给系统安装器。
+ * Java 侧负责：藏系统 UI、检查 / 下载 / 安装新版 APK（带弹窗、走多镜像，墙内也能更）。
  */
 public class MainActivity extends NativeActivity {
     private static final String TAG = "starisle";
-    // 更新清单放在仓库里：改版本 = 换 dist/ 下的 APK 再改这份 json
-    private static final String MANIFEST_URL =
-            "https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/version.json";
     private static final String PREFS = "starisle_update";
-    private static final long CHECK_GAP_MS = 3L * 3600 * 1000;
+    private static final long CHECK_GAP_MS = 20L * 60 * 1000;    // auto check at most every 20 min
+    private static final long SNOOZE_MS = 6L * 3600 * 1000;      // "later" hides the prompt for 6 h
+    private static final int MIN_APK = 200 * 1024;
 
-    private boolean checking = false;
+    /**
+     * 同一份 dist/ 目录的多个入口。raw.githubusercontent 在墙内经常连不上，
+     * 所以按顺序挨个试，谁先通就用谁，并把通的那个记下来下次优先用。
+     */
+    private static final String[] MIRRORS = {
+            // mainland-friendly proxies first: these answer fast on a plain mobile network
+            "https://ghproxy.net/https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/",
+            "https://gh-proxy.com/https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/",
+            "https://ghfast.top/https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/",
+            "https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/",
+            // CDN fallbacks last: jsDelivr may cache a branch for hours, so it can lag a release
+            "https://cdn.jsdelivr.net/gh/rexinn60-bot/starisle@main/dist/",
+            "https://fastly.jsdelivr.net/gh/rexinn60-bot/starisle@main/dist/",
+    };
+
+    /** shown in failure dialogs so the user can grab the package with any browser. */
+    private static final String BROWSER_URL =
+            "https://gh-proxy.com/https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/StarIsle.apk";
+
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private volatile boolean checking = false;
+    private volatile boolean downloading = false;
+    private volatile boolean cancelDownload = false;
+    private AlertDialog progressDialog = null;
+    private AlertDialog promptDialog = null;
+    private TextView progressTag = null;
+    private ProgressBar progressBar = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,7 +76,6 @@ public class MainActivity extends NativeActivity {
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         if (Build.VERSION.SDK_INT >= 30) {
-            // let the GL surface cover the whole panel, notch included (no black borders)
             w.setDecorFitsSystemWindows(false);
             WindowManager.LayoutParams lp = w.getAttributes();
             lp.layoutInDisplayCutoutMode =
@@ -56,7 +88,15 @@ public class MainActivity extends NativeActivity {
             w.setAttributes(lp);
         }
         hideSystemUi();
-        if (savedInstanceState == null) checkUpdate(false);
+        if (savedInstanceState == null) {
+            // give the GL surface a moment, then look for a newer build (popup if there is one)
+            ui.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    autoCheck();
+                }
+            }, 900);
+        }
     }
 
     @Override
@@ -68,8 +108,13 @@ public class MainActivity extends NativeActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // coming back from "install unknown apps" settings: finish the install that was waiting
-        checkUpdate(true);
+        resumeInstall();
+    }
+
+    @Override
+    protected void onDestroy() {
+        dismissDialogs();
+        super.onDestroy();
     }
 
     private void hideSystemUi() {
@@ -93,64 +138,16 @@ public class MainActivity extends NativeActivity {
         }
     }
 
-    // ---------------------------------------------------------------- auto update
+    // ---------------------------------------------------------------- version bookkeeping
 
-    /** onlyIfPending: don't hit the network, just install an APK that is already downloaded. */
-    private void checkUpdate(final boolean onlyIfPending) {
-        if (checking) return;
-        final SharedPreferences sp = getSharedPreferences(PREFS, 0);
-        final File dir = new File(getCacheDir(), "updates");
-        final File apk = new File(dir, "StarIsle.apk");
+    private SharedPreferences sp() {
+        return getSharedPreferences(PREFS, 0);
+    }
 
-        final int pendingCode = sp.getInt("pending_code", 0);
-        if (pendingCode > 0 && apk.isFile() && pendingCode > myVersionCode()) {
-            int tried = sp.getInt("install_tried", 0);
-            if (onlyIfPending || tried != pendingCode) {
-                if (onlyIfPending || canInstall()) {
-                    installApk(apk, pendingCode);
-                    return;
-                }
-            }
-        }
-        if (onlyIfPending) return;
-
-        long last = sp.getLong("last_check", 0);
-        if (System.currentTimeMillis() - last < CHECK_GAP_MS) return;
-        checking = true;
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    int myCode = myVersionCode();
-                    String body = httpGet(MANIFEST_URL);
-                    if (body == null) return;
-                    JSONObject j = new JSONObject(body);
-                    int code = j.optInt("versionCode", 0);
-                    String apkUrl = j.optString("apkUrl", "");
-                    String notes = j.optString("notes", "");
-                    sp.edit().putLong("last_check", System.currentTimeMillis()).apply();
-                    Log.i(TAG, "update check: remote " + code + " local " + myCode);
-                    if (code <= myCode || apkUrl.length() == 0) return;
-
-                    if (!dir.isDirectory() && !dir.mkdirs()) return;
-                    if (!download(apkUrl, apk)) return;
-                    sp.edit().putInt("pending_code", code).putInt("install_tried", 0).apply();
-                    Log.i(TAG, "update downloaded: v" + code + " " + notes);
-                    final File f = apk;
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (canInstall()) installApk(f, code);
-                            else askInstallPermission();
-                        }
-                    });
-                } catch (Throwable t) {
-                    Log.w(TAG, "update check failed: " + t);
-                } finally {
-                    checking = false;
-                }
-            }
-        }).start();
+    private File apkFile() {
+        File dir = new File(getCacheDir(), "updates");
+        if (!dir.isDirectory() && !dir.mkdirs()) return null;
+        return new File(dir, "StarIsle.apk");
     }
 
     private int myVersionCode() {
@@ -158,6 +155,14 @@ public class MainActivity extends NativeActivity {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
         } catch (Throwable t) {
             return 0;
+        }
+    }
+
+    private String myVersionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Throwable t) {
+            return "v" + myVersionCode();
         }
     }
 
@@ -170,7 +175,292 @@ public class MainActivity extends NativeActivity {
         }
     }
 
+    // ---------------------------------------------------------------- entry points
+
+    /** cold start: throttled, silent unless there is something to install. */
+    private void autoCheck() {
+        SharedPreferences p = sp();
+        if (System.currentTimeMillis() - p.getLong("last_check", 0) < CHECK_GAP_MS) return;
+        startCheck(false);
+    }
+
+    /** in-game 检查更新 button, called over JNI from the C++ layer. */
+    public void checkUpdateManual() {
+        ui.post(new Runnable() {
+            @Override
+            public void run() {
+                startCheck(true);
+            }
+        });
+    }
+
+    /** coming back from the "install unknown apps" screen: finish the install we queued. */
+    private void resumeInstall() {
+        final SharedPreferences p = sp();
+        final int pending = p.getInt("pending_code", 0);
+        final File apk = apkFile();
+        if (pending <= 0 || apk == null || !apk.isFile() || pending <= myVersionCode()) return;
+        if (p.getInt("install_tried", 0) == pending) return;
+        if (!canInstall()) return;                 // user never granted; the dialog explains it
+        ui.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                installApk(apk, pending);
+            }
+        }, 300);
+    }
+
+    // ---------------------------------------------------------------- check
+
+    private void startCheck(final boolean manual) {
+        if (checking || downloading) return;
+        checking = true;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    SharedPreferences p = sp();
+                    int start = p.getInt("mirror", 0);
+                    String body = null;
+                    int used = 0;
+                    for (int k = 0; k < MIRRORS.length && body == null; ++k) {
+                        int i = ((start + k) % MIRRORS.length + MIRRORS.length) % MIRRORS.length;
+                        String t = httpGet(MIRRORS[i] + "version.json", 5000, 7000);
+                        if (t != null && t.indexOf("versionCode") >= 0) { body = t; used = i; }
+                    }
+                    if (body == null) {
+                        Log.w(TAG, "check: no mirror reachable");
+                        if (manual) ui.post(new Runnable() {
+                            @Override public void run() { showCheckFailed(); }
+                        });
+                        return;
+                    }
+                    p.edit().putInt("mirror", used)
+                            .putLong("last_check", System.currentTimeMillis()).apply();
+                    JSONObject j = new JSONObject(body);
+                    final int code = j.optInt("versionCode", 0);
+                    final String name = j.optString("versionName", "");
+                    final String notes = j.optString("notes", "");
+                    final int my = myVersionCode();
+                    Log.i(TAG, "check: remote " + code + " local " + my + " via mirror " + used);
+                    if (code <= my) {
+                        if (manual) ui.post(new Runnable() {
+                            @Override public void run() {
+                                toast("已是最新版本 " + myVersionName());
+                            }
+                        });
+                        return;
+                    }
+                    if (!manual && p.getInt("snooze_code", 0) == code
+                            && System.currentTimeMillis() < p.getLong("snooze_until", 0)) return;
+
+                    // downloaded in an earlier session? then the prompt is just "install"
+                    File apk = apkFile();
+                    final boolean have = apk != null && apk.isFile() && apk.length() > MIN_APK
+                            && apkOk(apk, code);
+                    if (!have && apk != null && apk.exists()) apk.delete();
+                    ui.post(new Runnable() {
+                        @Override public void run() {
+                            showUpdateDialog(code, name, notes, have);
+                        }
+                    });
+                } catch (Throwable t) {
+                    Log.w(TAG, "check failed: " + t);
+                    if (manual) ui.post(new Runnable() {
+                        @Override public void run() { showCheckFailed(); }
+                    });
+                } finally {
+                    checking = false;
+                }
+            }
+        }).start();
+    }
+
+    // ---------------------------------------------------------------- dialogs
+
+    private AlertDialog.Builder themed() {
+        if (Build.VERSION.SDK_INT >= 21)
+            return new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+        return new AlertDialog.Builder(this);
+    }
+
+    private void toast(String s) {
+        try {
+            android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_SHORT).show();
+        } catch (Throwable ignored) { }
+    }
+
+    private void dismissDialogs() {
+        try { if (promptDialog != null) { promptDialog.dismiss(); promptDialog = null; } }
+        catch (Throwable ignored) { }
+        try { if (progressDialog != null) { progressDialog.dismiss(); progressDialog = null; } }
+        catch (Throwable ignored) { }
+        progressTag = null;
+        progressBar = null;
+    }
+
+    private void showUpdateDialog(final int code, final String name, final String notes, final boolean ready) {
+        dismissDialogs();
+        final String shown = name.length() > 0 ? name : ("v" + code);
+        String msg = "当前版本 " + myVersionName() + "  →  新版本 " + shown + "\n\n"
+                + (notes.length() > 0 ? notes : "（无更新说明）")
+                + "\n\n" + (ready ? "安装包已下载好，点「立即更新」直接安装。"
+                : "更新包约 1 MB，点「立即更新」自动下载并安装。");
+        AlertDialog.Builder b = themed()
+                .setTitle("发现新版本 " + shown)
+                .setMessage(msg)
+                .setCancelable(true)
+                .setPositiveButton(ready ? "立即安装" : "立即更新", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        if (ready) startInstall(code);
+                        else startDownload(code);
+                    }
+                })
+                .setNegativeButton("以后再说", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        sp().edit().putInt("snooze_code", code)
+                                .putLong("snooze_until", System.currentTimeMillis() + SNOOZE_MS).apply();
+                    }
+                });
+        promptDialog = b.show();
+    }
+
+    private void showCheckFailed() {
+        dismissDialogs();
+        AlertDialog.Builder b = themed()
+                .setTitle("检查更新失败")
+                .setMessage("连不上更新服务器（GitHub 在国内常被拦）。\n"
+                        + "已尝试：ghproxy / gh-proxy / ghfast / GitHub 原始地址 / jsDelivr。\n\n"
+                        + "可以切到 Wi-Fi 或换个网络再试，也可以让浏览器直接下载：\n"
+                        + BROWSER_URL)
+                .setPositiveButton("重试", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) { startCheck(true); }
+                })
+                .setNeutralButton("浏览器下载", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) { openUrl(BROWSER_URL); }
+                })
+                .setNegativeButton("关闭", null);
+        promptDialog = b.show();
+    }
+
+    private void showProgress() {
+        dismissDialogs();
+        LinearLayout ll = new LinearLayout(this);
+        ll.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        ll.setPadding(pad, pad / 2, pad, pad / 2);
+        TextView tv = new TextView(this);
+        tv.setText("正在下载更新包 0%");
+        ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        pb.setMax(100);
+        pb.setProgress(0);
+        ll.addView(tv);
+        ll.addView(pb);
+        progressTag = tv;
+        progressBar = pb;
+        AlertDialog.Builder b = themed().setTitle("更新中")
+                .setView(ll)
+                .setCancelable(false)
+                .setNegativeButton("取消", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) { cancelDownload = true; }
+                });
+        progressDialog = b.show();
+    }
+
+    private void showDownloadFailed() {
+        dismissDialogs();
+        AlertDialog.Builder b = themed()
+                .setTitle("下载失败")
+                .setMessage("所有镜像都没下完更新包（多半是网络受限）。\n"
+                        + "换个网络再试一次，或者用浏览器直接下：\n" + BROWSER_URL)
+                .setPositiveButton("重试", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) { startCheck(true); }
+                })
+                .setNeutralButton("浏览器下载", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) { openUrl(BROWSER_URL); }
+                })
+                .setNegativeButton("关闭", null);
+        promptDialog = b.show();
+    }
+
+    private void openUrl(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Throwable t) {
+            Log.w(TAG, "open url failed: " + t);
+        }
+    }
+
+    // ---------------------------------------------------------------- download
+
+    private void startDownload(final int code) {
+        if (downloading) return;
+        downloading = true;
+        cancelDownload = false;
+        showProgress();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final File out = apkFile();
+                boolean ok = false;
+                int usedMirror = -1;
+                if (out != null) {
+                    int start = sp().getInt("mirror", 0);
+                    for (int k = 0; k < MIRRORS.length && !ok; ++k) {
+                        if (cancelDownload) break;
+                        int i = ((start + k) % MIRRORS.length + MIRRORS.length) % MIRRORS.length;
+                        ok = download(MIRRORS[i] + "StarIsle.apk", out, code);
+                        if (ok) usedMirror = i;
+                        else Log.w(TAG, "mirror " + i + " failed");
+                    }
+                }
+                downloading = false;
+                final boolean fok = ok;
+                final int fm = usedMirror;
+                ui.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        dismissDialogs();
+                        if (fok) {
+                            sp().edit().putInt("mirror", fm).putInt("pending_code", code)
+                                    .putInt("install_tried", 0).apply();
+                            startInstall(code);
+                        } else if (!cancelDownload) {
+                            showDownloadFailed();
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
+    // ---------------------------------------------------------------- install
+
+    private void startInstall(int code) {
+        File apk = apkFile();
+        if (apk == null || !apk.isFile() || apk.length() < MIN_APK || !apkOk(apk, code)) {
+            showDownloadFailed();
+            return;
+        }
+        if (canInstall()) installApk(apk, code);
+        else askInstallPermission();
+    }
+
     private void askInstallPermission() {
+        AlertDialog.Builder b = themed()
+                .setTitle("还差一步：允许安装")
+                .setMessage("系统需要你允许「星屿」安装应用，才能装上这个更新包。\n"
+                        + "点「去允许」打开开关，返回后会自动继续安装。")
+                .setPositiveButton("去允许", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) { openUnknownSources(); }
+                })
+                .setNegativeButton("取消", null);
+        promptDialog = b.show();
+    }
+
+    private void openUnknownSources() {
         try {
             Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:" + getPackageName()));
@@ -182,7 +472,7 @@ public class MainActivity extends NativeActivity {
 
     private void installApk(File apk, int code) {
         try {
-            getSharedPreferences(PREFS, 0).edit().putInt("install_tried", code).apply();
+            sp().edit().putInt("install_tried", code).apply();
             Uri u = new Uri.Builder().scheme("content")
                     .authority(getPackageName() + ".apk")
                     .appendPath(apk.getName()).build();
@@ -192,16 +482,21 @@ public class MainActivity extends NativeActivity {
             startActivity(i);
         } catch (Throwable t) {
             Log.w(TAG, "install intent failed: " + t);
+            showDownloadFailed();
         }
     }
 
-    private String httpGet(String url) {
+    // ---------------------------------------------------------------- network helpers
+
+    private String httpGet(String url, int connectMs, int readMs) {
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(url).openConnection();
-            c.setConnectTimeout(9000);
-            c.setReadTimeout(9000);
+            c.setConnectTimeout(connectMs);
+            c.setReadTimeout(readMs);
             c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("Cache-Control", "no-cache");
+            c.setRequestProperty("User-Agent", "StarIsle-Updater");
             if (c.getResponseCode() != 200) return null;
             InputStream in = c.getInputStream();
             ByteArrayOutputStream bo = new ByteArrayOutputStream();
@@ -211,44 +506,70 @@ public class MainActivity extends NativeActivity {
             in.close();
             return new String(bo.toByteArray(), "UTF-8");
         } catch (Throwable t) {
-            Log.w(TAG, "http get failed: " + t);
             return null;
         } finally {
             if (c != null) c.disconnect();
         }
     }
 
-    private boolean download(String url, File out) {
+    /** downloads to a temp file, checks the package, then swaps it in. */
+    private boolean download(String url, File out, final int wantCode) {
         HttpURLConnection c = null;
         FileOutputStream fo = null;
+        File tmp = new File(out.getParentFile(), "StarIsle.tmp");
         try {
             c = (HttpURLConnection) new URL(url).openConnection();
-            c.setConnectTimeout(12000);
-            c.setReadTimeout(20000);
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(15000);
             c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("User-Agent", "StarIsle-Updater");
             if (c.getResponseCode() != 200) return false;
             long total = c.getContentLength();
-            if (total > 0 && total < 200 * 1024) return false;      // obviously not an apk
             InputStream in = c.getInputStream();
-            File tmp = new File(out.getParentFile(), "StarIsle.tmp");
             fo = new FileOutputStream(tmp);
             byte[] buf = new byte[8192];
             long got = 0;
             int n;
-            while ((n = in.read(buf)) > 0) { fo.write(buf, 0, n); got += n; }
+            while ((n = in.read(buf)) > 0) {
+                if (cancelDownload) throw new RuntimeException("cancelled");
+                fo.write(buf, 0, n);
+                got += n;
+                if (total > 0) {
+                    final int pct = (int) (got * 100 / total);
+                    ui.post(new Runnable() {
+                        @Override public void run() {
+                            if (progressTag != null) progressTag.setText("正在下载更新包 " + pct + "%");
+                            if (progressBar != null) progressBar.setProgress(pct);
+                        }
+                    });
+                }
+            }
             fo.flush();
             fo.close();
             fo = null;
             in.close();
-            if (got < 200 * 1024) { tmp.delete(); return false; }
-            if (out.exists()) out.delete();
+            if (got < MIN_APK) { tmp.delete(); return false; }
+            if (!apkOk(tmp, wantCode)) { Log.w(TAG, "mirror served a wrong/old apk"); tmp.delete(); return false; }
+            if (out.exists() && !out.delete()) return false;
             return tmp.renameTo(out);
         } catch (Throwable t) {
-            Log.w(TAG, "download failed: " + t);
+            if (tmp.exists()) tmp.delete();
             return false;
         } finally {
             if (c != null) c.disconnect();
             if (fo != null) try { fo.close(); } catch (Throwable ignored) { }
+        }
+    }
+
+    /** the downloaded file must really be our own package and at least the version we expect. */
+    private boolean apkOk(File f, int wantCode) {
+        try {
+            PackageInfo pi = getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), 0);
+            if (pi == null || !getPackageName().equals(pi.packageName)) return false;
+            int vc = Build.VERSION.SDK_INT >= 28 ? (int) pi.getLongVersionCode() : pi.versionCode;
+            return vc >= wantCode;
+        } catch (Throwable t) {
+            return false;
         }
     }
 }

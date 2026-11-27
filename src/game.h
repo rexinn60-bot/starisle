@@ -9,6 +9,7 @@ enum BtnId {
     BTN_JUMP = 0, BTN_PLACE, BTN_EDIT, BTN_UP, BTN_DOWN, BTN_SAVE, BTN_LOAD, BTN_NEW,
     BTN_MINE, BTN_LANG, BTN_SET,
     BTN_FWD, BTN_BACK, BTN_LEFT, BTN_RIGHT,   // on-screen move pad
+    BTN_UPD,
     BTN_SLOT_BASE = 100
 };
 
@@ -25,6 +26,7 @@ public:
     V3 camPos = v3(32, 20, 36);
     float yaw = 0.6f, pitch = -0.18f;
     bool freeCam = false;       // preview / photo mode: skip physics & survival
+    bool takeUpdateRequest() { bool r = updReq_; updReq_ = false; return r; }
     bool touchUi = true;
     int sel = 0;
     int inv[B_COUNT];
@@ -84,6 +86,9 @@ private:
     bool settingsOpen_ = false;
     int setPtr_ = -1;
     float setPx_ = 0, setPy_ = 0, setPw_ = 0, setPh_ = 0, setTrackX_ = 0, setTrackY_ = 0, setTrackW_ = 0;
+    float updX_ = 0, updY_ = 0, updW_ = 0, updH_ = 0, updFlashT_ = 0, updWaitT_ = 0;
+    bool updReq_ = false;               // a thumb asked for an update check; the platform layer polls it
+
     float clockT_ = 0, autosaveT_ = 0;
     float vy_ = 0, fallV_ = 0;
     bool onGround_ = false, wasGround_ = false;

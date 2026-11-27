@@ -1,0 +1,352 @@
+// playtest_main.cpp — headless gameplay test: drives the real Game with synthetic touches.
+#include "game.h"
+#include <stdio.h>
+#include <math.h>
+#include <string.h>
+
+static InputFrame IF(int w, int h) { InputFrame f; f.width = w; f.height = h; return f; }
+
+struct Harness {
+    Game g;
+    int w, h;
+    std::string log;
+    float t = 0;
+    void frame(float dt = 1.0f / 60.0f) {
+        InputFrame in = IF(w, h);
+        g.update(in, dt);
+        t += dt;
+    }
+    void touch(int id, int type, float nx, float ny) {
+        InputFrame in = IF(w, h);
+        in.touches.push_back({type, id, nx, ny});
+        g.update(in, 1.0f / 60.0f);
+    }
+    void tap(float nx, float ny) { touch(1, 0, nx, ny); touch(1, 2, nx, ny); frame(); }
+};
+
+static int countSolid(Game& g) {
+    int n = 0;
+    for (int x = 0; x < WSX; ++x)
+        for (int z = 0; z < WSZ; ++z)
+            for (int y = 0; y < WSY; ++y)
+                if (g.world.solid(x, y, z)) ++n;
+    return n;
+}
+
+static int gPass = 0, gFail = 0;
+static void check(const char* name, bool ok, const char* detail) {
+    if (ok) { ++gPass; printf("  PASS  %-28s %s\n", name, detail); }
+    else { ++gFail; printf("  FAIL  %-28s %s\n", name, detail); }
+    fflush(stdout);
+}
+
+int main(int argc, char** argv) {
+    const char* dir = argc > 1 ? argv[1] : ".";
+    Harness hs;
+    hs.w = 1280; hs.h = 720;
+    hs.g.init(hs.w, hs.h, dir, true);
+    hs.g.freeCam = false;
+    hs.g.spawn();
+    for (int i = 0; i < 6; ++i) hs.frame();
+    printf("spawn cam=(%.2f,%.2f,%.2f) ground=%d hp=%.1f o2=%.1f\n",
+           hs.g.camPos.x, hs.g.camPos.y, hs.g.camPos.z, hs.g.world.solid((int)hs.g.camPos.x, (int)(hs.g.camPos.y - 0.1f), (int)hs.g.camPos.z),
+           hs.g.hp, hs.g.o2);
+    char buf[256];
+
+    // 1) player stands on ground, not falling
+    bool standing = fabsf(hs.g.camPos.y - hs.g.world.topAt((int)hs.g.camPos.x, (int)hs.g.camPos.z) - 1) < 2.2f;
+    snprintf(buf, sizeof buf, "y=%.2f" , hs.g.camPos.y);
+    check("stands on surface", standing, buf);
+
+    // 2) the round joystick walks the player (push the stick straight up)
+    V3 p0 = hs.g.camPos;
+    hs.touch(2, 0, 0.10f, 0.815f);            // grab inside the disc, centre it
+    hs.touch(2, 1, 0.10f, 0.68f);            // thumb up => forward, full deflection
+    for (int i = 0; i < 70; ++i) hs.frame();
+    hs.touch(2, 2, 0.10f, 0.68f);
+    float dist = len(v3(hs.g.camPos.x - p0.x, 0, hs.g.camPos.z - p0.z));
+    snprintf(buf, sizeof buf, "moved %.2f blocks", dist);
+    check("move pad walks", dist > 1.0f, buf);
+
+    // 3) look drag rotates camera
+    float yaw0 = hs.g.yaw;
+    hs.touch(3, 0, 0.82f, 0.40f);
+    hs.touch(3, 1, 0.62f, 0.40f);   // horizontal swipe => yaw
+    hs.touch(3, 2, 0.62f, 0.40f);
+    snprintf(buf, sizeof buf, "yaw %.2f -> %.2f", yaw0, hs.g.yaw);
+    // swiping left must rotate the camera left (drag direction == view direction)
+    check("look drags the right way", (hs.g.yaw - yaw0) < -0.2f, buf);
+
+    // 4) hotbar tap selects a slot
+    int slotWant = 4;
+    for (const Btn& b : hs.g.buttons()) {
+        if (b.id == BTN_SLOT_BASE + slotWant) {
+            hs.tap((b.x + b.w * 0.5f) / hs.w, (b.y + b.h * 0.5f) / hs.h);
+            break;
+        }
+    }
+    snprintf(buf, sizeof buf, "sel=%d inv=%d", hs.g.sel, hs.g.inv[Game::kHotbar[slotWant]]);
+    check("hotbar selects slot", hs.g.sel == slotWant, buf);
+
+    // 5) tapping the look area must NOT mine anymore (mining is button-only)
+    int before = countSolid(hs.g);
+    hs.g.camPos = v3(31.0f, (float)hs.g.world.topAt(31, 38) + 1.0f, 38.0f);
+    hs.g.setLook(0.0f, -0.55f);   // look down at the ground ahead
+    for (int i = 0; i < 4; ++i) hs.frame();
+    hs.touch(4, 0, 0.80f, 0.50f);
+    for (int i = 0; i < 60; ++i) hs.frame();
+    hs.touch(4, 2, 0.80f, 0.50f);
+    int after = countSolid(hs.g);
+    snprintf(buf, sizeof buf, "solid %d -> %d", before, after);
+    check("screen tap does not mine", after == before, buf);
+
+    // 6) PLACE button puts the selected block back
+    hs.g.camPos = v3(31.0f, (float)hs.g.world.topAt(31, 42) + 1.0f, 42.0f);
+    hs.g.setLook(0.0f, -0.42f);
+    for (int i = 0; i < 4; ++i) hs.frame();
+    int beforePlace = countSolid(hs.g);
+    for (const Btn& b : hs.g.buttons()) {
+        if (b.id == BTN_PLACE) {
+            hs.tap((b.x + b.w * 0.5f) / hs.w, (b.y + b.h * 0.5f) / hs.h);
+            break;
+        }
+    }
+    int afterPlace = countSolid(hs.g);
+    snprintf(buf, sizeof buf, "solid %d -> %d", beforePlace, afterPlace);
+    check("place button builds block", afterPlace > beforePlace, buf);
+
+    // 7) oxygen drains when far from the camp generator
+    hs.g.o2 = 100;
+    int t8 = hs.g.world.topAt(44, 34);
+    hs.g.camPos = v3(44.0f, (float)t8 + 1.2f, 34.0f);
+    printf("  [dbg] teleport to top=%d at (44,34)\n", t8);
+    for (int i = 0; i < 600; ++i) {
+        hs.frame();   // 10 s
+        if (i % 100 == 0) printf("  [dbg] f%3d o2=%.2f cam=(%.1f,%.1f,%.1f)\n", i, hs.g.o2, hs.g.camPos.x, hs.g.camPos.y, hs.g.camPos.z);
+    }
+    snprintf(buf, sizeof buf, "o2=%.1f hp=%.1f", hs.g.o2, hs.g.hp);
+    check("oxygen economy runs", hs.g.o2 < 100.0f && hs.g.hp > 0.0f, buf);
+
+    // 7b) MINE button breaks the aimed block without touching the look stick
+    int beforeBtn = countSolid(hs.g);
+    hs.g.camPos = v3(31.0f, (float)hs.g.world.topAt(31, 38) + 1.0f, 38.0f);
+    hs.g.setLook(0.0f, -0.55f);
+    for (int i = 0; i < 3; ++i) hs.frame();
+    {
+        const Btn* mb = nullptr;
+        for (const Btn& b : hs.g.buttons()) if (b.id == BTN_MINE) mb = &b;
+        if (mb) {
+            hs.touch(7, 0, (mb->x + mb->w * 0.5f) / hs.w, (mb->y + mb->h * 0.5f) / hs.h);
+            for (int i = 0; i < 120; ++i) hs.frame();
+            hs.touch(7, 2, 0.5f, 0.5f);
+        }
+    }
+    int afterBtn = countSolid(hs.g);
+    snprintf(buf, sizeof buf, "solid %d -> %d", beforeBtn, afterBtn);
+    check("MINE button breaks block", afterBtn < beforeBtn, buf);
+
+    // 7b2) MINE must not be a long grind: one aimed block inside ~0.8 s
+    int beforeFast = countSolid(hs.g);
+    hs.g.camPos = v3(33.0f, (float)hs.g.world.topAt(33, 38) + 1.0f, 38.0f);
+    hs.g.setLook(0.0f, -0.62f);
+    for (int i = 0; i < 3; ++i) hs.frame();
+    int framesToBreak = -1;
+    {
+        const Btn* mb = nullptr;
+        for (const Btn& b : hs.g.buttons()) if (b.id == BTN_MINE) mb = &b;
+        if (mb) {
+            hs.touch(9, 0, (mb->x + mb->w * 0.5f) / hs.w, (mb->y + mb->h * 0.5f) / hs.h);
+            for (int i = 0; i < 90; ++i) {
+                hs.frame();
+                if (countSolid(hs.g) < beforeFast) { framesToBreak = i; break; }
+            }
+            hs.touch(9, 2, 0.5f, 0.5f);
+        }
+    }
+    snprintf(buf, sizeof buf, "broke in %d frames (%.2fs)", framesToBreak, framesToBreak / 60.0f);
+    check("mine speed is snappy", framesToBreak >= 0 && framesToBreak < 60, buf);
+
+    // 7b3) one finger holds MINE, a second finger drags the camera: both work at once
+    {
+        int b0 = countSolid(hs.g);
+        hs.g.camPos = v3(35.0f, (float)hs.g.world.topAt(35, 38) + 1.0f, 38.0f);
+        hs.g.setLook(0.0f, -0.60f);
+        for (int i = 0; i < 3; ++i) hs.frame();
+        const Btn* mb = nullptr;
+        for (const Btn& b : hs.g.buttons()) if (b.id == BTN_MINE) mb = &b;
+        float yaw0b = hs.g.yaw;
+        if (mb) {
+            hs.touch(11, 0, (mb->x + mb->w * 0.5f) / hs.w, (mb->y + mb->h * 0.5f) / hs.h);
+            hs.touch(12, 0, 0.70f, 0.35f);
+            for (int k = 0; k < 8; ++k) hs.touch(12, 1, 0.70f - 0.02f * (k + 1), 0.35f);
+            for (int i = 0; i < 40; ++i) hs.frame();
+            hs.touch(12, 2, 0.54f, 0.35f);
+            hs.touch(11, 2, 0.5f, 0.5f);
+        }
+        snprintf(buf, sizeof buf, "yaw %.2f -> %.2f, solid %d -> %d", yaw0b, hs.g.yaw, b0, countSolid(hs.g));
+        check("hold MINE + drag camera", (hs.g.yaw - yaw0b) < -0.1f && countSolid(hs.g) < b0, buf);
+    }
+
+    // 7b4) the sky keeps turning, so the scene never looks frozen
+    {
+        float spin0 = hs.g.skySpin;
+        for (int i = 0; i < 120; ++i) hs.frame();
+        snprintf(buf, sizeof buf, "spin %.3f -> %.3f", spin0, hs.g.skySpin);
+        check("space keeps rotating", hs.g.skySpin - spin0 > 0.012f, buf);
+    }
+
+    // 7c) language switch re-labels the HUD
+    {
+        int lang0 = hs.g.lang;
+        const Btn* lb = nullptr;
+        for (const Btn& b : hs.g.buttons()) if (b.id == BTN_LANG) lb = &b;
+        if (lb) hs.tap((lb->x + lb->w * 0.5f) / hs.w, (lb->y + lb->h * 0.5f) / hs.h);
+        snprintf(buf, sizeof buf, "lang %d -> %d, EDIT slot label '%s'", lang0, hs.g.lang, hs.g.buttons()[1].label.c_str());
+        check("language toggle", hs.g.lang != lang0, buf);
+    }
+
+    // 8) low gravity jump lifts the player off the ground
+    V3 j0 = hs.g.camPos;
+    float yPeak = j0.y;
+    for (const Btn& b : hs.g.buttons()) {
+        if (b.id == BTN_JUMP) {
+            hs.touch(5, 0, (b.x + b.w * 0.5f) / hs.w, (b.y + b.h * 0.5f) / hs.h);
+            break;
+        }
+    }
+    for (int i = 0; i < 40; ++i) { hs.frame(); if (hs.g.camPos.y > yPeak) yPeak = hs.g.camPos.y; }
+    snprintf(buf, sizeof buf, "rise %.2f blocks", yPeak - j0.y);
+    check("low-gravity jump", yPeak - j0.y > 0.9f, buf);
+    hs.touch(5, 2, 0.5f, 0.5f);
+
+    // 8b) a knee-high ledge is stepped over automatically (no jump button needed)
+    {
+        // build a clean platform high above the island so the test is deterministic
+        for (int x = 18; x <= 23; ++x) for (int z = 15; z <= 21; ++z) {
+            hs.g.world.set(x, 39, z, B_ROCK);
+            hs.g.world.markDirtyAround(x, 39, z);
+        }
+        hs.g.camPos = v3(20.5f, 40.0f, 20.5f);
+        hs.g.setLook(0.0f, 0.0f);            // forward = -Z
+        for (int i = 0; i < 4; ++i) hs.frame();
+        hs.g.world.set(20, 40, 19, B_ROCK);  // one block right in the walk path
+        hs.g.world.markDirtyAround(20, 40, 19);
+        float y0b = hs.g.camPos.y;
+        hs.touch(6, 0, 0.10f, 0.815f);
+        hs.touch(6, 1, 0.10f, 0.68f);
+        float yPeak2 = y0b;
+        for (int i = 0; i < 40; ++i) {
+            hs.frame();
+            if (hs.g.camPos.y > yPeak2) yPeak2 = hs.g.camPos.y;
+        }
+        hs.touch(6, 2, 0.10f, 0.68f);
+        snprintf(buf, sizeof buf, "step %.2f (y %.2f -> %.2f at z=%.2f)", yPeak2 - y0b, y0b, yPeak2, hs.g.camPos.z);
+        check("auto step-up one block", yPeak2 - y0b > 0.85f && hs.g.camPos.z < 19.6f, buf);
+    }
+
+    // 9) the island persists on its own (no editor, no manual save UI)
+    char savePath[512];
+    snprintf(savePath, sizeof savePath, "%s/world.sisl", dir);
+    {
+        int sigBefore = countSolid(hs.g);
+        hs.g.world.save(savePath);
+        World w2;
+        bool ok = w2.load(savePath);
+        int sigLoaded = 0;
+        for (int x = 0; x < WSX; ++x) for (int z = 0; z < WSZ; ++z) for (int y = 0; y < WSY; ++y) if (w2.solid(x, y, z)) ++sigLoaded;
+        snprintf(buf, sizeof buf, "load=%d solid %d -> %d", (int)ok, sigBefore, sigLoaded);
+        check("world round-trip", ok && abs(sigLoaded - sigBefore) < 400, buf);
+    }
+
+    // 10) autosave ticks over time without any UI
+    {
+        hs.g.hp = 100;
+        for (int i = 0; i < 60 * 16; ++i) hs.frame();
+        FILE* f = fopen(savePath, "r");
+        snprintf(buf, sizeof buf, "savefile %s", f ? "written" : "missing");
+        check("autosave writes the world", f != nullptr, buf);
+        if (f) fclose(f);
+    }
+
+    // 11) death + respawn loop
+    hs.g.hp = 0;
+    hs.frame();
+    hs.tap(0.5f, 0.5f);
+    snprintf(buf, sizeof buf, "hp=%.0f dead=%d", hs.g.hp, (int)hs.g.dead);
+    check("respawn after death", !hs.g.dead && hs.g.hp > 0.0f, buf);
+
+    // 12) camera sensitivity slider
+    {
+        const Btn* sb = nullptr;
+        for (const Btn& b : hs.g.buttons()) if (b.id == BTN_SET) sb = &b;
+        float sx = (sb->x + sb->w * 0.5f) / hs.w, sy = (sb->y + sb->h * 0.5f) / hs.h;
+        hs.tap(sx, sy);
+        float maxV = 0, minV = 9;
+        float ty = hs.g.setTrackY_ / hs.h;
+        hs.touch(20, 0, (hs.g.setTrackX_ + hs.g.setTrackW_ * 0.98f) / hs.w, ty);
+        maxV = hs.g.sens_;
+        hs.touch(20, 1, (hs.g.setTrackX_ - 0.10f * hs.g.setTrackW_) / hs.w, ty);
+        minV = hs.g.sens_;
+        hs.touch(20, 2, (hs.g.setTrackX_ - 0.10f * hs.g.setTrackW_) / hs.w, ty);
+        hs.g.sens_ = 1.0f;
+        snprintf(buf, sizeof buf, "sens %.2f .. %.2f", minV, maxV);
+        check("sensitivity slider", maxV > 1.9f && minV < 0.5f, buf);
+        hs.g.settingsOpen_ = false;
+    }
+
+    // 13) a fast fall must not tunnel through the floor
+    {
+        for (int x = 18; x <= 23; ++x) for (int z = 15; z <= 21; ++z) { hs.g.world.set(x, 39, z, B_ROCK); hs.g.world.markDirtyAround(x, 39, z); }
+        hs.g.camPos = v3(20.5f, 60.0f, 20.5f);
+        hs.g.vy_ = -26.0f;
+        hs.g.hp = 100;
+        for (int i = 0; i < 90; ++i) hs.frame();
+        snprintf(buf, sizeof buf, "y=%.2f", hs.g.camPos.y);
+        check("no tunnelling on fast fall", hs.g.camPos.y > 39.5f, buf);
+    }
+
+    // 14) a system cancel must drop every held button
+    {
+        hs.g.mineHeld_ = true;
+        hs.touch(30, 3, 0.5f, 0.5f);            // ACTION_CANCEL
+        hs.frame();
+        snprintf(buf, sizeof buf, "mineHeld=%d ptrs=%d", (int)hs.g.mineHeld_, (int)hs.g.ptrs_.size());
+        check("cancel clears input", !hs.g.mineHeld_ && hs.g.ptrs_.empty(), buf);
+    }
+
+    // 15) holding MINE and dragging still works even if a pointer up went missing
+    {
+        const Btn* mb2 = nullptr;
+        for (const Btn& b : hs.g.buttons()) if (b.id == BTN_MINE) mb2 = &b;
+        hs.g.lookPtr_ = 999;                   // simulate a wedged look pointer from a lost up event
+        hs.touch(31, 0, (mb2->x + mb2->w * 0.5f) / hs.w, (mb2->y + mb2->h * 0.5f) / hs.h);
+        float yaw0b = hs.g.yaw;
+        hs.touch(32, 0, 0.72f, 0.42f);
+        for (int k = 0; k < 10; ++k) hs.touch(32, 1, 0.72f - 0.03f * (k + 1), 0.42f);
+        hs.touch(32, 2, 0.42f, 0.42f);
+        hs.touch(31, 2, 0.5f, 0.5f);
+        snprintf(buf, sizeof buf, "yaw %.2f -> %.2f", yaw0b, hs.g.yaw);
+        check("drag works with stale pointer", fabsf(hs.g.yaw - yaw0b) > 0.15f, buf);
+        hs.g.lookPtr_ = -1;
+    }
+
+    // 16) standing still must not vibrate the camera
+    {
+        hs.g.camPos = v3(20.5f, 41.02f, 20.5f);   // on the test platform
+        hs.g.joyX_ = 0; hs.g.joyY_ = 0; hs.g.walkSpd_ = 0; hs.g.vy_ = 0;
+        for (int i = 0; i < 80; ++i) hs.frame();     // let it settle onto the floor first
+        float lo = 1e9f, hi = -1e9f, loLift = 1e9f, hiLift = -1e9f;
+        for (int i = 0; i < 120; ++i) {
+            hs.frame();
+            if (hs.g.camPos.y < lo) lo = hs.g.camPos.y;
+            if (hs.g.camPos.y > hi) hi = hs.g.camPos.y;
+            if (hs.g.stepLift_ < loLift) loLift = hs.g.stepLift_;
+            if (hs.g.stepLift_ > hiLift) hiLift = hs.g.stepLift_;
+        }
+        snprintf(buf, sizeof buf, "y %.4f..%.4f  lift %.3f..%.3f", lo, hi, loLift, hiLift);
+        check("idle camera is steady", (hi - lo) < 0.004f, buf);
+    }
+
+    printf("\n%d passed, %d failed\n", gPass, gFail);
+    return gFail ? 1 : 0;
+}
