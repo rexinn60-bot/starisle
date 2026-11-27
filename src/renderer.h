@@ -18,6 +18,8 @@ public:
     void drawHighlight(int x, int y, int z, const M4& vp, float progress, int nx, int ny, int nz);
     // a small textured cube in the world: dropped items bobbing on the ground
     void drawBlockItem(const M4& vp, V3 c, float size, int tile, float spin, float time);
+    // first-person arm, minecraft framing: bottom right, swinging when you dig
+    void drawArm(const M4& vp, V3 eye, V3 fwd, V3 up, float swing, float walkPhase, float walkAmp);
 
     // ---- 2D ui (pixel coords, y down)
     void uiBegin(int w, int h);

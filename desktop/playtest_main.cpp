@@ -307,6 +307,36 @@ int main(int argc, char** argv) {
         hs.g.settingsOpen_ = false;
     }
 
+    // 12b) the footstep fader is wired up like the other three
+    {
+        hs.g.settingsOpen_ = true;
+        hs.g.layout();
+        float ty = (hs.g.setTrackY_ + 3 * hs.g.setTrackGap_) / hs.h;
+        float before = hs.g.volStep_;
+        hs.touch(21, 0, (hs.g.setTrackX_ + hs.g.setTrackW_ * 0.10f) / hs.w, ty);
+        float lowV = hs.g.volStep_;
+        hs.touch(21, 1, (hs.g.setTrackX_ + hs.g.setTrackW_ * 0.90f) / hs.w, ty);
+        float highV = hs.g.volStep_;
+        hs.touch(21, 2, (hs.g.setTrackX_ + hs.g.setTrackW_ * 0.30f) / hs.w, ty);
+        hs.g.volStep_ = before;
+        hs.g.settingsOpen_ = false;
+        snprintf(buf, sizeof buf, "step %.2f -> %.2f -> %.2f", lowV, highV, before);
+        check("footstep fader drags", lowV < 0.22f && highV > 0.80f, buf);
+    }
+
+    // 12c) the pack is a 4 x 3 grid now
+    {
+        hs.g.invOpen_ = true;
+        hs.g.screen_ = SC_PLAY;
+        hs.g.layout();
+        int cells = 0;
+        for (const Btn& b : hs.g.buttons()) if (b.id >= BTN_INV_BASE && b.id < BTN_INV_BASE + 64) ++cells;
+        snprintf(buf, sizeof buf, "cells=%d blocks=%d", cells, B_COUNT - 1);
+        check("pack shows twelve slots", cells == 12, buf);
+        hs.g.invOpen_ = false;
+        hs.g.layout();
+    }
+
     // 13) a fast fall must not tunnel through the floor
     {
         for (int x = 18; x <= 23; ++x) for (int z = 15; z <= 21; ++z) { hs.g.world.set(x, 39, z, B_ROCK); hs.g.world.markDirtyAround(x, 39, z); }

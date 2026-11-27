@@ -105,6 +105,7 @@ void main(){
   vec3 dir = normalize(wp.xyz / wp.w - uCam);
   float cs = cos(uSpin), sn = sin(uSpin);
   vec3 dirS = vec3(dir.x * cs - dir.z * sn, dir.y, dir.x * sn + dir.z * cs);
+  dir = dirS;                      // sun, planets and stars share one rotating sky
 
   vec3 col = vec3(0.0055, 0.0070, 0.0140);
 
@@ -152,7 +153,7 @@ void main(){
 
   // ---------------------------------------------------------------- Neptune, deep blue ice giant
   {
-    vec3 npc = normalize(vec3(-0.150, 0.420, -0.895)) * 1500.0;
+    vec3 npc = normalize(vec3(-0.150, 0.420, -0.895)) * 1250.0;
     float nrad = 300.0;
     vec3 nrmOut;
     float t = sphHit(uCam, dir, npc, nrad, nrmOut);
@@ -168,14 +169,14 @@ void main(){
       // --- banded cloud deck: long stretched flow, fine turbulence on top
       float stretched = lon * (0.45 + 0.55 * cos(lat)) ;
       float q1 = fbm(vec3(stretched * 1.05, lat * 5.0, 3.7));
-      float q2 = fbm(vec3(stretched * 3.4 + q1 * 1.0, lat * 13.0, 11.0));
-      float flow = sin(lat * 10.0 + q1 * 1.7 + q2 * 0.32);
+      float q2 = fbm(vec3(stretched * 5.0 + q1 * 1.0, lat * 26.0, 11.0));
+      float flow = sin(lat * 11.0 + q1 * 1.5 + q2 * 0.55);
       float band = smoothstep(-0.35, 0.55, flow);
       vec3 deepC = vec3(0.030, 0.088, 0.265);
       vec3 midC  = vec3(0.105, 0.265, 0.520);
       vec3 paleC = vec3(0.470, 0.640, 0.870);
       vec3 base = mix(deepC, midC, band);
-      base = mix(base, paleC, smoothstep(0.55, 0.95, q2) * 0.42);
+      base = mix(base, paleC, smoothstep(0.55, 0.95, q2) * 0.30);
       // cirrus wisps that only exist at the high latitudes
       float cir = smoothstep(0.72, 0.98, sin(lat * 17.0 + q2 * 3.0)) * smoothstep(0.30, 0.95, abs(lat) / 1.2);
       base = mix(base, vec3(0.58, 0.74, 0.94), cir * 0.30);
@@ -221,10 +222,10 @@ void main(){
   float ringOwner = 0.0, ringDepth = -1.0;
   vec3 ringRGB = vec3(0.0);
   {
-    vec3 spc = normalize(vec3(0.720, 0.420, -0.552)) * 1180.0;
-    float srad = 245.0;
+    vec3 spc = normalize(vec3(0.720, 0.420, -0.552)) * 1400.0;
+    float srad = 340.0;
     vec3 rn = normalize(vec3(-0.047, 0.966, -0.240));
-    float a0 = srad * 1.42, a1 = srad * 2.46;
+    float a0 = srad * 1.45, a1 = srad * 2.28;
 
     vec3 nrmOut;
     float tG = sphHit(uCam, dir, spc, srad, nrmOut);
@@ -250,6 +251,7 @@ void main(){
           prof *= 0.62 + 0.38 * noise3(vec3(uu * 8.0, 2.1, 3.0));
           prof *= 0.72 + 0.28 * noise3(vec3(uu * 23.0, 5.4, 7.0));
           prof += 0.10 * noise3(vec3(uu * 63.0, 9.1, 4.0));          // faint ringlets
+          prof *= 0.62 + 0.38 * noise3(vec3(uu * 170.0, th * 1.1, 3.0));  // the finest grit
           prof *= 1.0 - 0.86 * smoothstep(0.048, 0.020, abs(uu - 0.615));   // Cassini
           prof *= 1.0 - 0.70 * smoothstep(0.016, 0.005, abs(uu - 0.902));   // Encke
           prof *= smoothstep(0.0, 0.055, uu) * smoothstep(1.0, 0.945, uu);
@@ -269,10 +271,10 @@ void main(){
           // forward scattering: rings brighten when we look toward the sun through them
           float fwd = pow(clamp(-dot(dir, L), 0.0, 1.0), 1.4);
           float tone = smoothstep(0.10, 0.92, uu);
-          ringC = mix(vec3(0.470, 0.440, 0.390), vec3(0.985, 0.950, 0.860), tone) * lit * 1.25;
+          ringC = mix(vec3(0.520, 0.470, 0.395), vec3(1.000, 0.965, 0.880), tone) * lit * 1.40;
           ringC *= 0.92 + 0.08 * noise3(vec3(uu * 30.0, th * 2.0, 1.0));
           ringC += vec3(0.95, 0.91, 0.83) * fwd * 0.20 * lit;
-          ringA = clamp(prof * 0.88, 0.0, 1.0);
+          ringA = clamp(prof * 0.82, 0.0, 1.0);
           tR = tr;
         }
       }
@@ -288,16 +290,17 @@ void main(){
       float lon = atan(lc.z, lc.x) + uTime * 0.004;
 
       float stretched = lon * (0.55 + 0.45 * cos(lat));
-      float q1 = fbm(vec3(stretched * 1.0, lat * 4.4, 2.3));
-      float q2 = fbm(vec3(stretched * 3.0 + q1 * 0.9, lat * 11.0, 6.5));
-      float flow = sin(lat * 12.0 + q1 * 1.6 + q2 * 0.30);
-      float band = smoothstep(-0.55, 0.55, flow);
+      float q1 = fbm(vec3(stretched * 1.0, lat * 4.0, 2.3));
+      float q2 = fbm(vec3(stretched * 2.6 + q1 * 0.7, lat * 13.0, 6.5));
+      float flow = sin(lat * 12.0 + q1 * 1.2 + q2 * 0.35);
+      float band = smoothstep(-0.78, 0.78, flow);
       vec3 beltC = vec3(0.395, 0.320, 0.195);
       vec3 zoneC = vec3(0.700, 0.605, 0.435);
       vec3 accC  = vec3(0.905, 0.855, 0.720);
       vec3 base = mix(beltC, zoneC, band);
-      base = mix(base, accC, smoothstep(0.58, 0.96, sin(lat * 23.0 + q2 * 5.0)) * 0.55);
-      base *= 0.90 + 0.20 * q2;
+      base = mix(base, accC, smoothstep(0.55, 1.00, sin(lat * 19.0 + q2 * 2.2)) * 0.34);
+      base *= 0.92 + 0.12 * q2;
+      base *= 0.955 + 0.045 * (sin(lat * 64.0 + q1 * 3.0) * 0.5 + 0.5);   // fine dust belts
       // fine streaks along the latitude circles
       float e = 0.016;
       float nA = noise3(vec3(stretched * 24.0, lat * 58.0, 17.0));
@@ -555,6 +558,55 @@ void Renderer::buildAtlas() {
         tile(11, x, y, 0.30f * v, 0.33f * v, 0.40f * v);
     }
 
+    // 12 copper plate
+    for (int y = 0; y < T; ++y) for (int x = 0; x < T; ++x) {
+        float n = h2(x, y, 121) / 255.0f;
+        float v = 0.80f + 0.20f * n;
+        float seam = ((x % 8 == 0) || (y % 8 == 0)) ? 0.72f : 1.0f;
+        float rivet = ((x % 8 == 3 || x % 8 == 5) && (y % 8 == 3 || y % 8 == 5)) ? 1.35f : 1.0f;
+        tile(12, x, y, 0.62f * v * seam * rivet, 0.36f * v * seam * rivet, 0.20f * v * seam * rivet);
+    }
+    // 13 moss (grass-like top) and 14 the soil under it
+    for (int y = 0; y < T; ++y) for (int x = 0; x < T; ++x) {
+        float n = h2(x, y, 131) / 255.0f;
+        float blade = (h2(x * 3, y, 132) / 255.0f > 0.62f) ? 0.82f : 1.0f;
+        float v = (0.72f + 0.28f * n) * blade;
+        tile(13, x, y, 0.24f * v, 0.44f * v, 0.20f * v);
+    }
+    for (int y = 0; y < T; ++y) for (int x = 0; x < T; ++x) {
+        float n = h2(x, y, 141) / 255.0f;
+        float rock = (h2(x, y * 5, 142) / 255.0f > 0.70f) ? 0.78f : 1.0f;
+        float v = (0.66f + 0.34f * n) * rock;
+        tile(14, x, y, 0.31f * v, 0.24f * v, 0.17f * v);
+    }
+    // 15 sand
+    for (int y = 0; y < T; ++y) for (int x = 0; x < T; ++x) {
+        float n = h2(x, y, 151) / 255.0f;
+        float grain = (h2(x * 7 + 1, y * 7 + 3, 152) / 255.0f > 0.66f) ? 1.14f : 1.0f;
+        float v = (0.80f + 0.20f * n) * grain;
+        tile(15, x, y, 0.72f * v, 0.64f * v, 0.50f * v);
+    }
+    // 16 plain skin, 17 the palm with finger creases (the fist face of the arm)
+    for (int y = 0; y < T; ++y) for (int x = 0; x < T; ++x) {
+        float shade = 0.94f + 0.06f * ((float)y / (float)T);      // very soft vertical falloff only
+        tile(16, x, y, 0.875f * shade, 0.700f * shade, 0.590f * shade);
+    }
+    for (int y = 0; y < T; ++y) for (int x = 0; x < T; ++x) {
+        float shade = 0.94f + 0.06f * ((float)y / (float)T);
+        float finger = 0.0f;
+        if (x == 4 || x == 8 || x == 12) finger = 1.0f;            // three grooves
+        float tip = (y > 11) ? 1.0f : 0.0f;                        // fingertips read lighter
+        float v = shade * (1.0f - 0.12f * finger) * (1.0f + 0.06f * tip);
+        tile(17, x, y, 0.875f * v, 0.700f * v, 0.590f * v);
+    }
+
+    // 18 the suit sleeve the arm comes out of
+    for (int y = 0; y < T; ++y) for (int x = 0; x < T; ++x) {
+        float shade = 0.92f + 0.08f * ((float)y / (float)T);
+        float cuff = (x == 0 || x == 1) ? 0.82f : 1.0f;
+        tile(18, x, y, 0.60f * shade * cuff, 0.66f * shade * cuff, 0.72f * shade * cuff);
+    }
+
     glGenTextures(1, &atlas_);
     glBindTexture(GL_TEXTURE_2D, atlas_);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -755,6 +807,87 @@ void Renderer::drawWorld(const M4& vp, V3 cam, float time) {
     glBindVertexArray(0);
 }
 
+// ---------------------------------------------------------------- first person arm
+// a blocky forearm + fist, placed like the minecraft one: low and to the right,
+// angled in toward the crosshair, and it swings hard while you are mining
+void Renderer::drawArm(const M4& vp, V3 eye, V3 fwd, V3 up, float swing, float walkPhase, float walkAmp) {
+    if (!itemVao_) {
+        glGenVertexArrays(1, &itemVao_);
+        glGenBuffers(1, &itemVbo_);
+        glBindVertexArray(itemVao_);
+        glBindBuffer(GL_ARRAY_BUFFER, itemVbo_);
+        glEnableVertexAttribArray(0); glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vtx), (void*)0);
+        glEnableVertexAttribArray(1); glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vtx), (void*)12);
+        glEnableVertexAttribArray(2); glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vtx), (void*)20);
+        glBindVertexArray(0);
+    }
+    V3 right = norm(cross(fwd, up));
+    // arm axis: forward, tipped down and slightly inward
+    float ang = 0.30f - 0.14f * swing;             // resting angle, pitches up while punching
+    V3 D = norm(fwd * cosf(ang) - up * 0.10f - right * (0.70f - 0.12f * swing));
+    float bob = sinf(walkPhase * 2.0f) * 0.012f * walkAmp;
+    V3 B = eye + right * 0.30f - up * (0.205f - bob) + fwd * (0.34f + 0.04f * swing);
+    V3 U1 = norm(cross(D, up));
+    V3 U2 = norm(cross(D, U1));
+    // punch: the whole arm kicks forward on the beat
+    V3 push = fwd * (0.09f * swing) - up * (0.02f * swing);
+
+    std::vector<Vtx> vb;
+    vb.reserve(96);
+    auto box = [&](float t0, float t1, float hw, float hh, float shadeMul, int tile) {
+        V3 c[8];
+        float ts[2] = {t0, t1}, xs[2] = {-hw, hw}, ys[2] = {-hh, hh};
+        for (int i = 0; i < 2; ++i) for (int j = 0; j < 2; ++j) for (int k = 0; k < 2; ++k) {
+            int n = (i * 4) + (j * 2) + k;
+            c[n] = B + push + D * ts[i] + U1 * xs[j] + U2 * ys[k];
+        }
+        struct F { int a, b, cc, d; float sh; };
+        const F faces[6] = {
+            {2, 3, 1, 0, 0.62f},   // near end (toward the camera)
+            {4, 5, 7, 6, 1.00f},   // far end (fist face, brightest)
+            {0, 4, 6, 2, 0.92f},   // -side
+            {1, 3, 7, 5, 0.84f},   // +side
+            {0, 1, 5, 4, 0.88f},    // top
+            {2, 6, 7, 3, 0.62f},   // bottom
+        };
+        float tu0 = (float)(tile % 8) / 8.0f + 0.003f, tv0 = (float)(tile / 8) / 8.0f + 0.003f;
+        float tu1 = tu0 + 0.119f, tv1 = tv0 + 0.119f;
+        float uvs[4][2] = {{tu0, tv1}, {tu1, tv1}, {tu1, tv0}, {tu0, tv0}};
+        for (int i = 0; i < 6; ++i) {
+            const F& f = faces[i];
+            int idx[6] = {f.a, f.b, f.cc, f.a, f.cc, f.d};
+            for (int k = 0; k < 6; ++k) {
+                V3 q = c[idx[k]];
+                Vtx vx;
+                vx.x = q.x; vx.y = q.y; vx.z = q.z;
+                int uvk = (k == 0 ? 0 : (k == 1 ? 1 : (k == 2 ? 2 : (k == 3 ? 0 : (k == 4 ? 2 : 3))))); 
+                vx.u = uvs[uvk][0]; vx.v = uvs[uvk][1];
+                vx.shade = f.sh * shadeMul;
+                vx.emis = 0.0f;
+                vb.push_back(vx);
+            }
+        }
+    };
+    box(0.000f, 0.055f, 0.045f, 0.049f, 0.96f, 18);  // suit cuff
+    box(0.050f, 0.165f, 0.040f, 0.044f, 0.94f, 16);  // bare forearm
+    box(0.155f, 0.245f, 0.050f, 0.054f, 1.00f, 17);  // fist, fingers on the far face
+
+    glUseProgram(progWorld_);
+    glUniformMatrix4fv(wVP_, 1, GL_FALSE, vp.m);
+    glUniform3f(wCam_, eye.x, eye.y, eye.z);
+    glUniform1f(wTime_, 0.0f);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, atlas_);
+    glUniform1i(wTex_, 0);
+    glDisable(GL_CULL_FACE);
+    glBindVertexArray(itemVao_);
+    glBindBuffer(GL_ARRAY_BUFFER, itemVbo_);
+    glBufferData(GL_ARRAY_BUFFER, vb.size() * sizeof(Vtx), vb.data(), GL_DYNAMIC_DRAW);
+    glDrawArrays(GL_TRIANGLES, 0, (GLsizei)vb.size());
+    glBindVertexArray(0);
+    glEnable(GL_CULL_FACE);
+}
+
 void Renderer::drawBlockItem(const M4& vp, V3 c, float size, int tile, float spin, float time) {
     if (!itemVao_) {
         glGenVertexArrays(1, &itemVao_);
@@ -913,7 +1046,7 @@ void Renderer::drawHighlight(int x, int y, int z, const M4& vp, float progress, 
         };
         quad(a, b, side, side2);
     };
-    float t = 0.020f;
+    float t = 0.011f;
     V3 cx[2] = {c0, c1};
     for (int i = 0; i < 2; ++i) for (int j = 0; j < 2; ++j) { seg(v3(c0.x, cx[i].y, cx[j].z), v3(c1.x, cx[i].y, cx[j].z), t); }
     for (int i = 0; i < 2; ++i) for (int j = 0; j < 2; ++j) { seg(v3(cx[i].x, c0.y, cx[j].z), v3(cx[i].x, c1.y, cx[j].z), t); }
@@ -922,11 +1055,11 @@ void Renderer::drawHighlight(int x, int y, int z, const M4& vp, float progress, 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_FALSE);
-    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
     glUseProgram(progLine_);
     glUniformMatrix4fv(lVP_, 1, GL_FALSE, vp.m);
-    glUniform4f(lColor_, 0.02f, 0.03f, 0.05f, 0.85f);
+    glUniform4f(lColor_, 0.02f, 0.02f, 0.02f, 0.95f);
     glBindVertexArray(lineVao_);
     glBindBuffer(GL_ARRAY_BUFFER, lineVbo_);
     glBufferData(GL_ARRAY_BUFFER, (GLsizei)(vb.size() * sizeof(float)), vb.data(), GL_DYNAMIC_DRAW);

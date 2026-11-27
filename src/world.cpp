@@ -12,6 +12,9 @@ static const BlockDef kBlocks[B_COUNT] = {
     /* B_O2GEN   */ {"O2 GEN",   10, 10, 10, true,  0.75f, 1.20f},
     /* B_LAMP    */ {"LAMP",     9,  9,  9, true,  1.00f, 0.60f},
     /* B_STRUT   */ {"STRUT",   11, 11, 11, true,  0.00f, 0.60f},
+    /* B_COPPER  */ {"COPPER",  12, 12, 12, true,  0.00f, 0.75f},
+    /* B_MOSS    */ {"MOSS",    13, 13, 14, true,  0.00f, 0.35f},
+    /* B_SAND    */ {"SAND",    15, 15, 15, true,  0.00f, 0.30f},
 };
 const BlockDef& blockDef(uint8_t id) { return kBlocks[id < B_COUNT ? id : 0]; }
 

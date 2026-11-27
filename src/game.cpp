@@ -19,6 +19,9 @@ static int blockStrId(uint8_t b) {
         case B_O2GEN:   return S_B_O2GEN;
         case B_LAMP:    return S_B_LAMP;
         case B_STRUT:   return S_B_STRUT;
+        case B_COPPER:  return S_B_COPPER;
+        case B_MOSS:    return S_B_MOSS;
+        case B_SAND:    return S_B_SAND;
         default:        return S_B_AIR;
     }
 }
@@ -200,12 +203,14 @@ void Game::layout() {
 
     if (invOpen_) {
         btns_.clear();
-        float cw = 74 * u, cg = 10 * u;
-        float total2 = 3 * cw + 2 * cg;
-        float gx = (w_ - total2) * 0.5f, gy = (h_ - total2) * 0.5f + 12 * u;
-        for (int i = 0; i < B_COUNT - 1; ++i)
-            add(gx + (i % 3) * (cw + cg), gy + (i / 3) * (cw + cg), cw, cw, BTN_INV_BASE + i, "");
-        add((w_ - 180 * u) * 0.5f, gy + total2 + 20 * u, 180 * u, 52 * u, BTN_INV_CLOSE, T(lang, S_BACK));
+        float cw = 72 * u, cg = 10 * u;
+        const int COLS = 4, ROWS = 3;
+        float gridW = COLS * cw + (COLS - 1) * cg;
+        float gridH = ROWS * cw + (ROWS - 1) * cg;
+        float gx = (w_ - gridW) * 0.5f, gy = (h_ - gridH) * 0.5f + 18 * u;
+        for (int i = 0; i < B_COUNT - 1 && i < COLS * ROWS; ++i)
+            add(gx + (i % COLS) * (cw + cg), gy + (i / COLS) * (cw + cg), cw, cw, BTN_INV_BASE + i, "");
+        add((w_ - 180 * u) * 0.5f, gy + gridH + 18 * u, 180 * u, 50 * u, BTN_INV_CLOSE, T(lang, S_BACK));
     }
 }
 
@@ -217,8 +222,8 @@ void Game::onDown(int id, float x, float y) {
         return;
     }
     if (settingsOpen_) {
-        // three vertical sliders: camera sensitivity, ambience, effects (footsteps are their own)
-        for (int i = 0; i < 3; ++i) {
+        // four faders: camera sensitivity, space melody, effects, footsteps
+        for (int i = 0; i < 4; ++i) {
             float ty = setTrackY_ + (float)i * setTrackGap_;
             if (x >= setTrackX_ - 40 * u && x <= setTrackX_ + setTrackW_ + 40 * u &&
                 y >= ty - 32 * u && y <= ty + 32 * u) {
@@ -227,7 +232,8 @@ void Game::onDown(int id, float x, float y) {
                 float t = clampf((x - setTrackX_) / std::max(1.0f, setTrackW_), 0, 1);
                 if (i == 0) sens_ = clampf(0.4f + t * 1.8f, 0.4f, 2.2f);
                 else if (i == 1) { volMusic_ = t; audio_.setMusicVol(t); }
-                else { volSfx_ = t; audio_.setSfxVol(t); }
+                else if (i == 2) { volSfx_ = t; audio_.setSfxVol(t); }
+                else { volStep_ = t; audio_.setStepVol(t); }
                 return;
             }
         }
@@ -402,6 +408,7 @@ void Game::onMove(int id, float x, float y) {
             if (p.btn == 10) sens_ = clampf(0.4f + t * 1.8f, 0.4f, 2.2f);
             else if (p.btn == 11) { volMusic_ = t; audio_.setMusicVol(t); }
             else if (p.btn == 12) { volSfx_ = t; audio_.setSfxVol(t); }
+            else if (p.btn == 13) { volStep_ = t; audio_.setStepVol(t); }
             p.px = x; p.py = y;
         } else if (p.role == 8) {
             float u = h_ / 720.0f;
@@ -811,6 +818,10 @@ void Game::render(Renderer& r, float time) {
         }
     }
     if (!hideHud) drawDrops(r);
+    if (!hideHud && screen_ == SC_PLAY && !dead) {
+        float sw = mineHeld_ ? (0.5f + 0.5f * sinf(bobT_ * 15.0f)) : 0.0f;
+        r.drawArm(vp, eyeP, fwd, upv, sw, bobT_, clampf(walkSpd_, 0.0f, 1.0f));
+    }
     if (!hideHud) {
         if (screen_ == SC_MENU) drawMenu(r);
         else drawHud(r);      // the pack / layout sheets are painted inside the same ui batch
@@ -982,10 +993,10 @@ void Game::drawMenu(Renderer& r) {
             textCenterS(r, cx, ty, px, t, 0.86f, 0.80f, 0.62f, 0.95f, u);
         }
         // plain build tag bottom-right, minecraft style; the play hint has no place on a menu
-        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.3"), h_ - 34 * u, 1.6f * u,
-                 "STARISLE  v0.3.3", 0.05f, 0.05f, 0.06f, 0.9f);
-        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.3"), h_ - 36 * u, 1.6f * u,
-                 "STARISLE  v0.3.3", 0.62f, 0.66f, 0.72f, 0.9f);
+        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.4"), h_ - 34 * u, 1.6f * u,
+                 "STARISLE  v0.3.4", 0.05f, 0.05f, 0.06f, 0.9f);
+        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.4"), h_ - 36 * u, 1.6f * u,
+                 "STARISLE  v0.3.4", 0.62f, 0.66f, 0.72f, 0.9f);
     }
 
     if (savesOpen_) {
@@ -1250,8 +1261,8 @@ void Game::drawInventory(Renderer& r) {
     float cx = w_ * 0.5f;
     r.uiRect(0, 0, (float)w_, (float)h_, 0.0f, 0.0f, 0.0f, 0.52f);
 
-    float pw = 3 * 74 * u + 2 * 10 * u + 56 * u;
-    float phh = 3 * 74 * u + 2 * 10 * u + 168 * u;
+    float pw = 4 * 72 * u + 3 * 10 * u + 56 * u;
+    float phh = 3 * 72 * u + 2 * 10 * u + 176 * u;
     float px = (w_ - pw) * 0.5f, py = (h_ - phh) * 0.5f;
     mcPanel(r, px, py, pw, phh, u);
     textCenterS(r, cx, py + 20 * u, 3.0f * u, T(lang, S_BAG), 0.95f, 0.96f, 0.97f, 1.0f, u);
