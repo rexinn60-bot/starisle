@@ -64,7 +64,7 @@ static const StrDef kStrings[S_COUNT] = {
     /* S_CLOSE       */ {"DONE", "完成"},
     /* S_UPD         */ {"CHECK UPDATE", "检查更新"},
     /* S_UPD_BUSY    */ {"CHECKING ...", "检查中 ..."},
-    /* S_VER         */ {"v0.2.8", "v0.2.8"},
+    /* S_VER         */ {"v0.2.9", "v0.2.9"},
 };
 
 inline const char* T(int lang, int id) { return (lang == LANG_ZH) ? kStrings[id].zh : kStrings[id].en; }

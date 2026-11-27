@@ -230,14 +230,16 @@ public class MainActivity extends NativeActivity {
                     int bestCode = 0, bestUsed = -1;
                     for (int k = 0; k < MIRRORS.length; ++k) {
                         int i = ((start + k) % MIRRORS.length + MIRRORS.length) % MIRRORS.length;
-                        String t = httpGet(MIRRORS[i] + "version.json", 4500, 6000);
+                        String t = httpGet(MIRRORS[i] + "version.json", 3500, 5000);
                         if (t == null || t.indexOf("versionCode") < 0) continue;
                         JSONObject j = null;
                         int code = 0;
                         try { j = new JSONObject(t); code = j.optInt("versionCode", 0); }
                         catch (Throwable ignored) { continue; }
+                        // never stop at the first answer: mirror caches lag a release by minutes to
+                        // hours (fastly raw keeps 5 min, the CDNs longer), so the newest code any
+                        // mirror reports is the one worth offering
                         if (code > bestCode) { bestCode = code; bestJ = j; bestUsed = i; }
-                        if (code > my) break;              // a newer build found: no need to ask the rest
                     }
                     if (bestJ == null) {
                         Log.w(TAG, "check: no mirror reachable");
