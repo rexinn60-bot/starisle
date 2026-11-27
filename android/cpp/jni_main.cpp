@@ -122,7 +122,13 @@ static void onCmd(android_app* app, int32_t cmd) {
                 e.app = app;
                 if (!eglInit(e)) { LOGI("EGL init failed"); return; }
                 std::string err;
-                if (!e.renderer.init(&err)) { LOGI("renderer init failed: %s", err.c_str()); return; }
+                if (!e.renderer.init(&err)) {
+                    LOGI("renderer init failed: %s", err.c_str());
+                    // leave a breadcrumb on disk: a black screen with no log is undebuggable
+                    FILE* f = fopen((gEng.saveDir + "/last_error.txt").c_str(), "wb");
+                    if (f) { fprintf(f, "renderer init failed: %s\n", err.c_str()); fclose(f); }
+                    return;
+                }
                 e.game.resize(e.w, e.h);
                 e.game.world.markAllDirty();
                 e.game.freeCam = false;
@@ -182,6 +188,11 @@ static void frame() {
 }
 
 void android_main(android_app* app) {
+    // these three are the whole reason the game ever gets a window: without onAppCmd the
+    // APP_CMD_INIT_WINDOW never arrives, EGL is never created and the screen stays black
+    app->onAppCmd = onCmd;
+    app->onInputEvent = onInput;
+    gEng.app = app;
     gEng.saveDir = app->activity && app->activity->internalDataPath ? app->activity->internalDataPath : "/data/local/tmp";
     gEng.game.init(1, 1, gEng.saveDir.c_str(), true);
 
@@ -193,7 +204,19 @@ void android_main(android_app* app) {
             if (source) source->process(app, source);
             if (app->destroyRequested) break;
         }
-        if (gEng.ready) frame();
+        if (gEng.ready) {
+            frame();
+        } else if (app->window) {
+            // a window exists but we never got a usable context: retry every ~200 ms instead of
+            // sitting on a black screen forever
+            static double lastTry = 0;
+            double tNow = nowSec();
+            if (tNow - lastTry > 0.2) {
+                lastTry = tNow;
+                onCmd(app, APP_CMD_INIT_WINDOW);
+                LOGI("retry init, ready=%d", (int)gEng.ready);
+            }
+        }
     }
     if (gEng.ready) { gEng.renderer.shutdown(); eglTerm(gEng); }
 }

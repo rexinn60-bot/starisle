@@ -746,10 +746,10 @@ void Game::drawMenu(Renderer& r) {
             textCenterS(r, cx, ty, px, t, 0.86f, 0.80f, 0.62f, 0.95f, u);
         }
         // plain build tag bottom-right, minecraft style; the play hint has no place on a menu
-        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.0"), h_ - 34 * u, 1.6f * u,
-                 "STARISLE  v0.3.0", 0.05f, 0.05f, 0.06f, 0.9f);
-        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.0"), h_ - 36 * u, 1.6f * u,
-                 "STARISLE  v0.3.0", 0.62f, 0.66f, 0.72f, 0.9f);
+        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.1"), h_ - 34 * u, 1.6f * u,
+                 "STARISLE  v0.3.1", 0.05f, 0.05f, 0.06f, 0.9f);
+        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.1"), h_ - 36 * u, 1.6f * u,
+                 "STARISLE  v0.3.1", 0.62f, 0.66f, 0.72f, 0.9f);
     }
 
     if (savesOpen_) {

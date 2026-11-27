@@ -2,7 +2,7 @@
 
 横屏 3D、沉浸式全屏、隐藏导航栏的体素生存小游戏。**引擎、渲染、玩法、关卡编辑器全部是自己写的 C++**，不依赖 Unity/Unreal、不依赖 GLM/SDL/Assimp，只有系统给出的 EGL + OpenGL ES 3.0。
 
-APK 就在这个目录：`StarIsle.apk`（arm64-v8a + x86_64，已签名，可直接安装）。**v0.3.0 起完全离线，不做热更新**，新版本手动装包。
+APK 就在这个目录：`StarIsle.apk`（arm64-v8a + x86_64，已签名，可直接安装）。**v0.3.1 起完全离线，不做热更新**，新版本手动装包。
 
 ---
 
@@ -90,7 +90,7 @@ g++ -O2 -std=c++11 -Isrc src/world.cpp src/renderer.cpp src/game.cpp desktop/pla
 
 脚本用 NDK 26 编 arm64-v8a 与 x86_64 两份 `libstarisle.so`，Java 只有 `MainActivity.java` 一个文件（无 Gradle、无 AndroidX）。签名用的是生成的 `android/debug.keystore`（debug key，仅供侧载）。
 
-## 当前版本（v0.3.0）
+## 当前版本（v0.3.1）
 
 已做：地形生成（主岛/陨石坑/卫星岛/晶体尖塔）、营地平台、挖掘与放置、破碎屑粒子、氧气/血量、低重力跳跃、存档读写、程序化贴图与天空、主页面/存档/设置、MC 风 UI、9 格物品栏、沉浸式横屏。
 
@@ -103,7 +103,7 @@ g++ -O2 -std=c++11 -Isrc src/world.cpp src/renderer.cpp src/game.cpp desktop/pla
 - 世界固定 64×48×64、单岛，没有无限地形流式加载。
 - 存档是整块二进制 dump（160 KB 级别），不是增量存档。
 
-## 手感 / Feel（v0.3.0）
+## 手感 / Feel（v0.3.1）
 
 - 视角：1:1 跟手，无阻尼；灵敏度可在设置面板里 0.4×–2.2× 调节（会存盘）。
 - 多指：任意一根不在按钮上的手指都能转视角；按住「挖 / 放」的手指点住后**继续滑动**也会转视角，并且方块照常被挖。
