@@ -153,8 +153,8 @@ void main(){
 
   // ---------------------------------------------------------------- Neptune, deep blue ice giant
   {
-    vec3 npc = normalize(vec3(-0.150, 0.420, -0.895)) * 1250.0;
-    float nrad = 300.0;
+    vec3 npc = normalize(vec3(-0.150, 0.420, -0.895)) * 600.0;
+    float nrad = 250.0;
     vec3 nrmOut;
     float t = sphHit(uCam, dir, npc, nrad, nrmOut);
     if (t > 0.0 && t < bestT) {
@@ -600,6 +600,18 @@ void Renderer::buildAtlas() {
         tile(17, x, y, 0.875f * v, 0.700f * v, 0.590f * v);
     }
 
+    // 19 chest: oak planks with a dark frame and a latch
+    for (int y = 0; y < T; ++y) for (int x = 0; x < T; ++x) {
+        float n = h2(x, y, 191) / 255.0f;
+        float plank = (y % 4 == 0) ? 0.78f : 1.0f;
+        float v = (0.86f + 0.14f * n) * plank;
+        float border = (x < 1 || y < 1 || x > T - 2 || y > T - 2) ? 0.68f : 1.0f;
+        float latch = (x >= 6 && x <= 9 && y >= 5 && y <= 9) ? 1.0f : 0.0f;
+        float r0 = 0.52f * v * border, g0 = 0.34f * v * border, b0 = 0.18f * v * border;
+        if (latch > 0) { r0 = 0.86f; g0 = 0.78f; b0 = 0.42f; }
+        tile(19, x, y, r0, g0, b0);
+    }
+
     // 18 the suit sleeve the arm comes out of
     for (int y = 0; y < T; ++y) for (int x = 0; x < T; ++x) {
         float shade = 0.92f + 0.08f * ((float)y / (float)T);
@@ -826,7 +838,7 @@ void Renderer::drawArm(const M4& vp, V3 eye, V3 fwd, V3 up, float swing, float w
     float ang = 0.30f - 0.14f * swing;             // resting angle, pitches up while punching
     V3 D = norm(fwd * cosf(ang) - up * 0.10f - right * (0.70f - 0.12f * swing));
     float bob = sinf(walkPhase * 2.0f) * 0.012f * walkAmp;
-    V3 B = eye + right * 0.30f - up * (0.205f - bob) + fwd * (0.34f + 0.04f * swing);
+    V3 B = eye + right * 0.40f - up * (0.30f - bob) + fwd * (0.32f + 0.05f * swing);
     V3 U1 = norm(cross(D, up));
     V3 U2 = norm(cross(D, U1));
     // punch: the whole arm kicks forward on the beat
@@ -868,9 +880,9 @@ void Renderer::drawArm(const M4& vp, V3 eye, V3 fwd, V3 up, float swing, float w
             }
         }
     };
-    box(0.000f, 0.055f, 0.045f, 0.049f, 0.96f, 18);  // suit cuff
-    box(0.050f, 0.165f, 0.040f, 0.044f, 0.94f, 16);  // bare forearm
-    box(0.155f, 0.245f, 0.050f, 0.054f, 1.00f, 17);  // fist, fingers on the far face
+    box(0.000f, 0.028f, 0.030f, 0.033f, 0.96f, 18);  // a sliver of suit cuff
+    box(0.026f, 0.078f, 0.026f, 0.029f, 0.94f, 16);  // wrist
+    box(0.074f, 0.140f, 0.033f, 0.037f, 1.00f, 17);  // the small palm, fingers on the far face
 
     glUseProgram(progWorld_);
     glUniformMatrix4fv(wVP_, 1, GL_FALSE, vp.m);

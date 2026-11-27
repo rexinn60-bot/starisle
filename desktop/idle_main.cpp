@@ -132,6 +132,29 @@ int main(int argc, char** argv) {
             game.drops_.push_back(d);
         }
     }
+    if (getenv("CHEST")) {
+        // stand in front of a chest, both panels up, a few things already inside
+        game.setLook(-0.10f, -0.30f);
+        float gy = (float)game.world.topAt((int)game.camPos.x, (int)game.camPos.z - 2) + 1.0f;
+        int bx = (int)game.camPos.x, bz = (int)game.camPos.z - 2;
+        game.world.set(bx, (int)gy, bz, B_CHEST);
+        game.world.markDirtyAround(bx, (int)gy, bz);
+        game.openChestAt(bx, (int)gy, bz);
+        game.chests_[0].cnt[B_ICE] = 6;
+        game.chests_[0].cnt[B_CRYSTAL] = 3;
+        game.inv[B_CHEST] = 2; game.inv[B_COPPER] = 9; game.inv[B_MOSS] = 4; game.inv[B_SAND] = 7;
+    }
+    if (getenv("CHESTW")) {
+        // a chest standing on the ground, arm mid-swing, no panels
+        game.setLook(-0.10f, -0.34f);
+        int bx = (int)game.camPos.x, bz = (int)game.camPos.z - 2;
+        int gy = (int)game.world.topAt(bx, bz) + 1;
+        game.world.set(bx, gy, bz, B_CHEST);
+        game.world.set(bx + 1, gy, bz, B_COPPER);
+        game.world.markDirtyAround(bx, gy, bz);
+        game.inv[B_CHEST] = 2; game.inv[B_COPPER] = 9;
+        game.placeAnim_ = 0.45f;
+    }
     if (getenv("LAYOUT")) { game.layoutEdit_ = true; game.lox_[1] = -60; game.loy_[1] = -40; }
     if (getenv("SKY")) { game.setLook(-0.166f, 0.433f); game.hideHud = true; }   // Neptune
     if (getenv("SKY2")) { game.setLook(0.916f, 0.435f); game.hideHud = true; }  // Saturn

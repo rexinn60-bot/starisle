@@ -332,9 +332,37 @@ int main(int argc, char** argv) {
         int cells = 0;
         for (const Btn& b : hs.g.buttons()) if (b.id >= BTN_INV_BASE && b.id < BTN_INV_BASE + 64) ++cells;
         snprintf(buf, sizeof buf, "cells=%d blocks=%d", cells, B_COUNT - 1);
-        check("pack shows twelve slots", cells == 12, buf);
+        check("pack shows fifteen slots", cells == 15, buf);
         hs.g.invOpen_ = false;
         hs.g.layout();
+    }
+
+    // 12b) a chest holds things: place -> open -> deposit -> withdraw
+    {
+        auto tapBtn = [&](int id) {
+            for (const Btn& b : hs.g.buttons())
+                if (b.id == id) hs.tap((b.x + b.w * 0.5f) / hs.w, (b.y + b.h * 0.5f) / hs.h);
+        };
+        hs.g.screen_ = SC_PLAY;
+        hs.g.inv[B_CHEST] = 2;
+        hs.g.inv[B_REGOLITH] = 5;
+        int cx = (int)hs.g.camPos.x, cz = (int)hs.g.camPos.z, cy = (int)hs.g.camPos.y + 1;
+        hs.g.world.set(cx, cy, cz, B_CHEST);
+        hs.g.openChestAt(cx, cy, cz);
+        int px = cx, py = cy, pz = cz;
+        tapBtn(BTN_INV_BASE + (B_REGOLITH - 1));      // put one regolith in
+        int inChest = 0, still = hs.g.inv[B_REGOLITH];
+        for (const ChestBox& c : hs.g.chests_)
+            if (c.x == px && c.y == py && c.z == pz) inChest = c.cnt[B_REGOLITH];
+        snprintf(buf, sizeof buf, "chest=%d bag=%d", inChest, still);
+        check("bag item goes into the chest", inChest == 1 && still == 4, buf);
+        tapBtn(BTN_CHEST_BASE + (B_REGOLITH - 1));    // take it back out
+        int back = hs.g.inv[B_REGOLITH];
+        snprintf(buf, sizeof buf, "bag=%d", back);
+        check("chest item comes back to the bag", back == 5, buf);
+        snprintf(buf, sizeof buf, "open=%d", hs.g.chestOpen_ ? 1 : 0);
+        check("chest opens together with the bag", hs.g.chestOpen_ && hs.g.screen_ == SC_PLAY, buf);
+        hs.g.chestOpen_ = false; hs.g.chestIdx_ = -1; hs.g.layout();
     }
 
     // 13) a fast fall must not tunnel through the floor

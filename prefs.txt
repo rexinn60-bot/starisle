@@ -1,0 +1,10 @@
+lang 0
+sens 100
+volmus 62
+volsfx 88
+volstep 80
+lay 0 0.000 0.000
+lay 1 -307.200 -108.000
+lay 2 0.000 0.000
+lay 3 0.000 0.000
+lay 4 0.000 0.000

@@ -34,7 +34,9 @@ void Game::init(int w, int h, const char* saveDir, bool touch) {
     inv[B_METAL] = 16;
     inv[B_LAMP] = 4;
     inv[B_O2GEN] = 1;
+    inv[B_CHEST] = 2;
     loadPrefs();
+    loadChests();
     for (int i = 0; i < 9; ++i) hotbar_[i] = (uint8_t)kHotbar[i];
     spawn();
     std::string sp2 = dir_ + "/world.sisl";
@@ -201,16 +203,30 @@ void Game::layout() {
         add(16 * u + 252 * u, hy, 118 * u, hh, BTN_LAY_DONE, T(lang, S_CLOSE));
     }
 
-    if (invOpen_) {
+    if (chestOpen_) {
         btns_.clear();
-        float cw = 72 * u, cg = 10 * u;
-        const int COLS = 4, ROWS = 3;
+        float cw = 64 * u, cg = 10 * u;
+        float pw = 5 * cw + 4 * cg + 56 * u;
+        float phh = 3 * cw + 2 * cg + 226 * u;
+        float px = (w_ - (pw * 2 + 18 * u)) * 0.5f, py = (h_ - phh) * 0.5f;
+        chestPx_ = px; chestPy_ = py; chestPw_ = pw; chestPh_ = phh; bagPx_ = px + pw + 18 * u;
+        for (int i = 0; i < 15; ++i) {
+            float gx = chestPx_ + 28 * u + (i % 5) * (cw + cg);
+            float gy = py + 92 * u + (i / 5) * (cw + cg);
+            add(gx, gy, cw, cw, BTN_CHEST_BASE + i, "");
+            add(gx + pw + 18 * u, gy, cw, cw, BTN_INV_BASE + i, "");
+        }
+        add((w_ - 180 * u) * 0.5f, py + phh - 66 * u, 180 * u, 48 * u, BTN_CHEST_CLOSE, T(lang, S_CLOSE));
+    } else if (invOpen_) {
+        btns_.clear();
+        float cw = 64 * u, cg = 10 * u;
+        const int COLS = 5, ROWS = 3;
         float gridW = COLS * cw + (COLS - 1) * cg;
         float gridH = ROWS * cw + (ROWS - 1) * cg;
-        float gx = (w_ - gridW) * 0.5f, gy = (h_ - gridH) * 0.5f + 18 * u;
-        for (int i = 0; i < B_COUNT - 1 && i < COLS * ROWS; ++i)
+        float gx = (w_ - gridW) * 0.5f, gy = (h_ - gridH) * 0.5f + 14 * u;
+        for (int i = 0; i < COLS * ROWS; ++i)
             add(gx + (i % COLS) * (cw + cg), gy + (i / COLS) * (cw + cg), cw, cw, BTN_INV_BASE + i, "");
-        add((w_ - 180 * u) * 0.5f, gy + gridH + 18 * u, 180 * u, 50 * u, BTN_INV_CLOSE, T(lang, S_BACK));
+        add((w_ - 180 * u) * 0.5f, gy + gridH + 22 * u, 180 * u, 50 * u, BTN_INV_CLOSE, T(lang, S_BACK));
     }
 }
 
@@ -300,13 +316,39 @@ void Game::onDown(int id, float x, float y) {
         return;                                  // editing owns every touch: no digging, no looking
     }
 
+    if (chestOpen_) {
+        for (const Btn& b : btns_) {
+            if (x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) continue;
+            if (b.id == BTN_CHEST_CLOSE) { chestOpen_ = false; chestIdx_ = -1; audio_.click(); layout(); return; }
+            if (b.id >= BTN_CHEST_BASE && chestIdx_ >= 0 && chestIdx_ < (int)chests_.size()) {
+                int i = b.id - BTN_CHEST_BASE;
+                uint8_t blk = (uint8_t)(i + 1);
+                if (blk < B_COUNT) {
+                    ChestBox& c = chests_[chestIdx_];
+                    if (c.cnt[blk] > 0 && inv[blk] < 255) { c.cnt[blk]--; inv[blk]++; audio_.click(); saveChests(); }
+                }
+                return;
+            }
+            if (b.id >= BTN_INV_BASE) {
+                int i = b.id - BTN_INV_BASE;
+                uint8_t blk = (uint8_t)(i + 1);
+                if (blk < B_COUNT && chestIdx_ >= 0 && chestIdx_ < (int)chests_.size()) {
+                    ChestBox& c = chests_[chestIdx_];
+                    if (inv[blk] > 0 && c.cnt[blk] < 255) { inv[blk]--; c.cnt[blk]++; audio_.click(); saveChests(); }
+                }
+                return;
+            }
+        }
+        return;
+    }
+
     if (invOpen_) {
         for (const Btn& b : btns_) {
             if (x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) continue;
             if (b.id == BTN_INV_CLOSE) { invOpen_ = false; audio_.click(); layout(); return; }
             if (b.id >= BTN_INV_BASE) {
                 int idx = b.id - BTN_INV_BASE;
-                if (idx >= 0 && idx < B_COUNT - 1) {
+                if (idx >= 0 && idx < 15 && idx + 1 < B_COUNT) {
                     hotbar_[sel] = (uint8_t)(idx + 1);   // cell i holds block i+1 (block 0 is air)
                     audio_.click();
                     sayId(S_HOTBAR_SET);
@@ -461,6 +503,7 @@ void Game::update(const InputFrame& in, float dt) {
     swayP = sinf(clockT_ * 0.161f + 1.3f) * 0.0028f;
     if (toastT > 0) toastT -= dt;
     if (flashT_ > 0) flashT_ -= dt;
+    if (placeAnim_ > 0) placeAnim_ = std::max(0.0f, placeAnim_ - dt * 2.6f);
     if (hurtT_ > 0) hurtT_ -= dt;
     if (placeCooldown_ > 0) placeCooldown_ -= dt;
     fps = fps * 0.9f + (1.0f / std::max(dt, 1e-4f)) * 0.1f;
@@ -506,12 +549,12 @@ void Game::update(const InputFrame& in, float dt) {
     aim = world.raycast(eye(), fwd, 5.6f);
 
     // mining is a button-only action now; a second finger is free to drag the camera meanwhile
-    bool mining = mineHeld_;
+    bool mining = mineHeld_ && !chestOpen_ && !invOpen_;
 
     if (!freeCam && !dead) {
         physics(dt);
         survival(dt);
-        if (placeHeld_) tryPlace();
+        if (placeHeld_ && !chestOpen_ && !invOpen_) tryPlace();
         placeTap_ = false;
         if (mining) tryMine(dt); else mineProgress_ *= 0.80f;
         stepLift_ *= 0.86f;
@@ -741,6 +784,29 @@ void Game::tryMine(float dt) {
             d.t = 0.0f;
             if (drops_.size() < 96) drops_.push_back(d);
         }
+        if (b == B_CHEST) {                 // the chest breaks open: everything inside spills out
+            for (int i = 0; i < (int)chests_.size(); ++i) {
+                ChestBox& c = chests_[i];
+                if (c.x != aim.x || c.y != aim.y || c.z != aim.z) continue;
+                for (int k = 1; k < B_COUNT; ++k) {
+                    for (int q = 0; q < c.cnt[k] && drops_.size() < 96; ++q) {
+                        Drop dd;
+                        dd.p = v3((float)aim.x + 0.5f + ((q % 3) - 1) * 0.28f,
+                                  (float)aim.y + 0.7f,
+                                  (float)aim.z + 0.5f + ((q / 3) % 3 - 1) * 0.28f);
+                        dd.blk = (uint8_t)k;
+                        dd.vy = 1.6f;
+                        dd.spin = 0.3f * q;
+                        drops_.push_back(dd);
+                    }
+                    c.cnt[k] = 0;
+                }
+                chests_.erase(chests_.begin() + i);
+                if (chestIdx_ == i) { chestIdx_ = -1; chestOpen_ = false; }
+                saveChests();
+                break;
+            }
+        }
         mineProgress_ = 0;
         flashT_ = 0.08f;
     }
@@ -748,6 +814,12 @@ void Game::tryMine(float dt) {
 
 void Game::tryPlace() {
     if (!aim.hit || placeCooldown_ > 0) return;
+    if (world.get(aim.x, aim.y, aim.z) == B_CHEST) {   // aim at a chest + press place = open it
+        openChestAt(aim.x, aim.y, aim.z);
+        placeCooldown_ = 0.20f;
+        audio_.click();
+        return;
+    }
     int tx = aim.x + aim.nx, ty = aim.y + aim.ny, tz = aim.z + aim.nz;
     if (tx < 0 || ty < 0 || tz < 0 || tx >= WSX || ty >= WSY || tz >= WSZ) return;
     if (world.solid(tx, ty, tz)) return;
@@ -760,6 +832,7 @@ void Game::tryPlace() {
     audio_.place();
     inv[b]--;
     placeCooldown_ = 0.16f;
+    placeAnim_ = 1.0f;                 // full down-swing of the arm
     flashT_ = 0.1f;
 }
 
@@ -820,6 +893,10 @@ void Game::render(Renderer& r, float time) {
     if (!hideHud) drawDrops(r);
     if (!hideHud && screen_ == SC_PLAY && !dead) {
         float sw = mineHeld_ ? (0.5f + 0.5f * sinf(bobT_ * 15.0f)) : 0.0f;
+            if (placeAnim_ > 0.0f) {
+                float a = 1.0f - placeAnim_;
+                sw = std::max(sw, 0.55f + 0.45f * sinf(a * 3.14159f));
+            }
         r.drawArm(vp, eyeP, fwd, upv, sw, bobT_, clampf(walkSpd_, 0.0f, 1.0f));
     }
     if (!hideHud) {
@@ -993,10 +1070,10 @@ void Game::drawMenu(Renderer& r) {
             textCenterS(r, cx, ty, px, t, 0.86f, 0.80f, 0.62f, 0.95f, u);
         }
         // plain build tag bottom-right, minecraft style; the play hint has no place on a menu
-        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.4"), h_ - 34 * u, 1.6f * u,
-                 "STARISLE  v0.3.4", 0.05f, 0.05f, 0.06f, 0.9f);
-        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.4"), h_ - 36 * u, 1.6f * u,
-                 "STARISLE  v0.3.4", 0.62f, 0.66f, 0.72f, 0.9f);
+        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.5"), h_ - 34 * u, 1.6f * u,
+                 "STARISLE  v0.3.5", 0.05f, 0.05f, 0.06f, 0.9f);
+        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.5"), h_ - 36 * u, 1.6f * u,
+                 "STARISLE  v0.3.5", 0.62f, 0.66f, 0.72f, 0.9f);
     }
 
     if (savesOpen_) {
@@ -1214,7 +1291,8 @@ void Game::drawHud(Renderer& r) {
         textCenterS(r, cx, cy + 24 * u, 2.2f * u, T(lang, S_RESPAWN), 0.88f, 0.90f, 0.92f, 0.90f, u);
     }
 
-    if (invOpen_) drawInventory(r);
+    if (chestOpen_) drawChest(r);
+    else if (invOpen_) drawInventory(r);
     if (layoutEdit_) drawLayoutTicks(r);
     if (settingsOpen_) {
         r.uiRect(0, 0, (float)w_, (float)h_, 0.0f, 0.0f, 0.0f, 0.45f);
@@ -1261,31 +1339,111 @@ void Game::drawInventory(Renderer& r) {
     float cx = w_ * 0.5f;
     r.uiRect(0, 0, (float)w_, (float)h_, 0.0f, 0.0f, 0.0f, 0.52f);
 
-    float pw = 4 * 72 * u + 3 * 10 * u + 56 * u;
-    float phh = 3 * 72 * u + 2 * 10 * u + 176 * u;
+    float cw = 64 * u, cg = 10 * u;
+    float pw = 5 * cw + 4 * cg + 56 * u;
+    float phh = 3 * cw + 2 * cg + 168 * u;
     float px = (w_ - pw) * 0.5f, py = (h_ - phh) * 0.5f;
     mcPanel(r, px, py, pw, phh, u);
-    textCenterS(r, cx, py + 20 * u, 3.0f * u, T(lang, S_BAG), 0.95f, 0.96f, 0.97f, 1.0f, u);
-    r.uiRect(px + 24 * u, py + 62 * u, pw - 48 * u, 2.0f * u, 0.36f, 0.37f, 0.39f, 1.0f);
-    textCenterS(r, cx, py + 74 * u, 1.55f * u, T(lang, S_INV_HINT), 0.86f, 0.86f, 0.84f, 0.95f, u);
+    textCenterS(r, cx, py + 22 * u, 3.0f * u, T(lang, S_BAG), 0.95f, 0.96f, 0.97f, 1.0f, u);
+    r.uiRect(px + 24 * u, py + 64 * u, pw - 48 * u, 2.0f * u, 0.36f, 0.37f, 0.39f, 1.0f);
+    textCenterS(r, cx, py + 82 * u, 1.5f * u, T(lang, S_INV_HINT), 0.86f, 0.86f, 0.84f, 0.95f, u);
 
     for (const Btn& b : btns_) {
         if (b.id < BTN_INV_BASE || b.id == BTN_INV_CLOSE) continue;
         int idx = b.id - BTN_INV_BASE;
-        if (idx < 0 || idx >= B_COUNT - 1) continue;
+        if (idx < 0 || idx >= 15) continue;
         uint8_t blk = (uint8_t)(idx + 1);
+        if (blk >= B_COUNT) { mcSlot(r, b.x, b.y, b.w, u, false); continue; }
         bool inSlot = (hotbar_[sel] == blk);
         mcSlot(r, b.x, b.y, b.w, u, inSlot);
-        float pad = 10 * u;
+        float pad = 9 * u;
         float lvl = inv[blk] > 0 ? 1.0f : 0.48f;
         r.uiIcon(b.x + pad, b.y + pad, b.w - 2 * pad, b.w - 2 * pad, blockDef(blk).top, lvl, lvl, lvl, 1.0f);
         char cb[16];
         snprintf(cb, sizeof(cb), "%d", inv[blk]);
-        r.uiText(b.x + b.w - 17 * u + 1.2f * u, b.y + b.w - 16 * u + 1.2f * u, 1.7f * u, cb, 0.06f, 0.06f, 0.08f, 0.9f);
-        r.uiText(b.x + b.w - 17 * u, b.y + b.w - 16 * u, 1.7f * u, cb, 1.0f, 1.0f, 1.0f, 1.0f);
+        r.uiText(b.x + b.w - 15 * u + 1.2f * u, b.y + b.w - 15 * u + 1.2f * u, 1.7f * u, cb, 0.06f, 0.06f, 0.08f, 0.9f);
+        r.uiText(b.x + b.w - 15 * u, b.y + b.w - 15 * u, 1.7f * u, cb, 1.0f, 1.0f, 1.0f, 1.0f);
     }
     for (const Btn& b : btns_)
         if (b.id == BTN_INV_CLOSE) mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 2.2f * u);
+}
+
+void Game::openChestAt(int x, int y, int z) {
+    chestIdx_ = -1;
+    for (int i = 0; i < (int)chests_.size(); ++i)
+        if (chests_[i].x == x && chests_[i].y == y && chests_[i].z == z) { chestIdx_ = i; break; }
+    if (chestIdx_ < 0) {
+        ChestBox c; c.x = x; c.y = y; c.z = z;
+        chests_.push_back(c);
+        chestIdx_ = (int)chests_.size() - 1;
+    }
+    invOpen_ = false;
+    chestOpen_ = true;
+    layout();
+}
+
+void Game::drawChest(Renderer& r) {
+    float u = h_ / 720.0f;
+    r.uiRect(0, 0, (float)w_, (float)h_, 0.0f, 0.0f, 0.0f, 0.54f);
+    mcPanel(r, chestPx_, chestPy_, chestPw_, chestPh_, u);
+    mcPanel(r, bagPx_, chestPy_, chestPw_, chestPh_, u);
+    textCenterS(r, chestPx_ + chestPw_ * 0.5f, chestPy_ + 24 * u, 2.8f * u, T(lang, S_B_CHEST), 0.95f, 0.96f, 0.97f, 1.0f, u);
+    textCenterS(r, bagPx_ + chestPw_ * 0.5f, chestPy_ + 24 * u, 2.8f * u, T(lang, S_BAG), 0.95f, 0.96f, 0.97f, 1.0f, u);
+    r.uiRect(chestPx_ + 24 * u, chestPy_ + 66 * u, chestPw_ - 48 * u, 2.0f * u, 0.36f, 0.37f, 0.39f, 1.0f);
+    r.uiRect(bagPx_ + 24 * u, chestPy_ + 66 * u, chestPw_ - 48 * u, 2.0f * u, 0.36f, 0.37f, 0.39f, 1.0f);
+    textCenterS(r, chestPx_ + chestPw_ * 0.5f, chestPy_ + chestPh_ - 110 * u, 1.5f * u, T(lang, S_CHEST_HINT), 0.86f, 0.86f, 0.84f, 0.95f, u);
+
+    int nChest = (chestIdx_ >= 0 && chestIdx_ < (int)chests_.size()) ? chestIdx_ : -1;
+    for (const Btn& b : btns_) {
+        if (b.id == BTN_CHEST_CLOSE) continue;
+        bool isChest = (b.id >= BTN_CHEST_BASE);
+        int idx = b.id - (isChest ? BTN_CHEST_BASE : BTN_INV_BASE);
+        if (!isChest && b.id < BTN_INV_BASE) continue;
+        if (idx < 0 || idx >= 15) continue;
+        uint8_t blk = (uint8_t)(idx + 1);
+        if (blk >= B_COUNT) { mcSlot(r, b.x, b.y, b.w, u, false); continue; }
+        bool inSlot = (!isChest && hotbar_[sel] == blk);
+        mcSlot(r, b.x, b.y, b.w, u, inSlot);
+        int cnt = isChest ? (nChest >= 0 ? chests_[nChest].cnt[blk] : 0) : inv[blk];
+        float pad = 9 * u;
+        float lvl = cnt > 0 ? 1.0f : 0.45f;
+        r.uiIcon(b.x + pad, b.y + pad, b.w - 2 * pad, b.w - 2 * pad, blockDef(blk).top, lvl, lvl, lvl, 1.0f);
+        char cb[16];
+        snprintf(cb, sizeof(cb), "%d", cnt);
+        r.uiText(b.x + b.w - 14 * u + 1.2f * u, b.y + b.w - 14 * u + 1.2f * u, 1.6f * u, cb, 0.06f, 0.06f, 0.08f, 0.9f);
+        r.uiText(b.x + b.w - 14 * u, b.y + b.w - 14 * u, 1.6f * u, cb, 1.0f, 1.0f, 1.0f, 1.0f);
+    }
+    for (const Btn& b : btns_)
+        if (b.id == BTN_CHEST_CLOSE) mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 2.2f * u);
+}
+
+void Game::saveChests() {
+    std::string p = dir_ + "/chests.sisl";
+    FILE* f = fopen(p.c_str(), "w");
+    if (!f) return;
+    fprintf(f, "%d\n", (int)chests_.size());
+    for (const ChestBox& c : chests_) {
+        fprintf(f, "%d %d %d", c.x, c.y, c.z);
+        for (int i = 0; i < B_COUNT; ++i) fprintf(f, " %d", c.cnt[i]);
+        fprintf(f, "\n");
+    }
+    fclose(f);
+}
+
+void Game::loadChests() {
+    chests_.clear();
+    std::string p = dir_ + "/chests.sisl";
+    FILE* f = fopen(p.c_str(), "r");
+    if (!f) return;
+    int n = 0;
+    if (fscanf(f, "%d", &n) != 1) { fclose(f); return; }
+    for (int k = 0; k < n; ++k) {
+        ChestBox c;
+        if (fscanf(f, "%d %d %d", &c.x, &c.y, &c.z) != 3) break;
+        for (int i = 0; i < B_COUNT; ++i) if (fscanf(f, "%d", &c.cnt[i]) != 1) c.cnt[i] = 0;
+        chests_.push_back(c);
+    }
+    fclose(f);
 }
 
 void Game::drawLayoutOverlay(Renderer& r) {

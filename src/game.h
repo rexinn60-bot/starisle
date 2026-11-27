@@ -17,8 +17,10 @@ enum BtnId {
     BTN_LAYOUT,                               // settings: enter the drag-your-buttons mode
     BTN_LAY_SAVE, BTN_LAY_RESET, BTN_LAY_DONE,
     BTN_INV_CLOSE,
+    BTN_CHEST_CLOSE,
     BTN_SLOT_BASE = 100,
-    BTN_INV_BASE = 200
+    BTN_INV_BASE = 200,
+    BTN_CHEST_BASE = 300
 };
 
 enum Screen { SC_SPLASH = 0, SC_MENU, SC_PLAY };
@@ -28,6 +30,11 @@ enum LayElem { LE_JOY = 0, LE_JUMP, LE_MINE, LE_PLACE, LE_BAG, LE_COUNT };
 struct Part { V3 p, v; float life = 0, maxLife = 1, size = 0.10f, r = 1, g = 1, b = 1; };
 // a broken block that tumbles out of the wall and sits on the ground until the player walks over it
 struct Drop { V3 p; float vy = 0, t = 0, spin = 0, lift = 0; uint8_t blk = 0; bool rest = false; };
+// a placed chest: one chest per world cell, contents kept per block type
+struct ChestBox {
+    int x = 0, y = 0, z = 0;
+    int cnt[B_COUNT] = {0};
+};
 
 struct Btn { float x, y, w, h; int id; std::string label; };
 
@@ -80,6 +87,8 @@ public:
     float menuT_ = 0;
     std::vector<Part> parts_;
     std::vector<Drop> drops_;
+    std::vector<ChestBox> chests_;
+    bool chestOpen_ = false;
     M4 vp_ = m4Identity();           // current view-projection, the particle layer projects with it
 
     static const int kHotbar[9];
@@ -102,6 +111,10 @@ private:
     void drawMenu(Renderer& r);
     void drawSplash(Renderer& r);
     void drawInventory(Renderer& r);
+    void drawChest(Renderer& r);
+    void openChestAt(int x, int y, int z);
+    void saveChests();
+    void loadChests();
     void drawLayoutOverlay(Renderer& r);
     void drawLayoutTicks(Renderer& r);
     void drawSettingsSheet(Renderer& r);
@@ -137,6 +150,9 @@ private:
     float setPx_ = 0, setPy_ = 0, setPw_ = 0, setPh_ = 0, setTrackX_ = 0, setTrackY_ = 0, setTrackW_ = 0;
     float setBackX_ = 0, setBackY_ = 0, setBackW_ = 0, setBackH_ = 0, setTrackGap_ = 58;
     float setLayX_ = 0, setLayY_ = 0, setLayW_ = 0, setLayH_ = 0;
+    int chestIdx_ = -1;
+    float chestPx_ = 0, chestPy_ = 0, chestPw_ = 0, chestPh_ = 0, bagPx_ = 0;
+    float placeAnim_ = 0.0f;             // swing timer for the arm when a block is placed
 
     float clockT_ = 0, autosaveT_ = 0;
     float vy_ = 0, fallV_ = 0;

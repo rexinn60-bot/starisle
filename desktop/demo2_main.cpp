@@ -155,6 +155,8 @@ int main(int argc, char** argv) {
     float musicX = 0, musicY = 0, layX = 0, layY = 0, backX = 0, backY = 0;
     float glideYaw = 0, glidePitch = 0;
 
+    int chestX = 32, chestY = 0, chestZ = 0, chestYSet = 0;
+    float ccx = 0, ccy = 0;
     float t = 0;
     for (int f = 0; f < N; ++f) {
         InputFrame in; in.width = W; in.height = H;
@@ -183,6 +185,8 @@ int main(int argc, char** argv) {
             game.world.set(31, AY + 1, 40, B_ICE);           // and a neighbour, for the wall look
             game.world.set(33, AY + 1, 40, B_ICE);
             game.world.markAllDirty();
+            game.hotbar_[3] = (uint8_t)B_CHEST; game.sel = 3;
+            game.inv[B_CHEST] = 3;
             game.camPos = v3(32.5f, (float)AY + 1.0f, 44.5f);
             game.vy_ = 0; game.onGround_ = true;
             game.setLook(0.0f, -0.27f);
@@ -205,14 +209,39 @@ int main(int argc, char** argv) {
         if (f == 430) { float cx2, cy2; if (center(BTN_INV_BASE + (int)B_CRYSTAL - 1, cx2, cy2)) { ev(0, 7, cx2, cy2); ev(2, 7, cx2, cy2); } }
         if (f == 448 && backX == 0) center(BTN_INV_CLOSE, backX, backY);
         if (f == 452 && backX > 0) { ev(0, 8, backX, backY); ev(2, 8, backX, backY); }
-        // ---- 7.9-10.6 s: tilt up, glide past Neptune and over to the ringed one
-        if (f == 470 || f == 700) { glideYaw = game.yaw; glidePitch = game.pitch; }
-        if (f > 470 && f <= 520) {
-            float u = smooth01((f - 470) / 50.0f);
+        // ---- 7.5-8.1 s: pick the chest and drop it on the ground (full down-swing of the arm)
+        if (f == 452) {
+            game.setLook(0.0f, -0.26f);
+            int gy = (int)game.camPos.y;                 // stand height -> the block under our feet + 1
+            chestX = (int)game.camPos.x; chestZ = (int)(game.camPos.z - 2.6f);
+            game.world.set(chestX, gy, chestZ, B_CHEST); // 2.6 m ahead, right on the terrace
+            game.inv[B_CHEST] = 2;
+            chestY = gy; chestYSet = 1;
+            game.world.markDirtyAround(chestX, gy, chestZ);
+            game.placeAnim_ = 1.0f;                      // arm swings down as the chest lands
+            game.audio_.place();
+        }
+        // ---- 8.1-8.6 s: aim at the chest and press 放, it opens together with the pack
+        if (f == 470) game.setLook(0.0f, -0.40f);
+        if (f == 478) {
+            game.audio_.click();
+            game.inv[B_ICE] = 8; game.inv[B_CRYSTAL] = 6; game.inv[B_MOSS] = 5;
+            game.openChestAt(chestX, chestY, chestZ);
+        }
+        // ---- 8.6-9.3 s: move two stacks into the chest, take one back, then close
+        if (f == 506) { float cxx, cyy; if (center(BTN_INV_BASE + (int)B_ICE - 1, cxx, cyy)) { ev(0, 11, cxx, cyy); ev(2, 11, cxx, cyy); } }
+        if (f == 520) { float cxx, cyy; if (center(BTN_INV_BASE + (int)B_CRYSTAL - 1, cxx, cyy)) { ev(0, 12, cxx, cyy); ev(2, 12, cxx, cyy); } }
+        if (f == 534) { float cxx, cyy; if (center(BTN_CHEST_BASE + (int)B_ICE - 1, cxx, cyy)) { ev(0, 13, cxx, cyy); ev(2, 13, cxx, cyy); } }
+        if (f == 546) center(BTN_CHEST_CLOSE, ccx, ccy);
+        if (f == 552 && ccx > 0) { ev(0, 14, ccx, ccy); ev(2, 14, ccx, ccy); printf("close tap %.3f %.3f open=%d\n", ccx, ccy, (int)game.chestOpen_); }
+        // ---- 9.5-13 s: tilt up, glide past Neptune and over to the ringed one
+        if (f == 590 || f == 820) { glideYaw = game.yaw; glidePitch = game.pitch; }
+        if (f > 590 && f <= 645) {
+            float u = smooth01((f - 590) / 55.0f);
             game.setLook(glideYaw + (-0.17f - glideYaw) * u, glidePitch + (0.40f - glidePitch) * u);
         }
-        if (f > 700 && f <= 760) {
-            float u = smooth01((f - 700) / 60.0f);
+        if (f > 820 && f <= 880) {
+            float u = smooth01((f - 820) / 60.0f);
             game.setLook(glideYaw + (0.92f - glideYaw) * u, glidePitch + (0.42f - glidePitch) * u);
         }
         game.update(in, 1.0f / 60.0f);

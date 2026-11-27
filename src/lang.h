@@ -7,14 +7,15 @@ enum StrId {
     S_O2 = 0, S_HP, S_STATUS, S_EDITOR_TITLE, S_BLOCK, S_LOW_O2, S_DEAD, S_RESPAWN,
     S_SAVED, S_SAVE_FAIL, S_LOADED, S_NO_SAVE, S_NEW_ISLAND, S_VOID,
     S_B_AIR, S_B_ROCK, S_B_REGOLITH, S_B_ICE, S_B_CRYSTAL, S_B_METAL, S_B_GLASS, S_B_O2GEN, S_B_LAMP, S_B_STRUT,
-    S_B_COPPER, S_B_MOSS, S_B_SAND,
+    S_B_COPPER, S_B_MOSS, S_B_SAND, S_B_CHEST,
     S_EDIT, S_EXIT, S_UP, S_DOWN, S_PLACE, S_MINE, S_JUMP, S_SAVE, S_LOAD, S_NEW,
     S_HINT_MINE, S_HINT_PLACE, S_HINT_MOVE, S_LANG, S_OXY,
     S_EDIT_ON, S_EDIT_OFF, S_NO_BLOCKS, S_GRAV, S_SENS, S_SENS_HINT, S_CLOSE,
     S_SAVES, S_CONTINUE, S_SETTINGS, S_SAVE_W, S_LOAD_W, S_NEW_W, S_BACK, S_PAUSE,
     S_MENU_HINT, S_NO_SAVE_YET, S_TITLE,
     S_MUSIC, S_SFX, S_LAYOUT, S_LAYOUT_HINT, S_LAYOUT_SAVED, S_HOTBAR_SET,
-    S_BAG, S_INV_HINT, S_STEP_VOL, S_LAY_SAVE, S_LAY_RESET, S_TAP_START, S_COUNT
+    S_BAG, S_INV_HINT, S_STEP_VOL, S_LAY_SAVE, S_LAY_RESET, S_TAP_START,
+    S_CHEST_HINT, S_TAP_CHEST, S_COUNT
 };
 
 struct StrDef { const char* en; const char* zh; };
@@ -47,6 +48,7 @@ static const StrDef kStrings[S_COUNT] = {
     /* S_B_COPPER    */ {"COPPER", "铜板"},
     /* S_B_MOSS      */ {"MOSS", "苔藓"},
     /* S_B_SAND      */ {"SAND", "细砂"},
+    /* S_B_CHEST     */ {"CHEST", "箱子"},
     /* S_EDIT        */ {"EDIT", "编辑"},
     /* S_EXIT        */ {"EXIT", "退出"},
     /* S_UP          */ {"UP", "上"},
@@ -91,6 +93,8 @@ static const StrDef kStrings[S_COUNT] = {
     /* S_STEP_VOL    */ {"FOOTSTEPS", "脚步声"},
     /* S_LAY_SAVE    */ {"SAVE", "保存"},
     /* S_LAY_RESET   */ {"RESET", "复位"},
+    /* S_CHEST_HINT  */ {"TAP AN ITEM TO MOVE IT", "点物品 在背包和箱子之间搬"}      ,
+    /* S_TAP_CHEST   */ {"AIM AT A CHEST AND PRESS PLACE TO OPEN IT", "准星对准箱子 按放置打开"},
     /* S_TAP_START   */ {"TOUCH TO START", "点击开始"},
 };
 
