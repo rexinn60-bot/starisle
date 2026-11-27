@@ -46,14 +46,15 @@ public class MainActivity extends NativeActivity {
      * 所以按顺序挨个试，谁先通就用谁，并把通的那个记下来下次优先用。
      */
     private static final String[] MIRRORS = {
-            // mainland-friendly proxies first: these answer fast on a plain mobile network
-            "https://ghproxy.net/https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/",
-            "https://gh-proxy.com/https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/",
+            // ordered by how fast they answered in testing; every entry is verified after download
+            // (package name + versionCode), so a mirror that serves a truncated or stale file is
+            // simply skipped and the next one is tried.
             "https://ghfast.top/https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/",
             "https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/",
-            // CDN fallbacks last: jsDelivr may cache a branch for hours, so it can lag a release
             "https://cdn.jsdelivr.net/gh/rexinn60-bot/starisle@main/dist/",
             "https://fastly.jsdelivr.net/gh/rexinn60-bot/starisle@main/dist/",
+            "https://gh-proxy.com/https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/",
+            "https://ghproxy.net/https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/",
     };
 
     /** shown in failure dialogs so the user can grab the package with any browser. */
@@ -341,7 +342,7 @@ public class MainActivity extends NativeActivity {
         AlertDialog.Builder b = themed()
                 .setTitle("检查更新失败")
                 .setMessage("连不上更新服务器（GitHub 在国内常被拦）。\n"
-                        + "已尝试：ghproxy / gh-proxy / ghfast / GitHub 原始地址 / jsDelivr。\n\n"
+                        + "已尝试：ghfast / GitHub 原始地址 / jsDelivr ×2 / gh-proxy / ghproxy。\n\n"
                         + "可以切到 Wi-Fi 或换个网络再试，也可以让浏览器直接下载：\n"
                         + BROWSER_URL)
                 .setPositiveButton("重试", new DialogInterface.OnClickListener() {
@@ -558,6 +559,11 @@ public class MainActivity extends NativeActivity {
             fo = null;
             in.close();
             if (got < MIN_APK) { tmp.delete(); return false; }
+            if (total > 0 && got < total) {                     // truncated body: proxy cut it short
+                Log.w(TAG, "short read " + got + "/" + total);
+                tmp.delete();
+                return false;
+            }
             if (!apkOk(tmp, wantCode)) { Log.w(TAG, "mirror served a wrong/old apk"); tmp.delete(); return false; }
             if (out.exists() && !out.delete()) return false;
             return tmp.renameTo(out);
