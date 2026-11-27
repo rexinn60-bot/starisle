@@ -1,6 +1,6 @@
 {
-  "versionCode": 3,
-  "versionName": "0.2.3",
+  "versionCode": 4,
+  "versionName": "0.2.4",
   "apkUrl": "https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/StarIsle.apk",
-  "notes": "Neptune sky, round joystick, head bob, auto step-up"
+  "notes": "Camera sensitivity slider, mine-while-dragging fix, no camera roll, better collision"
 }
