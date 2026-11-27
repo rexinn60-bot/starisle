@@ -347,6 +347,18 @@ int main(int argc, char** argv) {
         check("idle camera is steady", (hi - lo) < 0.004f, buf);
     }
 
+    // 23) the update row inside the settings sheet raises a request for the platform layer
+    {
+        hs.g.settingsOpen_ = true;
+        hs.frame();                                  // layout() runs from update()
+        float bx = (hs.g.updX_ + hs.g.updW_ * 0.5f) / (float)hs.w;
+        float by = (hs.g.updY_ + hs.g.updH_ * 0.5f) / (float)hs.h;
+        hs.touch(7, 0, bx, by);
+        check("settings sheet asks for update check", hs.g.updReq_, "updReq set");
+        hs.g.updReq_ = false;
+        hs.g.settingsOpen_ = false;
+    }
+
     printf("\n%d passed, %d failed\n", gPass, gFail);
     return gFail ? 1 : 0;
 }

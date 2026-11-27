@@ -1,0 +1,3 @@
+/home/user/Doubao/chats/38455835204885762/starisle/build/android_arm64-v8a/CMakeFiles/starisle.dir
+/home/user/Doubao/chats/38455835204885762/starisle/build/android_arm64-v8a/CMakeFiles/edit_cache.dir
+/home/user/Doubao/chats/38455835204885762/starisle/build/android_arm64-v8a/CMakeFiles/rebuild_cache.dir

@@ -1,0 +1,2314 @@
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineSystem.cmake:12 (find_program)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_UNAME"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "uname"
+    candidate_directories:
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/runtime/official-cli/bin/uname"
+      - "/home/user/vm/resource-loader/bin/uname"
+      - "/home/user/.npm-global/bin/uname"
+      - "/home/user/.local/bin/uname"
+      - "/opt/python3.12/bin/uname"
+      - "/opt/vm/preinstall/npm-global/bin/uname"
+      - "/opt/go/bin/uname"
+      - "/opt/nodejs/22/bin/uname"
+      - "/opt/nodejs/20/bin/uname"
+      - "/opt/nodejs/24/bin/uname"
+      - "/usr/local/go/bin/uname"
+      - "/usr/local/sbin/uname"
+      - "/usr/local/bin/uname"
+      - "/usr/sbin/uname"
+    found: "/usr/bin/uname"
+    search_context:
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineSystem.cmake:213 (message)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      The target system is: Android - 1 - x86_64
+      The host system is: Linux - 6.6.95.bck.4-rc5-amd64 - x86_64
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeUnixFindMake.cmake:5 (find_program)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_MAKE_PROGRAM"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "gmake"
+      - "make"
+      - "smake"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sbin/"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    searched_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/gmake"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sbin/gmake"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/gmake"
+      - "/runtime/official-cli/bin/gmake"
+      - "/home/user/vm/resource-loader/bin/gmake"
+      - "/home/user/.npm-global/bin/gmake"
+      - "/home/user/.local/bin/gmake"
+      - "/opt/python3.12/bin/gmake"
+      - "/opt/vm/preinstall/npm-global/bin/gmake"
+      - "/opt/go/bin/gmake"
+      - "/opt/nodejs/22/bin/gmake"
+      - "/opt/nodejs/20/bin/gmake"
+      - "/opt/nodejs/24/bin/gmake"
+      - "/usr/local/go/bin/gmake"
+      - "/usr/local/sbin/gmake"
+      - "/usr/local/bin/gmake"
+      - "/usr/sbin/gmake"
+    found: "/usr/bin/gmake"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:501 (find_file)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:538 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:122 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCCompilerId.c.in"
+    candidate_directories:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/"
+    found: "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeCCompilerId.c.in"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:122 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the C compiler identification source file "CMakeCCompilerId.c" succeeded.
+      Compiler: /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang 
+      Build flags: -g;-DANDROID;-fdata-sections;-ffunction-sections;-funwind-tables;-fstack-protector-strong;-no-canonical-prefixes;-D_FORTIFY_SOURCE=2;-Wformat;-Werror=format-security
+      Id flags: -c;--target=x86_64-none-linux-android26 
+      
+      The output was:
+      0
+      
+      
+      Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "CMakeCCompilerId.o"
+      
+      The C compiler identification is Clang, found in:
+        /home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/4.4.5/CompilerIdC/CMakeCCompilerId.o
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:200 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_LINKER"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ld.lld"
+      - "ld"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    found: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:200 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_NM"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-nm"
+      - "nm"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    found: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:200 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_OBJDUMP"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-objdump"
+      - "objdump"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    found: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-objdump"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:200 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_OBJCOPY"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-objcopy"
+      - "objcopy"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    found: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-objcopy"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:200 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_READELF"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-readelf"
+      - "readelf"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    found: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:200 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_DLLTOOL"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-dlltool"
+      - "dlltool"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    searched_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-dlltool"
+      - "/runtime/official-cli/bin/llvm-dlltool"
+      - "/home/user/vm/resource-loader/bin/llvm-dlltool"
+      - "/home/user/.npm-global/bin/llvm-dlltool"
+      - "/home/user/.local/bin/llvm-dlltool"
+      - "/opt/python3.12/bin/llvm-dlltool"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-dlltool"
+      - "/opt/go/bin/llvm-dlltool"
+      - "/opt/nodejs/22/bin/llvm-dlltool"
+      - "/opt/nodejs/20/bin/llvm-dlltool"
+      - "/opt/nodejs/24/bin/llvm-dlltool"
+      - "/usr/local/go/bin/llvm-dlltool"
+      - "/usr/local/sbin/llvm-dlltool"
+      - "/usr/local/bin/llvm-dlltool"
+      - "/usr/sbin/llvm-dlltool"
+      - "/usr/bin/llvm-dlltool"
+      - "/sbin/llvm-dlltool"
+      - "/bin/llvm-dlltool"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-dlltool"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-dlltool"
+      - "/usr/lib/x86_64-linux-android/26/llvm-dlltool"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/dlltool"
+      - "/runtime/official-cli/bin/dlltool"
+      - "/home/user/vm/resource-loader/bin/dlltool"
+      - "/home/user/.npm-global/bin/dlltool"
+      - "/home/user/.local/bin/dlltool"
+      - "/opt/python3.12/bin/dlltool"
+      - "/opt/vm/preinstall/npm-global/bin/dlltool"
+      - "/opt/go/bin/dlltool"
+      - "/opt/nodejs/22/bin/dlltool"
+      - "/opt/nodejs/20/bin/dlltool"
+      - "/opt/nodejs/24/bin/dlltool"
+      - "/usr/local/go/bin/dlltool"
+      - "/usr/local/sbin/dlltool"
+      - "/usr/local/bin/dlltool"
+      - "/usr/sbin/dlltool"
+      - "/usr/bin/dlltool"
+      - "/sbin/dlltool"
+      - "/bin/dlltool"
+      - "/usr/lib/x86_64-linux-android/26/bin/dlltool"
+      - "/usr/lib/x86_64-linux-android/26/sbin/dlltool"
+      - "/usr/lib/x86_64-linux-android/26/dlltool"
+    found: false
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:200 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_ADDR2LINE"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-addr2line"
+      - "addr2line"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    found: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-addr2line"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:200 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_TAPI"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "tapi"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    searched_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/tapi"
+      - "/runtime/official-cli/bin/tapi"
+      - "/home/user/vm/resource-loader/bin/tapi"
+      - "/home/user/.npm-global/bin/tapi"
+      - "/home/user/.local/bin/tapi"
+      - "/opt/python3.12/bin/tapi"
+      - "/opt/vm/preinstall/npm-global/bin/tapi"
+      - "/opt/go/bin/tapi"
+      - "/opt/nodejs/22/bin/tapi"
+      - "/opt/nodejs/20/bin/tapi"
+      - "/opt/nodejs/24/bin/tapi"
+      - "/usr/local/go/bin/tapi"
+      - "/usr/local/sbin/tapi"
+      - "/usr/local/bin/tapi"
+      - "/usr/sbin/tapi"
+      - "/usr/bin/tapi"
+      - "/sbin/tapi"
+      - "/bin/tapi"
+      - "/usr/lib/x86_64-linux-android/26/bin/tapi"
+      - "/usr/lib/x86_64-linux-android/26/sbin/tapi"
+      - "/usr/lib/x86_64-linux-android/26/tapi"
+    found: false
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/Compiler/Clang-FindBinUtils.cmake:26 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_C_COMPILER_AR"
+    description: "LLVM archiver"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-ar-17.0"
+      - "llvm-ar-17"
+      - "llvm-ar17"
+      - "llvm-ar"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    searched_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar-17.0"
+      - "/runtime/official-cli/bin/llvm-ar-17.0"
+      - "/home/user/vm/resource-loader/bin/llvm-ar-17.0"
+      - "/home/user/.npm-global/bin/llvm-ar-17.0"
+      - "/home/user/.local/bin/llvm-ar-17.0"
+      - "/opt/python3.12/bin/llvm-ar-17.0"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-ar-17.0"
+      - "/opt/go/bin/llvm-ar-17.0"
+      - "/opt/nodejs/22/bin/llvm-ar-17.0"
+      - "/opt/nodejs/20/bin/llvm-ar-17.0"
+      - "/opt/nodejs/24/bin/llvm-ar-17.0"
+      - "/usr/local/go/bin/llvm-ar-17.0"
+      - "/usr/local/sbin/llvm-ar-17.0"
+      - "/usr/local/bin/llvm-ar-17.0"
+      - "/usr/sbin/llvm-ar-17.0"
+      - "/usr/bin/llvm-ar-17.0"
+      - "/sbin/llvm-ar-17.0"
+      - "/bin/llvm-ar-17.0"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-ar-17.0"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-ar-17.0"
+      - "/usr/lib/x86_64-linux-android/26/llvm-ar-17.0"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar-17"
+      - "/runtime/official-cli/bin/llvm-ar-17"
+      - "/home/user/vm/resource-loader/bin/llvm-ar-17"
+      - "/home/user/.npm-global/bin/llvm-ar-17"
+      - "/home/user/.local/bin/llvm-ar-17"
+      - "/opt/python3.12/bin/llvm-ar-17"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-ar-17"
+      - "/opt/go/bin/llvm-ar-17"
+      - "/opt/nodejs/22/bin/llvm-ar-17"
+      - "/opt/nodejs/20/bin/llvm-ar-17"
+      - "/opt/nodejs/24/bin/llvm-ar-17"
+      - "/usr/local/go/bin/llvm-ar-17"
+      - "/usr/local/sbin/llvm-ar-17"
+      - "/usr/local/bin/llvm-ar-17"
+      - "/usr/sbin/llvm-ar-17"
+      - "/usr/bin/llvm-ar-17"
+      - "/sbin/llvm-ar-17"
+      - "/bin/llvm-ar-17"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-ar-17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-ar-17"
+      - "/usr/lib/x86_64-linux-android/26/llvm-ar-17"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar17"
+      - "/runtime/official-cli/bin/llvm-ar17"
+      - "/home/user/vm/resource-loader/bin/llvm-ar17"
+      - "/home/user/.npm-global/bin/llvm-ar17"
+      - "/home/user/.local/bin/llvm-ar17"
+      - "/opt/python3.12/bin/llvm-ar17"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-ar17"
+      - "/opt/go/bin/llvm-ar17"
+      - "/opt/nodejs/22/bin/llvm-ar17"
+      - "/opt/nodejs/20/bin/llvm-ar17"
+      - "/opt/nodejs/24/bin/llvm-ar17"
+      - "/usr/local/go/bin/llvm-ar17"
+      - "/usr/local/sbin/llvm-ar17"
+      - "/usr/local/bin/llvm-ar17"
+      - "/usr/sbin/llvm-ar17"
+      - "/usr/bin/llvm-ar17"
+      - "/sbin/llvm-ar17"
+      - "/bin/llvm-ar17"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-ar17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-ar17"
+      - "/usr/lib/x86_64-linux-android/26/llvm-ar17"
+    found: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/Compiler/Clang-FindBinUtils.cmake:38 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_C_COMPILER_RANLIB"
+    description: "Generate index for LLVM archive"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-ranlib-17.0"
+      - "llvm-ranlib-17"
+      - "llvm-ranlib17"
+      - "llvm-ranlib"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    searched_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib-17.0"
+      - "/runtime/official-cli/bin/llvm-ranlib-17.0"
+      - "/home/user/vm/resource-loader/bin/llvm-ranlib-17.0"
+      - "/home/user/.npm-global/bin/llvm-ranlib-17.0"
+      - "/home/user/.local/bin/llvm-ranlib-17.0"
+      - "/opt/python3.12/bin/llvm-ranlib-17.0"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-ranlib-17.0"
+      - "/opt/go/bin/llvm-ranlib-17.0"
+      - "/opt/nodejs/22/bin/llvm-ranlib-17.0"
+      - "/opt/nodejs/20/bin/llvm-ranlib-17.0"
+      - "/opt/nodejs/24/bin/llvm-ranlib-17.0"
+      - "/usr/local/go/bin/llvm-ranlib-17.0"
+      - "/usr/local/sbin/llvm-ranlib-17.0"
+      - "/usr/local/bin/llvm-ranlib-17.0"
+      - "/usr/sbin/llvm-ranlib-17.0"
+      - "/usr/bin/llvm-ranlib-17.0"
+      - "/sbin/llvm-ranlib-17.0"
+      - "/bin/llvm-ranlib-17.0"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-ranlib-17.0"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-ranlib-17.0"
+      - "/usr/lib/x86_64-linux-android/26/llvm-ranlib-17.0"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib-17"
+      - "/runtime/official-cli/bin/llvm-ranlib-17"
+      - "/home/user/vm/resource-loader/bin/llvm-ranlib-17"
+      - "/home/user/.npm-global/bin/llvm-ranlib-17"
+      - "/home/user/.local/bin/llvm-ranlib-17"
+      - "/opt/python3.12/bin/llvm-ranlib-17"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-ranlib-17"
+      - "/opt/go/bin/llvm-ranlib-17"
+      - "/opt/nodejs/22/bin/llvm-ranlib-17"
+      - "/opt/nodejs/20/bin/llvm-ranlib-17"
+      - "/opt/nodejs/24/bin/llvm-ranlib-17"
+      - "/usr/local/go/bin/llvm-ranlib-17"
+      - "/usr/local/sbin/llvm-ranlib-17"
+      - "/usr/local/bin/llvm-ranlib-17"
+      - "/usr/sbin/llvm-ranlib-17"
+      - "/usr/bin/llvm-ranlib-17"
+      - "/sbin/llvm-ranlib-17"
+      - "/bin/llvm-ranlib-17"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-ranlib-17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-ranlib-17"
+      - "/usr/lib/x86_64-linux-android/26/llvm-ranlib-17"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib17"
+      - "/runtime/official-cli/bin/llvm-ranlib17"
+      - "/home/user/vm/resource-loader/bin/llvm-ranlib17"
+      - "/home/user/.npm-global/bin/llvm-ranlib17"
+      - "/home/user/.local/bin/llvm-ranlib17"
+      - "/opt/python3.12/bin/llvm-ranlib17"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-ranlib17"
+      - "/opt/go/bin/llvm-ranlib17"
+      - "/opt/nodejs/22/bin/llvm-ranlib17"
+      - "/opt/nodejs/20/bin/llvm-ranlib17"
+      - "/opt/nodejs/24/bin/llvm-ranlib17"
+      - "/usr/local/go/bin/llvm-ranlib17"
+      - "/usr/local/sbin/llvm-ranlib17"
+      - "/usr/local/bin/llvm-ranlib17"
+      - "/usr/sbin/llvm-ranlib17"
+      - "/usr/bin/llvm-ranlib17"
+      - "/sbin/llvm-ranlib17"
+      - "/bin/llvm-ranlib17"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-ranlib17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-ranlib17"
+      - "/usr/lib/x86_64-linux-android/26/llvm-ranlib17"
+    found: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/Compiler/Clang-FindBinUtils.cmake:50 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_C_COMPILER_CLANG_SCAN_DEPS"
+    description: "`clang-scan-deps` dependency scanner"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "clang-scan-deps-17.0"
+      - "clang-scan-deps-17"
+      - "clang-scan-deps17"
+      - "clang-scan-deps"
+      - "clang-scan-deps-17.0"
+      - "clang-scan-deps-17"
+      - "clang-scan-deps17"
+      - "clang-scan-deps"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    searched_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps-17.0"
+      - "/runtime/official-cli/bin/clang-scan-deps-17.0"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps-17.0"
+      - "/home/user/.npm-global/bin/clang-scan-deps-17.0"
+      - "/home/user/.local/bin/clang-scan-deps-17.0"
+      - "/opt/python3.12/bin/clang-scan-deps-17.0"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps-17.0"
+      - "/opt/go/bin/clang-scan-deps-17.0"
+      - "/opt/nodejs/22/bin/clang-scan-deps-17.0"
+      - "/opt/nodejs/20/bin/clang-scan-deps-17.0"
+      - "/opt/nodejs/24/bin/clang-scan-deps-17.0"
+      - "/usr/local/go/bin/clang-scan-deps-17.0"
+      - "/usr/local/sbin/clang-scan-deps-17.0"
+      - "/usr/local/bin/clang-scan-deps-17.0"
+      - "/usr/sbin/clang-scan-deps-17.0"
+      - "/usr/bin/clang-scan-deps-17.0"
+      - "/sbin/clang-scan-deps-17.0"
+      - "/bin/clang-scan-deps-17.0"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps-17.0"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps-17.0"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps-17.0"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps-17"
+      - "/runtime/official-cli/bin/clang-scan-deps-17"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps-17"
+      - "/home/user/.npm-global/bin/clang-scan-deps-17"
+      - "/home/user/.local/bin/clang-scan-deps-17"
+      - "/opt/python3.12/bin/clang-scan-deps-17"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps-17"
+      - "/opt/go/bin/clang-scan-deps-17"
+      - "/opt/nodejs/22/bin/clang-scan-deps-17"
+      - "/opt/nodejs/20/bin/clang-scan-deps-17"
+      - "/opt/nodejs/24/bin/clang-scan-deps-17"
+      - "/usr/local/go/bin/clang-scan-deps-17"
+      - "/usr/local/sbin/clang-scan-deps-17"
+      - "/usr/local/bin/clang-scan-deps-17"
+      - "/usr/sbin/clang-scan-deps-17"
+      - "/usr/bin/clang-scan-deps-17"
+      - "/sbin/clang-scan-deps-17"
+      - "/bin/clang-scan-deps-17"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps-17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps-17"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps-17"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps17"
+      - "/runtime/official-cli/bin/clang-scan-deps17"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps17"
+      - "/home/user/.npm-global/bin/clang-scan-deps17"
+      - "/home/user/.local/bin/clang-scan-deps17"
+      - "/opt/python3.12/bin/clang-scan-deps17"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps17"
+      - "/opt/go/bin/clang-scan-deps17"
+      - "/opt/nodejs/22/bin/clang-scan-deps17"
+      - "/opt/nodejs/20/bin/clang-scan-deps17"
+      - "/opt/nodejs/24/bin/clang-scan-deps17"
+      - "/usr/local/go/bin/clang-scan-deps17"
+      - "/usr/local/sbin/clang-scan-deps17"
+      - "/usr/local/bin/clang-scan-deps17"
+      - "/usr/sbin/clang-scan-deps17"
+      - "/usr/bin/clang-scan-deps17"
+      - "/sbin/clang-scan-deps17"
+      - "/bin/clang-scan-deps17"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps17"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps17"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps"
+      - "/runtime/official-cli/bin/clang-scan-deps"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps"
+      - "/home/user/.npm-global/bin/clang-scan-deps"
+      - "/home/user/.local/bin/clang-scan-deps"
+      - "/opt/python3.12/bin/clang-scan-deps"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps"
+      - "/opt/go/bin/clang-scan-deps"
+      - "/opt/nodejs/22/bin/clang-scan-deps"
+      - "/opt/nodejs/20/bin/clang-scan-deps"
+      - "/opt/nodejs/24/bin/clang-scan-deps"
+      - "/usr/local/go/bin/clang-scan-deps"
+      - "/usr/local/sbin/clang-scan-deps"
+      - "/usr/local/bin/clang-scan-deps"
+      - "/usr/sbin/clang-scan-deps"
+      - "/usr/bin/clang-scan-deps"
+      - "/sbin/clang-scan-deps"
+      - "/bin/clang-scan-deps"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps-17.0"
+      - "/runtime/official-cli/bin/clang-scan-deps-17.0"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps-17.0"
+      - "/home/user/.npm-global/bin/clang-scan-deps-17.0"
+      - "/home/user/.local/bin/clang-scan-deps-17.0"
+      - "/opt/python3.12/bin/clang-scan-deps-17.0"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps-17.0"
+      - "/opt/go/bin/clang-scan-deps-17.0"
+      - "/opt/nodejs/22/bin/clang-scan-deps-17.0"
+      - "/opt/nodejs/20/bin/clang-scan-deps-17.0"
+      - "/opt/nodejs/24/bin/clang-scan-deps-17.0"
+      - "/usr/local/go/bin/clang-scan-deps-17.0"
+      - "/usr/local/sbin/clang-scan-deps-17.0"
+      - "/usr/local/bin/clang-scan-deps-17.0"
+      - "/usr/sbin/clang-scan-deps-17.0"
+      - "/usr/bin/clang-scan-deps-17.0"
+      - "/sbin/clang-scan-deps-17.0"
+      - "/bin/clang-scan-deps-17.0"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps-17.0"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps-17.0"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps-17.0"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps-17"
+      - "/runtime/official-cli/bin/clang-scan-deps-17"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps-17"
+      - "/home/user/.npm-global/bin/clang-scan-deps-17"
+      - "/home/user/.local/bin/clang-scan-deps-17"
+      - "/opt/python3.12/bin/clang-scan-deps-17"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps-17"
+      - "/opt/go/bin/clang-scan-deps-17"
+      - "/opt/nodejs/22/bin/clang-scan-deps-17"
+      - "/opt/nodejs/20/bin/clang-scan-deps-17"
+      - "/opt/nodejs/24/bin/clang-scan-deps-17"
+      - "/usr/local/go/bin/clang-scan-deps-17"
+      - "/usr/local/sbin/clang-scan-deps-17"
+      - "/usr/local/bin/clang-scan-deps-17"
+      - "/usr/sbin/clang-scan-deps-17"
+      - "/usr/bin/clang-scan-deps-17"
+      - "/sbin/clang-scan-deps-17"
+      - "/bin/clang-scan-deps-17"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps-17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps-17"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps-17"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps17"
+      - "/runtime/official-cli/bin/clang-scan-deps17"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps17"
+      - "/home/user/.npm-global/bin/clang-scan-deps17"
+      - "/home/user/.local/bin/clang-scan-deps17"
+      - "/opt/python3.12/bin/clang-scan-deps17"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps17"
+      - "/opt/go/bin/clang-scan-deps17"
+      - "/opt/nodejs/22/bin/clang-scan-deps17"
+      - "/opt/nodejs/20/bin/clang-scan-deps17"
+      - "/opt/nodejs/24/bin/clang-scan-deps17"
+      - "/usr/local/go/bin/clang-scan-deps17"
+      - "/usr/local/sbin/clang-scan-deps17"
+      - "/usr/local/bin/clang-scan-deps17"
+      - "/usr/sbin/clang-scan-deps17"
+      - "/usr/bin/clang-scan-deps17"
+      - "/sbin/clang-scan-deps17"
+      - "/bin/clang-scan-deps17"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps17"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps17"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps"
+      - "/runtime/official-cli/bin/clang-scan-deps"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps"
+      - "/home/user/.npm-global/bin/clang-scan-deps"
+      - "/home/user/.local/bin/clang-scan-deps"
+      - "/opt/python3.12/bin/clang-scan-deps"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps"
+      - "/opt/go/bin/clang-scan-deps"
+      - "/opt/nodejs/22/bin/clang-scan-deps"
+      - "/opt/nodejs/20/bin/clang-scan-deps"
+      - "/opt/nodejs/24/bin/clang-scan-deps"
+      - "/usr/local/go/bin/clang-scan-deps"
+      - "/usr/local/sbin/clang-scan-deps"
+      - "/usr/local/bin/clang-scan-deps"
+      - "/usr/sbin/clang-scan-deps"
+      - "/usr/bin/clang-scan-deps"
+      - "/sbin/clang-scan-deps"
+      - "/bin/clang-scan-deps"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps"
+    found: false
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:501 (find_file)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:538 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/"
+    found: "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ 
+      Build flags: -g;-DANDROID;-fdata-sections;-ffunction-sections;-funwind-tables;-fstack-protector-strong;-no-canonical-prefixes;-D_FORTIFY_SOURCE=2;-Wformat;-Werror=format-security
+      Id flags: -c;--target=x86_64-none-linux-android26 
+      
+      The output was:
+      0
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CMakeCXXCompilerId.o"
+      
+      The CXX compiler identification is Clang, found in:
+        /home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/4.4.5/CompilerIdCXX/CMakeCXXCompilerId.o
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/Compiler/Clang-FindBinUtils.cmake:26 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_AR"
+    description: "LLVM archiver"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-ar-17.0"
+      - "llvm-ar-17"
+      - "llvm-ar17"
+      - "llvm-ar"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    searched_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar-17.0"
+      - "/runtime/official-cli/bin/llvm-ar-17.0"
+      - "/home/user/vm/resource-loader/bin/llvm-ar-17.0"
+      - "/home/user/.npm-global/bin/llvm-ar-17.0"
+      - "/home/user/.local/bin/llvm-ar-17.0"
+      - "/opt/python3.12/bin/llvm-ar-17.0"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-ar-17.0"
+      - "/opt/go/bin/llvm-ar-17.0"
+      - "/opt/nodejs/22/bin/llvm-ar-17.0"
+      - "/opt/nodejs/20/bin/llvm-ar-17.0"
+      - "/opt/nodejs/24/bin/llvm-ar-17.0"
+      - "/usr/local/go/bin/llvm-ar-17.0"
+      - "/usr/local/sbin/llvm-ar-17.0"
+      - "/usr/local/bin/llvm-ar-17.0"
+      - "/usr/sbin/llvm-ar-17.0"
+      - "/usr/bin/llvm-ar-17.0"
+      - "/sbin/llvm-ar-17.0"
+      - "/bin/llvm-ar-17.0"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-ar-17.0"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-ar-17.0"
+      - "/usr/lib/x86_64-linux-android/26/llvm-ar-17.0"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar-17"
+      - "/runtime/official-cli/bin/llvm-ar-17"
+      - "/home/user/vm/resource-loader/bin/llvm-ar-17"
+      - "/home/user/.npm-global/bin/llvm-ar-17"
+      - "/home/user/.local/bin/llvm-ar-17"
+      - "/opt/python3.12/bin/llvm-ar-17"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-ar-17"
+      - "/opt/go/bin/llvm-ar-17"
+      - "/opt/nodejs/22/bin/llvm-ar-17"
+      - "/opt/nodejs/20/bin/llvm-ar-17"
+      - "/opt/nodejs/24/bin/llvm-ar-17"
+      - "/usr/local/go/bin/llvm-ar-17"
+      - "/usr/local/sbin/llvm-ar-17"
+      - "/usr/local/bin/llvm-ar-17"
+      - "/usr/sbin/llvm-ar-17"
+      - "/usr/bin/llvm-ar-17"
+      - "/sbin/llvm-ar-17"
+      - "/bin/llvm-ar-17"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-ar-17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-ar-17"
+      - "/usr/lib/x86_64-linux-android/26/llvm-ar-17"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar17"
+      - "/runtime/official-cli/bin/llvm-ar17"
+      - "/home/user/vm/resource-loader/bin/llvm-ar17"
+      - "/home/user/.npm-global/bin/llvm-ar17"
+      - "/home/user/.local/bin/llvm-ar17"
+      - "/opt/python3.12/bin/llvm-ar17"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-ar17"
+      - "/opt/go/bin/llvm-ar17"
+      - "/opt/nodejs/22/bin/llvm-ar17"
+      - "/opt/nodejs/20/bin/llvm-ar17"
+      - "/opt/nodejs/24/bin/llvm-ar17"
+      - "/usr/local/go/bin/llvm-ar17"
+      - "/usr/local/sbin/llvm-ar17"
+      - "/usr/local/bin/llvm-ar17"
+      - "/usr/sbin/llvm-ar17"
+      - "/usr/bin/llvm-ar17"
+      - "/sbin/llvm-ar17"
+      - "/bin/llvm-ar17"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-ar17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-ar17"
+      - "/usr/lib/x86_64-linux-android/26/llvm-ar17"
+    found: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/Compiler/Clang-FindBinUtils.cmake:38 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_RANLIB"
+    description: "Generate index for LLVM archive"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "llvm-ranlib-17.0"
+      - "llvm-ranlib-17"
+      - "llvm-ranlib17"
+      - "llvm-ranlib"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    searched_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib-17.0"
+      - "/runtime/official-cli/bin/llvm-ranlib-17.0"
+      - "/home/user/vm/resource-loader/bin/llvm-ranlib-17.0"
+      - "/home/user/.npm-global/bin/llvm-ranlib-17.0"
+      - "/home/user/.local/bin/llvm-ranlib-17.0"
+      - "/opt/python3.12/bin/llvm-ranlib-17.0"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-ranlib-17.0"
+      - "/opt/go/bin/llvm-ranlib-17.0"
+      - "/opt/nodejs/22/bin/llvm-ranlib-17.0"
+      - "/opt/nodejs/20/bin/llvm-ranlib-17.0"
+      - "/opt/nodejs/24/bin/llvm-ranlib-17.0"
+      - "/usr/local/go/bin/llvm-ranlib-17.0"
+      - "/usr/local/sbin/llvm-ranlib-17.0"
+      - "/usr/local/bin/llvm-ranlib-17.0"
+      - "/usr/sbin/llvm-ranlib-17.0"
+      - "/usr/bin/llvm-ranlib-17.0"
+      - "/sbin/llvm-ranlib-17.0"
+      - "/bin/llvm-ranlib-17.0"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-ranlib-17.0"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-ranlib-17.0"
+      - "/usr/lib/x86_64-linux-android/26/llvm-ranlib-17.0"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib-17"
+      - "/runtime/official-cli/bin/llvm-ranlib-17"
+      - "/home/user/vm/resource-loader/bin/llvm-ranlib-17"
+      - "/home/user/.npm-global/bin/llvm-ranlib-17"
+      - "/home/user/.local/bin/llvm-ranlib-17"
+      - "/opt/python3.12/bin/llvm-ranlib-17"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-ranlib-17"
+      - "/opt/go/bin/llvm-ranlib-17"
+      - "/opt/nodejs/22/bin/llvm-ranlib-17"
+      - "/opt/nodejs/20/bin/llvm-ranlib-17"
+      - "/opt/nodejs/24/bin/llvm-ranlib-17"
+      - "/usr/local/go/bin/llvm-ranlib-17"
+      - "/usr/local/sbin/llvm-ranlib-17"
+      - "/usr/local/bin/llvm-ranlib-17"
+      - "/usr/sbin/llvm-ranlib-17"
+      - "/usr/bin/llvm-ranlib-17"
+      - "/sbin/llvm-ranlib-17"
+      - "/bin/llvm-ranlib-17"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-ranlib-17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-ranlib-17"
+      - "/usr/lib/x86_64-linux-android/26/llvm-ranlib-17"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib17"
+      - "/runtime/official-cli/bin/llvm-ranlib17"
+      - "/home/user/vm/resource-loader/bin/llvm-ranlib17"
+      - "/home/user/.npm-global/bin/llvm-ranlib17"
+      - "/home/user/.local/bin/llvm-ranlib17"
+      - "/opt/python3.12/bin/llvm-ranlib17"
+      - "/opt/vm/preinstall/npm-global/bin/llvm-ranlib17"
+      - "/opt/go/bin/llvm-ranlib17"
+      - "/opt/nodejs/22/bin/llvm-ranlib17"
+      - "/opt/nodejs/20/bin/llvm-ranlib17"
+      - "/opt/nodejs/24/bin/llvm-ranlib17"
+      - "/usr/local/go/bin/llvm-ranlib17"
+      - "/usr/local/sbin/llvm-ranlib17"
+      - "/usr/local/bin/llvm-ranlib17"
+      - "/usr/sbin/llvm-ranlib17"
+      - "/usr/bin/llvm-ranlib17"
+      - "/sbin/llvm-ranlib17"
+      - "/bin/llvm-ranlib17"
+      - "/usr/lib/x86_64-linux-android/26/bin/llvm-ranlib17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/llvm-ranlib17"
+      - "/usr/lib/x86_64-linux-android/26/llvm-ranlib17"
+    found: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib"
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/Compiler/Clang-FindBinUtils.cmake:50 (find_program)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS"
+    description: "`clang-scan-deps` dependency scanner"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "clang-scan-deps-17.0"
+      - "clang-scan-deps-17"
+      - "clang-scan-deps17"
+      - "clang-scan-deps"
+      - "clang-scan-deps-17.0"
+      - "clang-scan-deps-17"
+      - "clang-scan-deps17"
+      - "clang-scan-deps"
+    candidate_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/"
+      - "/runtime/official-cli/bin/"
+      - "/home/user/vm/resource-loader/bin/"
+      - "/home/user/.npm-global/bin/"
+      - "/home/user/.local/bin/"
+      - "/opt/python3.12/bin/"
+      - "/opt/vm/preinstall/npm-global/bin/"
+      - "/opt/go/bin/"
+      - "/opt/nodejs/22/bin/"
+      - "/opt/nodejs/20/bin/"
+      - "/opt/nodejs/24/bin/"
+      - "/usr/local/go/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+      - "/usr/lib/x86_64-linux-android/26/bin/"
+      - "/usr/lib/x86_64-linux-android/26/sbin/"
+      - "/usr/lib/x86_64-linux-android/26/"
+    searched_directories:
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps-17.0"
+      - "/runtime/official-cli/bin/clang-scan-deps-17.0"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps-17.0"
+      - "/home/user/.npm-global/bin/clang-scan-deps-17.0"
+      - "/home/user/.local/bin/clang-scan-deps-17.0"
+      - "/opt/python3.12/bin/clang-scan-deps-17.0"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps-17.0"
+      - "/opt/go/bin/clang-scan-deps-17.0"
+      - "/opt/nodejs/22/bin/clang-scan-deps-17.0"
+      - "/opt/nodejs/20/bin/clang-scan-deps-17.0"
+      - "/opt/nodejs/24/bin/clang-scan-deps-17.0"
+      - "/usr/local/go/bin/clang-scan-deps-17.0"
+      - "/usr/local/sbin/clang-scan-deps-17.0"
+      - "/usr/local/bin/clang-scan-deps-17.0"
+      - "/usr/sbin/clang-scan-deps-17.0"
+      - "/usr/bin/clang-scan-deps-17.0"
+      - "/sbin/clang-scan-deps-17.0"
+      - "/bin/clang-scan-deps-17.0"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps-17.0"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps-17.0"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps-17.0"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps-17"
+      - "/runtime/official-cli/bin/clang-scan-deps-17"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps-17"
+      - "/home/user/.npm-global/bin/clang-scan-deps-17"
+      - "/home/user/.local/bin/clang-scan-deps-17"
+      - "/opt/python3.12/bin/clang-scan-deps-17"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps-17"
+      - "/opt/go/bin/clang-scan-deps-17"
+      - "/opt/nodejs/22/bin/clang-scan-deps-17"
+      - "/opt/nodejs/20/bin/clang-scan-deps-17"
+      - "/opt/nodejs/24/bin/clang-scan-deps-17"
+      - "/usr/local/go/bin/clang-scan-deps-17"
+      - "/usr/local/sbin/clang-scan-deps-17"
+      - "/usr/local/bin/clang-scan-deps-17"
+      - "/usr/sbin/clang-scan-deps-17"
+      - "/usr/bin/clang-scan-deps-17"
+      - "/sbin/clang-scan-deps-17"
+      - "/bin/clang-scan-deps-17"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps-17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps-17"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps-17"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps17"
+      - "/runtime/official-cli/bin/clang-scan-deps17"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps17"
+      - "/home/user/.npm-global/bin/clang-scan-deps17"
+      - "/home/user/.local/bin/clang-scan-deps17"
+      - "/opt/python3.12/bin/clang-scan-deps17"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps17"
+      - "/opt/go/bin/clang-scan-deps17"
+      - "/opt/nodejs/22/bin/clang-scan-deps17"
+      - "/opt/nodejs/20/bin/clang-scan-deps17"
+      - "/opt/nodejs/24/bin/clang-scan-deps17"
+      - "/usr/local/go/bin/clang-scan-deps17"
+      - "/usr/local/sbin/clang-scan-deps17"
+      - "/usr/local/bin/clang-scan-deps17"
+      - "/usr/sbin/clang-scan-deps17"
+      - "/usr/bin/clang-scan-deps17"
+      - "/sbin/clang-scan-deps17"
+      - "/bin/clang-scan-deps17"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps17"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps17"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps"
+      - "/runtime/official-cli/bin/clang-scan-deps"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps"
+      - "/home/user/.npm-global/bin/clang-scan-deps"
+      - "/home/user/.local/bin/clang-scan-deps"
+      - "/opt/python3.12/bin/clang-scan-deps"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps"
+      - "/opt/go/bin/clang-scan-deps"
+      - "/opt/nodejs/22/bin/clang-scan-deps"
+      - "/opt/nodejs/20/bin/clang-scan-deps"
+      - "/opt/nodejs/24/bin/clang-scan-deps"
+      - "/usr/local/go/bin/clang-scan-deps"
+      - "/usr/local/sbin/clang-scan-deps"
+      - "/usr/local/bin/clang-scan-deps"
+      - "/usr/sbin/clang-scan-deps"
+      - "/usr/bin/clang-scan-deps"
+      - "/sbin/clang-scan-deps"
+      - "/bin/clang-scan-deps"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps-17.0"
+      - "/runtime/official-cli/bin/clang-scan-deps-17.0"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps-17.0"
+      - "/home/user/.npm-global/bin/clang-scan-deps-17.0"
+      - "/home/user/.local/bin/clang-scan-deps-17.0"
+      - "/opt/python3.12/bin/clang-scan-deps-17.0"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps-17.0"
+      - "/opt/go/bin/clang-scan-deps-17.0"
+      - "/opt/nodejs/22/bin/clang-scan-deps-17.0"
+      - "/opt/nodejs/20/bin/clang-scan-deps-17.0"
+      - "/opt/nodejs/24/bin/clang-scan-deps-17.0"
+      - "/usr/local/go/bin/clang-scan-deps-17.0"
+      - "/usr/local/sbin/clang-scan-deps-17.0"
+      - "/usr/local/bin/clang-scan-deps-17.0"
+      - "/usr/sbin/clang-scan-deps-17.0"
+      - "/usr/bin/clang-scan-deps-17.0"
+      - "/sbin/clang-scan-deps-17.0"
+      - "/bin/clang-scan-deps-17.0"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps-17.0"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps-17.0"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps-17.0"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps-17"
+      - "/runtime/official-cli/bin/clang-scan-deps-17"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps-17"
+      - "/home/user/.npm-global/bin/clang-scan-deps-17"
+      - "/home/user/.local/bin/clang-scan-deps-17"
+      - "/opt/python3.12/bin/clang-scan-deps-17"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps-17"
+      - "/opt/go/bin/clang-scan-deps-17"
+      - "/opt/nodejs/22/bin/clang-scan-deps-17"
+      - "/opt/nodejs/20/bin/clang-scan-deps-17"
+      - "/opt/nodejs/24/bin/clang-scan-deps-17"
+      - "/usr/local/go/bin/clang-scan-deps-17"
+      - "/usr/local/sbin/clang-scan-deps-17"
+      - "/usr/local/bin/clang-scan-deps-17"
+      - "/usr/sbin/clang-scan-deps-17"
+      - "/usr/bin/clang-scan-deps-17"
+      - "/sbin/clang-scan-deps-17"
+      - "/bin/clang-scan-deps-17"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps-17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps-17"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps-17"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps17"
+      - "/runtime/official-cli/bin/clang-scan-deps17"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps17"
+      - "/home/user/.npm-global/bin/clang-scan-deps17"
+      - "/home/user/.local/bin/clang-scan-deps17"
+      - "/opt/python3.12/bin/clang-scan-deps17"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps17"
+      - "/opt/go/bin/clang-scan-deps17"
+      - "/opt/nodejs/22/bin/clang-scan-deps17"
+      - "/opt/nodejs/20/bin/clang-scan-deps17"
+      - "/opt/nodejs/24/bin/clang-scan-deps17"
+      - "/usr/local/go/bin/clang-scan-deps17"
+      - "/usr/local/sbin/clang-scan-deps17"
+      - "/usr/local/bin/clang-scan-deps17"
+      - "/usr/sbin/clang-scan-deps17"
+      - "/usr/bin/clang-scan-deps17"
+      - "/sbin/clang-scan-deps17"
+      - "/bin/clang-scan-deps17"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps17"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps17"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps17"
+      - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps"
+      - "/runtime/official-cli/bin/clang-scan-deps"
+      - "/home/user/vm/resource-loader/bin/clang-scan-deps"
+      - "/home/user/.npm-global/bin/clang-scan-deps"
+      - "/home/user/.local/bin/clang-scan-deps"
+      - "/opt/python3.12/bin/clang-scan-deps"
+      - "/opt/vm/preinstall/npm-global/bin/clang-scan-deps"
+      - "/opt/go/bin/clang-scan-deps"
+      - "/opt/nodejs/22/bin/clang-scan-deps"
+      - "/opt/nodejs/20/bin/clang-scan-deps"
+      - "/opt/nodejs/24/bin/clang-scan-deps"
+      - "/usr/local/go/bin/clang-scan-deps"
+      - "/usr/local/sbin/clang-scan-deps"
+      - "/usr/local/bin/clang-scan-deps"
+      - "/usr/sbin/clang-scan-deps"
+      - "/usr/bin/clang-scan-deps"
+      - "/sbin/clang-scan-deps"
+      - "/bin/clang-scan-deps"
+      - "/usr/lib/x86_64-linux-android/26/bin/clang-scan-deps"
+      - "/usr/lib/x86_64-linux-android/26/sbin/clang-scan-deps"
+      - "/usr/lib/x86_64-linux-android/26/clang-scan-deps"
+    found: false
+    search_context:
+      CMAKE_PREFIX_PATH:
+        - "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64"
+      ENV{PATH}:
+        - "/runtime/official-cli/bin"
+        - "/home/user/vm/resource-loader/bin"
+        - "/home/user/.npm-global/bin"
+        - "/home/user/.local/bin"
+        - "/opt/python3.12/bin"
+        - "/opt/vm/preinstall/npm-global/bin"
+        - "/opt/go/bin"
+        - "/opt/nodejs/22/bin"
+        - "/opt/nodejs/20/bin"
+        - "/opt/nodejs/24/bin"
+        - "/usr/local/go/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/lib/x86_64-linux-android/26"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+      CMAKE_FIND_ROOT_PATH: "/home/user/android-sdk/ndk/26.1.10909125"
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:123 (try_compile)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    checks:
+      - "Detecting C compiler ABI info"
+    directories:
+      source: "/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-x9BQuV"
+      binary: "/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-x9BQuV"
+    cmakeVariables:
+      ANDROID_ABI: "x86_64"
+      ANDROID_ARM_MODE: "thumb"
+      ANDROID_PIE: "TRUE"
+      ANDROID_PLATFORM: "android-26"
+      ANDROID_STL: "c++_static"
+      ANDROID_TOOLCHAIN: "clang"
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_CXX_COMPILER_TARGET: "x86_64-none-linux-android26"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_COMPILER_TARGET: "x86_64-none-linux-android26"
+      CMAKE_C_FLAGS: "-g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat "
+      CMAKE_C_FLAGS_DEBUG: "-fno-limit-debug-info "
+      CMAKE_EXE_LINKER_FLAGS: "-static-libstdc++ -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments  "
+      CMAKE_POSITION_INDEPENDENT_CODE: "TRUE"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+    buildResult:
+      variable: "CMAKE_C_ABI_COMPILED"
+      cached: false
+      stdout: |
+        Change Dir: '/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-x9BQuV'
+        
+        Run Build Command(s): /home/user/.local/lib/python3.12/site-packages/cmake/data/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_95d98/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_95d98.dir/build.make CMakeFiles/cmTC_95d98.dir/build
+        gmake[1]: Entering directory '/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-x9BQuV'
+        Building C object CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o
+        /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --target=x86_64-none-linux-android26 --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot   -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat   -fPIE   -v -MD -MT CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o -MF CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o.d -o CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o -c /home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeCCompilerABI.c
+        Android (10552028, +pgo, +bolt, +lto, -mlgo, based on r487747d) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362)
+        Target: x86_64-none-linux-android26
+        Thread model: posix
+        InstalledDir: /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin
+         (in-process)
+         "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" -cc1 -triple x86_64-none-linux-android26 -emit-obj -mrelax-all -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCCompilerABI.c -mrelocation-model pic -pic-level 2 -pic-is-pie -mframe-pointer=all -ffp-contract=on -fno-rounding-math -mconstructor-aliases -funwind-tables=2 -target-cpu x86-64 -target-feature +sse4.2 -target-feature +popcnt -target-feature +cx16 -tune-cpu generic -mllvm -treat-scalable-fixed-error-as-warning -debug-info-kind=constructor -dwarf-version=4 -debugger-tuning=gdb -v -ffunction-sections -fdata-sections -fcoverage-compilation-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-x9BQuV -resource-dir /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17 -dependency-file CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o.d -MT CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o -sys-header-deps -D ANDROID -D _FORTIFY_SOURCE=2 -isysroot /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -internal-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include -internal-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/local/include -internal-externc-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android -internal-externc-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/include -internal-externc-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include -Wformat -fdebug-compilation-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-x9BQuV -ferror-limit 19 -stack-protector 2 -fgnuc-version=4.2.1 -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o -x c /home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeCCompilerABI.c
+        clang -cc1 version 17.0.2 based upon LLVM 17.0.2 default target x86_64-unknown-linux-gnu
+        ignoring nonexistent directory "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/local/include"
+        ignoring nonexistent directory "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/include"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include
+         /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android
+         /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include
+        End of search list.
+        Linking C executable cmTC_95d98
+        /home/user/.local/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_link_script CMakeFiles/cmTC_95d98.dir/link.txt --verbose=1
+        Android (10552028, +pgo, +bolt, +lto, -mlgo, based on r487747d) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362)
+        Target: x86_64-none-linux-android26
+        Thread model: posix
+        InstalledDir: /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin
+         "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld" --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -pie -z now -z relro --hash-style=gnu --eh-frame-hdr -m elf_x86_64 -dynamic-linker /system/bin/linker64 -o cmTC_95d98 /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib --build-id=sha1 --no-rosegment --no-undefined-version --fatal-warnings --no-undefined CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl -lc /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o
+        /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --target=x86_64-none-linux-android26 --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat   -static-libstdc++ -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments   -v CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o -o cmTC_95d98
+        gmake[1]: Leaving directory '/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-x9BQuV'
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:255 (message)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed C implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include]
+          add: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android]
+          add: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include]
+        end of search list found
+        collapse include dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include]
+        collapse include dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android]
+        collapse include dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include]
+        implicit include dirs: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:291 (message)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed C implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild))("|,| |$)]
+        ignore line: [Change Dir: '/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-x9BQuV']
+        ignore line: []
+        ignore line: [Run Build Command(s): /home/user/.local/lib/python3.12/site-packages/cmake/data/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_95d98/fast]
+        ignore line: [/usr/bin/gmake  -f CMakeFiles/cmTC_95d98.dir/build.make CMakeFiles/cmTC_95d98.dir/build]
+        ignore line: [gmake[1]: Entering directory '/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-x9BQuV']
+        ignore line: [Building C object CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o]
+        ignore line: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --target=x86_64-none-linux-android26 --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot   -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat   -fPIE   -v -MD -MT CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o -MF CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o.d -o CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o -c /home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeCCompilerABI.c]
+        ignore line: [Android (10552028  +pgo  +bolt  +lto  -mlgo  based on r487747d) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362)]
+        ignore line: [Target: x86_64-none-linux-android26]
+        ignore line: [Thread model: posix]
+        ignore line: [InstalledDir: /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin]
+        ignore line: [ (in-process)]
+        ignore line: [ "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" -cc1 -triple x86_64-none-linux-android26 -emit-obj -mrelax-all -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCCompilerABI.c -mrelocation-model pic -pic-level 2 -pic-is-pie -mframe-pointer=all -ffp-contract=on -fno-rounding-math -mconstructor-aliases -funwind-tables=2 -target-cpu x86-64 -target-feature +sse4.2 -target-feature +popcnt -target-feature +cx16 -tune-cpu generic -mllvm -treat-scalable-fixed-error-as-warning -debug-info-kind=constructor -dwarf-version=4 -debugger-tuning=gdb -v -ffunction-sections -fdata-sections -fcoverage-compilation-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-x9BQuV -resource-dir /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17 -dependency-file CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o.d -MT CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o -sys-header-deps -D ANDROID -D _FORTIFY_SOURCE=2 -isysroot /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -internal-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include -internal-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/local/include -internal-externc-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android -internal-externc-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/include -internal-externc-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include -Wformat -fdebug-compilation-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-x9BQuV -ferror-limit 19 -stack-protector 2 -fgnuc-version=4.2.1 -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o -x c /home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeCCompilerABI.c]
+        ignore line: [clang -cc1 version 17.0.2 based upon LLVM 17.0.2 default target x86_64-unknown-linux-gnu]
+        ignore line: [ignoring nonexistent directory "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/local/include"]
+        ignore line: [ignoring nonexistent directory "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/include"]
+        ignore line: [#include "..." search starts here:]
+        ignore line: [#include <...> search starts here:]
+        ignore line: [ /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include]
+        ignore line: [ /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android]
+        ignore line: [ /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include]
+        ignore line: [End of search list.]
+        ignore line: [Linking C executable cmTC_95d98]
+        ignore line: [/home/user/.local/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_link_script CMakeFiles/cmTC_95d98.dir/link.txt --verbose=1]
+        ignore line: [Android (10552028  +pgo  +bolt  +lto  -mlgo  based on r487747d) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362)]
+        ignore line: [Target: x86_64-none-linux-android26]
+        ignore line: [Thread model: posix]
+        ignore line: [InstalledDir: /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin]
+        link line: [ "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld" --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -pie -z now -z relro --hash-style=gnu --eh-frame-hdr -m elf_x86_64 -dynamic-linker /system/bin/linker64 -o cmTC_95d98 /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib --build-id=sha1 --no-rosegment --no-undefined-version --fatal-warnings --no-undefined CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl -lc /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o] ==> linker [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld]
+        link line: [ "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld" --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -pie -z now -z relro --hash-style=gnu --eh-frame-hdr -m elf_x86_64 -dynamic-linker /system/bin/linker64 -o cmTC_95d98 /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib --build-id=sha1 --no-rosegment --no-undefined-version --fatal-warnings --no-undefined CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl -lc /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o] ==> linker architecture flags [-m;elf]
+        link line: [ "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld" --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -pie -z now -z relro --hash-style=gnu --eh-frame-hdr -m elf_x86_64 -dynamic-linker /system/bin/linker64 -o cmTC_95d98 /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib --build-id=sha1 --no-rosegment --no-undefined-version --fatal-warnings --no-undefined CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl -lc /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o]
+          arg [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld] ==> ignore
+          arg [--sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot] ==> ignore
+          arg [-pie] ==> ignore
+          arg [-znow] ==> ignore
+          arg [-zrelro] ==> ignore
+          arg [--hash-style=gnu] ==> ignore
+          arg [--eh-frame-hdr] ==> ignore
+          arg [-m] ==> ignore
+          arg [elf_x86_64] ==> ignore
+          arg [-dynamic-linker] ==> ignore
+          arg [/system/bin/linker64] ==> ignore
+          arg [-o] ==> ignore
+          arg [cmTC_95d98] ==> ignore
+          arg [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o] ==> obj [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o]
+          arg [-L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64] ==> dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64]
+          arg [-L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26] ==> dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26]
+          arg [-L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android] ==> dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android]
+          arg [-L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib] ==> dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib]
+          arg [--build-id=sha1] ==> ignore
+          arg [--no-rosegment] ==> ignore
+          arg [--no-undefined-version] ==> ignore
+          arg [--fatal-warnings] ==> ignore
+          arg [--no-undefined] ==> ignore
+          arg [CMakeFiles/cmTC_95d98.dir/CMakeCCompilerABI.c.o] ==> ignore
+          arg [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a] ==> lib [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a]
+          arg [-l:libunwind.a] ==> lib [-l:libunwind.a]
+          arg [-ldl] ==> lib [dl]
+          arg [-lc] ==> lib [c]
+          arg [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a] ==> lib [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a]
+          arg [-l:libunwind.a] ==> lib [-l:libunwind.a]
+          arg [-ldl] ==> lib [dl]
+          arg [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o] ==> obj [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o]
+        linker tool for 'C': /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld -m;elf
+        remove lib [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a]
+        remove lib [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a]
+        collapse library dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64]
+        collapse library dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26]
+        collapse library dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android]
+        collapse library dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib]
+        implicit libs: [-l:libunwind.a;dl;c;-l:libunwind.a;dl]
+        implicit objs: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o]
+        implicit dirs: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib]
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/Internal/CMakeDetermineLinkerId.cmake:41 (message)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:337 (cmake_determine_linker_id)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Running the C compiler's linker: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld" "-v"
+      LLD 17.0.2 (compatible with GNU linkers)
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:123 (try_compile)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-Mrwvqz"
+      binary: "/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-Mrwvqz"
+    cmakeVariables:
+      ANDROID_ABI: "x86_64"
+      ANDROID_ARM_MODE: "thumb"
+      ANDROID_PIE: "TRUE"
+      ANDROID_PLATFORM: "android-26"
+      ANDROID_STL: "c++_static"
+      ANDROID_TOOLCHAIN: "clang"
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_CXX_COMPILER_TARGET: "x86_64-none-linux-android26"
+      CMAKE_CXX_FLAGS: "-g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat  "
+      CMAKE_CXX_FLAGS_DEBUG: "-fno-limit-debug-info "
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_COMPILER_TARGET: "x86_64-none-linux-android26"
+      CMAKE_EXE_LINKER_FLAGS: "-static-libstdc++ -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments  "
+      CMAKE_POSITION_INDEPENDENT_CODE: "TRUE"
+      CMAKE_SYSROOT: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: false
+      stdout: |
+        Change Dir: '/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-Mrwvqz'
+        
+        Run Build Command(s): /home/user/.local/lib/python3.12/site-packages/cmake/data/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_b4e2e/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_b4e2e.dir/build.make CMakeFiles/cmTC_b4e2e.dir/build
+        gmake[1]: Entering directory '/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-Mrwvqz'
+        Building CXX object CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o
+        /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=x86_64-none-linux-android26 --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot   -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat    -fPIE   -v -MD -MT CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -c /home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeCXXCompilerABI.cpp
+        Android (10552028, +pgo, +bolt, +lto, -mlgo, based on r487747d) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362)
+        Target: x86_64-none-linux-android26
+        Thread model: posix
+        InstalledDir: /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin
+         (in-process)
+         "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++" -cc1 -triple x86_64-none-linux-android26 -emit-obj -mrelax-all -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -pic-is-pie -mframe-pointer=all -ffp-contract=on -fno-rounding-math -mconstructor-aliases -funwind-tables=2 -target-cpu x86-64 -target-feature +sse4.2 -target-feature +popcnt -target-feature +cx16 -tune-cpu generic -mllvm -treat-scalable-fixed-error-as-warning -debug-info-kind=constructor -dwarf-version=4 -debugger-tuning=gdb -v -ffunction-sections -fdata-sections -fcoverage-compilation-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-Mrwvqz -resource-dir /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17 -dependency-file CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o.d -MT CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -D ANDROID -D _FORTIFY_SOURCE=2 -isysroot /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -internal-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1 -internal-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include -internal-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/local/include -internal-externc-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android -internal-externc-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/include -internal-externc-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include -Wformat -fdeprecated-macro -fdebug-compilation-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-Mrwvqz -ferror-limit 19 -stack-protector 2 -fgnuc-version=4.2.1 -fcxx-exceptions -fexceptions -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -x c++ /home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeCXXCompilerABI.cpp
+        clang -cc1 version 17.0.2 based upon LLVM 17.0.2 default target x86_64-unknown-linux-gnu
+        ignoring nonexistent directory "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/local/include"
+        ignoring nonexistent directory "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/include"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1
+         /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include
+         /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android
+         /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include
+        End of search list.
+        Linking CXX executable cmTC_b4e2e
+        /home/user/.local/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_link_script CMakeFiles/cmTC_b4e2e.dir/link.txt --verbose=1
+        Android (10552028, +pgo, +bolt, +lto, -mlgo, based on r487747d) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362)
+        Target: x86_64-none-linux-android26
+        Thread model: posix
+        InstalledDir: /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin
+         "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld" --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -pie -z now -z relro --hash-style=gnu --eh-frame-hdr -m elf_x86_64 -dynamic-linker /system/bin/linker64 -o cmTC_b4e2e /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib --build-id=sha1 --no-rosegment --no-undefined-version --fatal-warnings --no-undefined CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -Bstatic -lc++ -Bdynamic -lm /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl -lc /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o
+        /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=x86_64-none-linux-android26 --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat    -static-libstdc++ -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments   -v CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_b4e2e
+        gmake[1]: Leaving directory '/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-Mrwvqz'
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:255 (message)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed CXX implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1]
+          add: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include]
+          add: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android]
+          add: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include]
+        end of search list found
+        collapse include dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1]
+        collapse include dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include]
+        collapse include dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android]
+        collapse include dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include]
+        implicit include dirs: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:291 (message)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild))("|,| |$)]
+        ignore line: [Change Dir: '/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-Mrwvqz']
+        ignore line: []
+        ignore line: [Run Build Command(s): /home/user/.local/lib/python3.12/site-packages/cmake/data/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_b4e2e/fast]
+        ignore line: [/usr/bin/gmake  -f CMakeFiles/cmTC_b4e2e.dir/build.make CMakeFiles/cmTC_b4e2e.dir/build]
+        ignore line: [gmake[1]: Entering directory '/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-Mrwvqz']
+        ignore line: [Building CXX object CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o]
+        ignore line: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=x86_64-none-linux-android26 --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot   -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat    -fPIE   -v -MD -MT CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -c /home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Android (10552028  +pgo  +bolt  +lto  -mlgo  based on r487747d) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362)]
+        ignore line: [Target: x86_64-none-linux-android26]
+        ignore line: [Thread model: posix]
+        ignore line: [InstalledDir: /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin]
+        ignore line: [ (in-process)]
+        ignore line: [ "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++" -cc1 -triple x86_64-none-linux-android26 -emit-obj -mrelax-all -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -pic-is-pie -mframe-pointer=all -ffp-contract=on -fno-rounding-math -mconstructor-aliases -funwind-tables=2 -target-cpu x86-64 -target-feature +sse4.2 -target-feature +popcnt -target-feature +cx16 -tune-cpu generic -mllvm -treat-scalable-fixed-error-as-warning -debug-info-kind=constructor -dwarf-version=4 -debugger-tuning=gdb -v -ffunction-sections -fdata-sections -fcoverage-compilation-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-Mrwvqz -resource-dir /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17 -dependency-file CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o.d -MT CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -D ANDROID -D _FORTIFY_SOURCE=2 -isysroot /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -internal-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1 -internal-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include -internal-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/local/include -internal-externc-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android -internal-externc-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/include -internal-externc-isystem /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include -Wformat -fdeprecated-macro -fdebug-compilation-dir=/home/user/Doubao/chats/38455835204885762/starisle/build/android_x86_64/CMakeFiles/CMakeScratch/TryCompile-Mrwvqz -ferror-limit 19 -stack-protector 2 -fgnuc-version=4.2.1 -fcxx-exceptions -fexceptions -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -x c++ /home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [clang -cc1 version 17.0.2 based upon LLVM 17.0.2 default target x86_64-unknown-linux-gnu]
+        ignore line: [ignoring nonexistent directory "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/local/include"]
+        ignore line: [ignoring nonexistent directory "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/include"]
+        ignore line: [#include "..." search starts here:]
+        ignore line: [#include <...> search starts here:]
+        ignore line: [ /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1]
+        ignore line: [ /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/include]
+        ignore line: [ /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/x86_64-linux-android]
+        ignore line: [ /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include]
+        ignore line: [End of search list.]
+        ignore line: [Linking CXX executable cmTC_b4e2e]
+        ignore line: [/home/user/.local/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_link_script CMakeFiles/cmTC_b4e2e.dir/link.txt --verbose=1]
+        ignore line: [Android (10552028  +pgo  +bolt  +lto  -mlgo  based on r487747d) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362)]
+        ignore line: [Target: x86_64-none-linux-android26]
+        ignore line: [Thread model: posix]
+        ignore line: [InstalledDir: /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin]
+        link line: [ "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld" --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -pie -z now -z relro --hash-style=gnu --eh-frame-hdr -m elf_x86_64 -dynamic-linker /system/bin/linker64 -o cmTC_b4e2e /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib --build-id=sha1 --no-rosegment --no-undefined-version --fatal-warnings --no-undefined CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -Bstatic -lc++ -Bdynamic -lm /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl -lc /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o] ==> linker [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld]
+        link line: [ "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld" --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -pie -z now -z relro --hash-style=gnu --eh-frame-hdr -m elf_x86_64 -dynamic-linker /system/bin/linker64 -o cmTC_b4e2e /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib --build-id=sha1 --no-rosegment --no-undefined-version --fatal-warnings --no-undefined CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -Bstatic -lc++ -Bdynamic -lm /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl -lc /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o] ==> linker architecture flags [-m;elf]
+        link line: [ "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld" --sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -pie -z now -z relro --hash-style=gnu --eh-frame-hdr -m elf_x86_64 -dynamic-linker /system/bin/linker64 -o cmTC_b4e2e /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26 -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android -L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib --build-id=sha1 --no-rosegment --no-undefined-version --fatal-warnings --no-undefined CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o -Bstatic -lc++ -Bdynamic -lm /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl -lc /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a -l:libunwind.a -ldl /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o]
+          arg [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld] ==> ignore
+          arg [--sysroot=/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot] ==> ignore
+          arg [-pie] ==> ignore
+          arg [-znow] ==> ignore
+          arg [-zrelro] ==> ignore
+          arg [--hash-style=gnu] ==> ignore
+          arg [--eh-frame-hdr] ==> ignore
+          arg [-m] ==> ignore
+          arg [elf_x86_64] ==> ignore
+          arg [-dynamic-linker] ==> ignore
+          arg [/system/bin/linker64] ==> ignore
+          arg [-o] ==> ignore
+          arg [cmTC_b4e2e] ==> ignore
+          arg [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o] ==> obj [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o]
+          arg [-L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64] ==> dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64]
+          arg [-L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26] ==> dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26]
+          arg [-L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android] ==> dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android]
+          arg [-L/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib] ==> dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib]
+          arg [--build-id=sha1] ==> ignore
+          arg [--no-rosegment] ==> ignore
+          arg [--no-undefined-version] ==> ignore
+          arg [--fatal-warnings] ==> ignore
+          arg [--no-undefined] ==> ignore
+          arg [CMakeFiles/cmTC_b4e2e.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+          arg [-Bstatic] ==> search static
+          arg [-lc++] ==> lib [c++]
+          arg [-Bdynamic] ==> search dynamic
+          arg [-lm] ==> lib [m]
+          arg [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a] ==> lib [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a]
+          arg [-l:libunwind.a] ==> lib [-l:libunwind.a]
+          arg [-ldl] ==> lib [dl]
+          arg [-lc] ==> lib [c]
+          arg [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a] ==> lib [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a]
+          arg [-l:libunwind.a] ==> lib [-l:libunwind.a]
+          arg [-ldl] ==> lib [dl]
+          arg [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o] ==> obj [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o]
+        linker tool for 'CXX': /home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld -m;elf
+        remove lib [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a]
+        remove lib [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/libclang_rt.builtins-x86_64-android.a]
+        collapse library dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64]
+        collapse library dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26]
+        collapse library dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android]
+        collapse library dir [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib] ==> [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib]
+        implicit libs: [c++;m;-l:libunwind.a;dl;c;-l:libunwind.a;dl]
+        implicit objs: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtbegin_dynamic.o;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26/crtend_android.o]
+        implicit dirs: [/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/17/lib/linux/x86_64;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/26;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android;/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib]
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/Internal/CMakeDetermineLinkerId.cmake:41 (message)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeDetermineCompilerABI.cmake:337 (cmake_determine_linker_id)"
+      - "/home/user/.local/lib/python3.12/site-packages/cmake/data/share/cmake-4.4/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Running the CXX compiler's linker: "/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld" "-v"
+      LLD 17.0.2 (compatible with GNU linkers)
+...

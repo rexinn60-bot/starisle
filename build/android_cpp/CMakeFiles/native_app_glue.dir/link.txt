@@ -1,0 +1,2 @@
+/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar qc libnative_app_glue.a "CMakeFiles/native_app_glue.dir/home/user/android-sdk/ndk/26.1.10909125/sources/android/native_app_glue/android_native_app_glue.c.o"
+/home/user/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib libnative_app_glue.a

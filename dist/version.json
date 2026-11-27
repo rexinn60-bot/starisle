@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "0.2.6",
+  "versionCode": 7,
+  "versionName": "0.2.7",
   "apkUrl": "https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/StarIsle.apk",
-  "notes": "更新改成主动弹窗：启动即查版本，发现新版直接问你要不要装，带下载进度。下载器内置 6 个镜像（ghproxy / gh-proxy / ghfast / GitHub raw / jsDelivr ×2），没有梯子也能更新；下载后校验包名与版本，坏的镜像自动跳过。游戏内设置面板新增「检查更新」按钮，可手动重试。另修：站着不动时镜头持续抖动。"
+  "notes": "更新改成主动弹窗：启动就查版本，发现新版直接问你要不要装，带下载进度条。下载器内置 6 个镜像（ghproxy / gh-proxy / ghfast / GitHub raw / jsDelivr ×2），并发比对取最新，没有梯子也能更新；下完先校验包名和版本再装，坏镜像自动跳过。设置面板新增「检查更新」按钮，可手动重试。另修：站着不动时镜头持续小抖动。"
 }

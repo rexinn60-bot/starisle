@@ -1,0 +1,4 @@
+/home/user/Doubao/chats/38455835204885762/starisle/build/android_cpp/CMakeFiles/native_app_glue.dir
+/home/user/Doubao/chats/38455835204885762/starisle/build/android_cpp/CMakeFiles/starisle.dir
+/home/user/Doubao/chats/38455835204885762/starisle/build/android_cpp/CMakeFiles/edit_cache.dir
+/home/user/Doubao/chats/38455835204885762/starisle/build/android_cpp/CMakeFiles/rebuild_cache.dir

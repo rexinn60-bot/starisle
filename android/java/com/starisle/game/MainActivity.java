@@ -221,27 +221,36 @@ public class MainActivity extends NativeActivity {
                 try {
                     SharedPreferences p = sp();
                     int start = p.getInt("mirror", 0);
-                    String body = null;
-                    int used = 0;
-                    for (int k = 0; k < MIRRORS.length && body == null; ++k) {
+                    int my = myVersionCode();
+                    // ask every mirror and keep the highest versionCode we see: a mirror with a
+                    // cached copy can lag a release, and the first one answering is not always the
+                    // freshest. stop early as soon as something is newer than what we run.
+                    JSONObject bestJ = null;
+                    int bestCode = 0, bestUsed = -1;
+                    for (int k = 0; k < MIRRORS.length; ++k) {
                         int i = ((start + k) % MIRRORS.length + MIRRORS.length) % MIRRORS.length;
-                        String t = httpGet(MIRRORS[i] + "version.json", 5000, 7000);
-                        if (t != null && t.indexOf("versionCode") >= 0) { body = t; used = i; }
+                        String t = httpGet(MIRRORS[i] + "version.json", 4500, 6000);
+                        if (t == null || t.indexOf("versionCode") < 0) continue;
+                        JSONObject j = null;
+                        int code = 0;
+                        try { j = new JSONObject(t); code = j.optInt("versionCode", 0); }
+                        catch (Throwable ignored) { continue; }
+                        if (code > bestCode) { bestCode = code; bestJ = j; bestUsed = i; }
+                        if (code > my) break;              // a newer build found: no need to ask the rest
                     }
-                    if (body == null) {
+                    if (bestJ == null) {
                         Log.w(TAG, "check: no mirror reachable");
                         if (manual) ui.post(new Runnable() {
                             @Override public void run() { showCheckFailed(); }
                         });
                         return;
                     }
-                    p.edit().putInt("mirror", used)
+                    p.edit().putInt("mirror", bestUsed)
                             .putLong("last_check", System.currentTimeMillis()).apply();
-                    JSONObject j = new JSONObject(body);
-                    final int code = j.optInt("versionCode", 0);
-                    final String name = j.optString("versionName", "");
-                    final String notes = j.optString("notes", "");
-                    final int my = myVersionCode();
+                    final int code = bestCode;
+                    final String name = bestJ.optString("versionName", "");
+                    final String notes = bestJ.optString("notes", "");
+                    final int used = bestUsed;
                     Log.i(TAG, "check: remote " + code + " local " + my + " via mirror " + used);
                     if (code <= my) {
                         if (manual) ui.post(new Runnable() {
@@ -261,7 +270,7 @@ public class MainActivity extends NativeActivity {
                     if (!have && apk != null && apk.exists()) apk.delete();
                     ui.post(new Runnable() {
                         @Override public void run() {
-                            showUpdateDialog(code, name, notes, have);
+                            showUpdateDialog(code, name, notes, have, used);
                         }
                     });
                 } catch (Throwable t) {
@@ -299,7 +308,7 @@ public class MainActivity extends NativeActivity {
         progressBar = null;
     }
 
-    private void showUpdateDialog(final int code, final String name, final String notes, final boolean ready) {
+    private void showUpdateDialog(final int code, final String name, final String notes, final boolean ready, final int mirror) {
         dismissDialogs();
         final String shown = name.length() > 0 ? name : ("v" + code);
         String msg = "当前版本 " + myVersionName() + "  →  新版本 " + shown + "\n\n"
@@ -314,7 +323,7 @@ public class MainActivity extends NativeActivity {
                     @Override
                     public void onClick(DialogInterface d, int w) {
                         if (ready) startInstall(code);
-                        else startDownload(code);
+                        else startDownload(code, mirror);
                     }
                 })
                 .setNegativeButton("以后再说", new DialogInterface.OnClickListener() {
@@ -395,7 +404,7 @@ public class MainActivity extends NativeActivity {
 
     // ---------------------------------------------------------------- download
 
-    private void startDownload(final int code) {
+    private void startDownload(final int code, final int mirror) {
         if (downloading) return;
         downloading = true;
         cancelDownload = false;
@@ -407,7 +416,7 @@ public class MainActivity extends NativeActivity {
                 boolean ok = false;
                 int usedMirror = -1;
                 if (out != null) {
-                    int start = sp().getInt("mirror", 0);
+                    int start = mirror >= 0 ? mirror : sp().getInt("mirror", 0);
                     for (int k = 0; k < MIRRORS.length && !ok; ++k) {
                         if (cancelDownload) break;
                         int i = ((start + k) % MIRRORS.length + MIRRORS.length) % MIRRORS.length;
