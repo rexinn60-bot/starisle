@@ -109,6 +109,7 @@ int main(int argc, char** argv) {
     if (!renderer.init(&err)) { printf("init failed:\n%s\n", err.c_str()); return 1; }
     game.init(W, H, outDir.c_str(), true);
     game.freeCam = false;
+    game.screen_ = SC_PLAY;
     game.spawn();
 
     // stand at the plaza edge, eye level, facing the terraces

@@ -10,7 +10,8 @@ enum StrId {
     S_EDIT, S_EXIT, S_UP, S_DOWN, S_PLACE, S_MINE, S_JUMP, S_SAVE, S_LOAD, S_NEW,
     S_HINT_MINE, S_HINT_PLACE, S_HINT_MOVE, S_LANG, S_OXY,
     S_EDIT_ON, S_EDIT_OFF, S_NO_BLOCKS, S_GRAV, S_SENS, S_SENS_HINT, S_CLOSE,
-    S_UPD, S_UPD_BUSY, S_VER, S_COUNT
+    S_SAVES, S_CONTINUE, S_SETTINGS, S_SAVE_W, S_LOAD_W, S_NEW_W, S_BACK, S_PAUSE,
+    S_MENU_HINT, S_NO_SAVE_YET, S_TITLE, S_COUNT
 };
 
 struct StrDef { const char* en; const char* zh; };
@@ -60,11 +61,19 @@ static const StrDef kStrings[S_COUNT] = {
     /* S_NO_BLOCKS   */ {"NO BLOCKS - MINE FIRST", "没有方块 - 先去挖矿"},
     /* S_GRAV        */ {"GRAV 0.63G", "重力 0.63G"},
     /* S_SENS        */ {"CAMERA SENSITIVITY", "镜头灵敏度"},
-    /* S_SENS_HINT   */ {"DRAG THE SLIDER, THEN TAP OUTSIDE", "拖动滑块 点击面板外关闭"},
+    /* S_SENS_HINT   */ {"DRAG THE SLIDER TO ADJUST", "拖动滑块 调整镜头速度"},
     /* S_CLOSE       */ {"DONE", "完成"},
-    /* S_UPD         */ {"CHECK UPDATE", "检查更新"},
-    /* S_UPD_BUSY    */ {"CHECKING ...", "检查中 ..."},
-    /* S_VER         */ {"v0.2.9", "v0.2.9"},
+    /* S_SAVES       */ {"WORLD", "存档"},
+    /* S_CONTINUE    */ {"PLAY", "继续游戏"},
+    /* S_SETTINGS    */ {"OPTIONS", "设置"},
+    /* S_SAVE_W      */ {"SAVE WORLD", "保存世界"},
+    /* S_LOAD_W      */ {"LOAD SAVE", "读取存档"},
+    /* S_NEW_W       */ {"NEW WORLD", "新世界"},
+    /* S_BACK        */ {"BACK", "返回"},
+    /* S_PAUSE       */ {"MENU", "菜单"},
+    /* S_MENU_HINT   */ {"TOUCH TO LOOK, HOLD MINE TO DIG", "拖动转视角 按住挖方块"},
+    /* S_NO_SAVE_YET */ {"NO SAVE YET - A FRESH ISLAND", "还没有存档 - 直接开新岛"},
+    /* S_TITLE       */ {"STARISLE", "星屿"},
 };
 
 inline const char* T(int lang, int id) { return (lang == LANG_ZH) ? kStrings[id].zh : kStrings[id].en; }

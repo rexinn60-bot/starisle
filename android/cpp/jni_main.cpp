@@ -38,26 +38,6 @@ struct Engine {
 
 static Engine gEng;
 
-// ---- one-way bridge to the Java layer: the in-game 检查更新 button asks for an update check
-static JavaVM* gVm = nullptr;
-static jobject gActObj = nullptr;
-
-static void javaCheckUpdate() {
-    if (!gVm || !gActObj) return;
-    JNIEnv* env = nullptr;
-    bool detach = false;
-    if (gVm->GetEnv((void**)&env, JNI_VERSION_1_6) != JNI_OK) {
-        if (gVm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
-        detach = true;
-    }
-    jclass c = env->GetObjectClass(gActObj);          // MainActivity
-    jmethodID m = env->GetMethodID(c, "checkUpdateManual", "()V");
-    if (m) env->CallVoidMethod(gActObj, m);
-    if (env->ExceptionCheck()) env->ExceptionClear();
-    env->DeleteLocalRef(c);
-    if (detach) gVm->DetachCurrentThread();
-}
-
 static bool eglInit(Engine& e) {
     e.dpy = eglGetDisplay(EGL_DEFAULT_DISPLAY);
     if (e.dpy == EGL_NO_DISPLAY) return false;
@@ -197,21 +177,11 @@ static void frame() {
     in.touches.swap(e.touches);
     e.touches.clear();
     e.game.update(in, dt);
-    if (e.game.takeUpdateRequest()) javaCheckUpdate();
     e.game.render(e.renderer, e.time);
     eglSwapBuffers(e.dpy, e.surf);
 }
 
 void android_main(android_app* app) {
-    if (app->activity && app->activity->vm && app->activity->clazz) {
-        gVm = app->activity->vm;
-        JNIEnv* env = nullptr;
-        if (gVm->GetEnv((void**)&env, JNI_VERSION_1_6) == JNI_OK)
-            gActObj = env->NewGlobalRef(app->activity->clazz);
-    }
-    app->onAppCmd = onCmd;
-    app->onInputEvent = onInput;
-    gEng.app = app;
     gEng.saveDir = app->activity && app->activity->internalDataPath ? app->activity->internalDataPath : "/data/local/tmp";
     gEng.game.init(1, 1, gEng.saveDir.c_str(), true);
 

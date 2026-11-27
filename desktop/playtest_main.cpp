@@ -47,6 +47,8 @@ int main(int argc, char** argv) {
     hs.g.init(hs.w, hs.h, dir, true);
     hs.g.freeCam = false;
     hs.g.spawn();
+    hs.g.screen_ = SC_PLAY;      // the title screen is tested separately below
+    hs.g.layout();
     for (int i = 0; i < 6; ++i) hs.frame();
     printf("spawn cam=(%.2f,%.2f,%.2f) ground=%d hp=%.1f o2=%.1f\n",
            hs.g.camPos.x, hs.g.camPos.y, hs.g.camPos.z, hs.g.world.solid((int)hs.g.camPos.x, (int)(hs.g.camPos.y - 0.1f), (int)hs.g.camPos.z),
@@ -347,16 +349,79 @@ int main(int argc, char** argv) {
         check("idle camera is steady", (hi - lo) < 0.004f, buf);
     }
 
-    // 23) the update row inside the settings sheet raises a request for the platform layer
+    // 24) brushing a one-block wall while sliding along it must not pop the player up
     {
-        hs.g.settingsOpen_ = true;
-        hs.frame();                                  // layout() runs from update()
-        float bx = (hs.g.updX_ + hs.g.updW_ * 0.5f) / (float)hs.w;
-        float by = (hs.g.updY_ + hs.g.updH_ * 0.5f) / (float)hs.h;
-        hs.touch(7, 0, bx, by);
-        check("settings sheet asks for update check", hs.g.updReq_, "updReq set");
-        hs.g.updReq_ = false;
-        hs.g.settingsOpen_ = false;
+        for (int x = 10; x < 26; ++x) for (int z = 20; z < 32; ++z) {
+            for (int y = 30; y < 46; ++y) hs.g.world.set(x, y, z, B_AIR);
+            hs.g.world.set(x, 30, z, B_REGOLITH);
+        }
+        for (int x = 14; x < 22; ++x) hs.g.world.set(x, 31, 24, B_ROCK);   // a knee-high wall
+        hs.g.world.markAllDirty();
+        hs.g.camPos = v3(18.5f, 31.0f, 26.0f);
+        hs.g.vy_ = 0; hs.g.onGround_ = true;
+        hs.g.yaw = 1.5707f;                      // face +x, wall runs alongside in z
+        hs.g.joyX_ = 0; hs.g.joyY_ = 0;
+        for (int i = 0; i < 20; ++i) hs.frame();
+        float y0b = hs.g.camPos.y;
+        // push forward + sideways: slides along the wall and used to trigger the step-up
+        hs.touch(5, 0, 0.10f, 0.815f);
+        hs.touch(5, 1, 0.10f + 0.06f, 0.70f);
+        float hiY = y0b;
+        for (int i = 0; i < 50; ++i) {
+            hs.frame();
+            if (hs.g.camPos.y > hiY) hiY = hs.g.camPos.y;
+        }
+        hs.touch(5, 2, 0.16f, 0.70f);
+        snprintf(buf, sizeof buf, "y %.2f -> max %.2f", y0b, hiY);
+        check("brushing a wall does not hop", (hiY - y0b) < 0.10f, buf);
+    }
+
+    // 25) breaking a block throws shards
+    {
+        for (int x = 10; x < 26; ++x) for (int z = 20; z < 32; ++z) {
+            for (int y = 31; y < 40; ++y) hs.g.world.set(x, y, z, B_AIR);
+            hs.g.world.set(x, 30, z, B_REGOLITH);
+        }
+        hs.g.world.set(19, 32, 26, B_ICE);
+        hs.g.world.markAllDirty();
+        hs.g.camPos = v3(19.5f, 31.0f, 28.6f);
+        hs.g.yaw = 0.0f; hs.g.pitch = 0.0f;         // yaw 0 looks towards -z, straight at the block
+        hs.g.vy_ = 0; hs.g.onGround_ = true;
+        hs.g.parts_.clear();
+        hs.g.mineHeld_ = true;
+        for (int i = 0; i < 90 && hs.g.world.get(19, 32, 26) != B_AIR; ++i) hs.frame();
+        hs.g.mineHeld_ = false;
+        snprintf(buf, sizeof buf, "block gone=%d shards=%d", (int)(hs.g.world.get(19, 32, 26) == B_AIR), (int)hs.g.parts_.size());
+        check("mining throws shards", hs.g.world.get(19, 32, 26) == B_AIR && hs.g.parts_.size() >= 8, buf);
+    }
+
+    // 26) title screen: three rows, continue starts the game
+    {
+        Harness hm2;
+        hm2.w = 1280; hm2.h = 720;
+        hm2.g.init(hm2.w, hm2.h, dir, true);
+        hm2.g.screen_ = SC_MENU;
+        hm2.g.savesOpen_ = false;
+        hm2.g.layout();
+        int rows = 0;
+        for (const Btn& b : hm2.g.buttons()) if (b.id == BTN_CONTINUE || b.id == BTN_SAVES || b.id == BTN_MENU_SET) ++rows;
+        snprintf(buf, sizeof buf, "rows=%d screen=%d", rows, (int)hm2.g.screen_);
+        check("title screen has 3 rows", rows == 3 && hm2.g.screen_ == SC_MENU, buf);
+
+        float bx = (hm2.g.buttons()[0].x + hm2.g.buttons()[0].w * 0.5f) / (float)hm2.w;
+        float by = (hm2.g.buttons()[0].y + hm2.g.buttons()[0].h * 0.5f) / (float)hm2.h;
+        hm2.touch(1, 0, bx, by);
+        hm2.touch(1, 2, bx, by);
+        snprintf(buf, sizeof buf, "screen now %d", (int)hm2.g.screen_);
+        check("continue enters the world", hm2.g.screen_ == SC_PLAY, buf);
+    }
+
+    // 27) the hotbar carries nine slots and one is selected
+    {
+        int slots = 0;
+        for (const Btn& b : hs.g.buttons()) if (b.id >= BTN_SLOT_BASE) ++slots;
+        snprintf(buf, sizeof buf, "slots=%d sel=%d", slots, hs.g.sel);
+        check("hotbar has nine slots", slots == 9, buf);
     }
 
     printf("\n%d passed, %d failed\n", gPass, gFail);

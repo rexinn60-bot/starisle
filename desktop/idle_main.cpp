@@ -115,6 +115,8 @@ int main(int argc, char** argv) {
     game.camPos = v3(cx, (float)game.world.topAt((int)cx, (int)cz) + 1.0f, cz);
     game.setLook(-0.10f, -0.55f);      // slight down-tilt: nearby blocks make any jitter obvious
     game.o2 = 100; game.hp = 100;
+    game.screen_ = getenv("MENU") ? SC_MENU : SC_PLAY;
+    if (getenv("SAVES")) game.savesOpen_ = true;
     if (getenv("SETTINGS")) game.settingsOpen_ = true;
 
     float t = 0, lo = 1e9f, hi = -1e9f;

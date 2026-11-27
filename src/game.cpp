@@ -3,7 +3,7 @@
 #include <cstdarg>
 #include <cstdlib>
 
-const int Game::kHotbar[8] = {B_REGOLITH, B_ROCK, B_ICE, B_CRYSTAL, B_METAL, B_LAMP, B_O2GEN, B_GLASS};
+const int Game::kHotbar[9] = {B_REGOLITH, B_ROCK, B_ICE, B_CRYSTAL, B_METAL, B_LAMP, B_O2GEN, B_GLASS, B_STRUT};
 
 static const char* blockName(uint8_t b) { return blockDef(b).name; }
 
@@ -32,6 +32,10 @@ void Game::init(int w, int h, const char* saveDir, bool touch) {
     inv[B_O2GEN] = 1;
     loadPrefs();
     spawn();
+    std::string sp2 = dir_ + "/world.sisl";
+    FILE* sf = fopen(sp2.c_str(), "rb");
+    if (sf) { hasSave_ = true; fclose(sf); }
+    screen_ = SC_MENU;          // boot into the title screen, like a normal game
     layout();
 }
 
@@ -89,20 +93,46 @@ void Game::layout() {
         Btn b; b.x = x; b.y = y; b.w = ww; b.h = hh; b.id = id; b.label = label ? label : ""; btns_.push_back(b);
     };
 
-    // language switch, top-right, always in the same spot
+    // ---- settings sheet geometry (shared by draw + hit test, both screens use it)
+    setPw_ = 520 * u; setPh_ = 300 * u;
+    setPx_ = (w_ - setPw_) * 0.5f; setPy_ = (h_ - setPh_) * 0.5f;
+    setTrackX_ = setPx_ + 56 * u; setTrackY_ = setPy_ + 96 * u; setTrackW_ = setPw_ - 112 * u;
+    setBackW_ = 180 * u; setBackH_ = 52 * u;
+    setBackX_ = setPx_ + (setPw_ - setBackW_) * 0.5f; setBackY_ = setPy_ + setPh_ - setBackH_ - 26 * u;
+
+    if (screen_ == SC_MENU) {
+        // title screen: one wide column of chunky buttons, Minecraft style
+        float bw = 380 * u, bh = 64 * u, gap = 15 * u;
+        float bx = (w_ - bw) * 0.5f;
+        float by = h_ * 0.44f;
+        add(bx, by, bw, bh, BTN_CONTINUE, T(lang, S_CONTINUE));
+        add(bx, by + bh + gap, bw, bh, BTN_SAVES, T(lang, S_SAVES));
+        add(bx, by + 2 * (bh + gap), bw, bh, BTN_MENU_SET, T(lang, S_SETTINGS));
+        float lwm = 58 * u, lhm = 50 * u;
+        add(w_ - lwm - 22 * u, 22 * u, lwm, lhm, BTN_LANG, (lang == LANG_ZH) ? "EN" : "\xE4\xB8\xAD");
+
+        if (savesOpen_) {
+            btns_.clear();                          // the save panel owns the screen while it is up
+            float pw = 420 * u, phh = 380 * u;
+            float px = (w_ - pw) * 0.5f, py = (h_ - phh) * 0.5f;
+            float rw = pw - 64 * u, rh = 58 * u;
+            float rx = px + 32 * u;
+            float ry = py + 78 * u;
+            add(rx, ry, rw, rh, BTN_W_SAVE, T(lang, S_SAVE_W));
+            add(rx, ry + rh + 14 * u, rw, rh, BTN_W_LOAD, T(lang, S_LOAD_W));
+            add(rx, ry + 2 * (rh + 14 * u), rw, rh, BTN_W_NEW, T(lang, S_NEW_W));
+            add(rx, py + phh - rh - 28 * u, rw, rh, BTN_MENU_BACK, T(lang, S_BACK));
+        }
+        return;
+    }
+
+    // ---- in-game: language, options and the pause button, top-right
     float lw = 58 * u, lh = 54 * u;
     add(right - lw, 22 * u, lw, lh, BTN_LANG, (lang == LANG_ZH) ? "EN" : "\xE4\xB8\xAD");
     add(right - lw - lh - 8 * u, 22 * u, lh, lh, BTN_SET, "");
+    add(right - lw - 2 * lh - 16 * u, 22 * u, lh, lh, BTN_PAUSE, "");
 
-    // settings sheet (drawn into the same overlay); geometry shared by draw + hit test
-    setPw_ = 520 * u; setPh_ = 316 * u;
-    setPx_ = (w_ - setPw_) * 0.5f; setPy_ = (h_ - setPh_) * 0.5f;
-    setTrackX_ = setPx_ + 56 * u; setTrackY_ = setPy_ + 96 * u; setTrackW_ = setPw_ - 112 * u;
-    // update row inside the sheet (the game UI is native GL, so this is its own button)
-    updX_ = setPx_ + 56 * u; updW_ = setPw_ - 112 * u;
-    updY_ = setPy_ + 186 * u; updH_ = 58 * u;
-
-    // action column (right, thumb reach)
+    // ---- action column (right, thumb reach)
     float bw = 112 * u, gapV = 12 * u, bottom = 26 * u;
     float yPlace = h_ - bottom - bw;
     float yMine = yPlace - gapV - bw;
@@ -111,44 +141,65 @@ void Game::layout() {
     add(right - bw, yMine, bw, bw, BTN_MINE, T(lang, S_MINE));
     add(right - bw, yPlace, bw, bw, BTN_PLACE, T(lang, S_PLACE));
 
-    // round free joystick (left) — walking is camera relative, any direction, analog
+    // ---- round free joystick (left)
     joyR_ = 104 * u;
     joyOX_ = 30 * u + joyR_;
     joyOY_ = h_ - 30 * u - joyR_;
     joyKnob_ = 42 * u;
 
-    // hotbar
-    float hs = 56 * u, hg = 7 * u;
-    float total = 8 * hs + 7 * hg;
+    // ---- hotbar: nine slots in one chunky strip
+    float hs = 58 * u, hg = 4 * u;
+    float total = 9 * hs + 8 * hg;
     float x0 = (w_ - total) * 0.5f;
-    float y0 = h_ - 26 * u - hs;
-    for (int i = 0; i < 8; ++i) add(x0 + i * (hs + hg), y0, hs, hs, BTN_SLOT_BASE + i, "");
+    float y0 = h_ - 28 * u - hs;
+    for (int i = 0; i < 9; ++i) add(x0 + i * (hs + hg), y0, hs, hs, BTN_SLOT_BASE + i, "");
 }
 
 // ---------------------------------------------------------------- input
 void Game::onDown(int id, float x, float y) {
-    if (dead) { respawn(); return; }
+    float u = h_ / 720.0f;
     if (settingsOpen_) {
         // slider band, generous vertical slack so a thumb can grab it
-        if (x >= setTrackX_ - 40 * (h_ / 720.0f) && x <= setTrackX_ + setTrackW_ + 40 * (h_ / 720.0f) &&
-            y >= setTrackY_ - 46 * (h_ / 720.0f) && y <= setTrackY_ + 46 * (h_ / 720.0f)) {
+        if (x >= setTrackX_ - 40 * u && x <= setTrackX_ + setTrackW_ + 40 * u &&
+            y >= setTrackY_ - 46 * u && y <= setTrackY_ + 46 * u) {
             for (Ptr& p : ptrs_) if (p.id == id) { p.role = 4; p.px = x; p.py = y; }
             setPtr_ = id;
             float t = (x - setTrackX_) / std::max(1.0f, setTrackW_);
             sens_ = clampf(0.4f + t * 1.8f, 0.4f, 2.2f);
             return;
         }
-        if (x >= updX_ && x <= updX_ + updW_ && y >= updY_ && y <= updY_ + updH_) {
-            updReq_ = true;                 // the platform layer picks this up and opens the update dialog
-            updFlashT_ = 0.9f; updWaitT_ = 7.0f;
-            return;                        // pointer keeps role 0: it neither looks nor walks
+        if (x >= setBackX_ && x <= setBackX_ + setBackW_ && y >= setBackY_ && y <= setBackY_ + setBackH_) {
+            settingsOpen_ = false;
+            savePrefs();
+            return;
         }
         if (!(x >= setPx_ && x <= setPx_ + setPw_ && y >= setPy_ && y <= setPy_ + setPh_)) {
             settingsOpen_ = false;
             savePrefs();
             return;
         }
+        return;                                  // taps on the sheet body do nothing else
     }
+
+    if (screen_ == SC_MENU) {
+        for (const Btn& b : btns_) {
+            if (x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) continue;
+            switch (b.id) {
+                case BTN_LANG: lang = (lang == LANG_ZH) ? LANG_EN : LANG_ZH; savePrefs(); layout(); return;
+                case BTN_CONTINUE: startGame(true); return;
+                case BTN_SAVES: savesOpen_ = true; layout(); return;
+                case BTN_MENU_SET: settingsOpen_ = true; return;
+                case BTN_W_SAVE: saveWorld(); sayId(S_SAVED); return;
+                case BTN_W_LOAD: startGame(true); return;
+                case BTN_W_NEW: startGame(false); return;
+                case BTN_MENU_BACK: savesOpen_ = false; layout(); return;
+            }
+        }
+        for (Ptr& p : ptrs_) if (p.id == id) { p.role = 0; }
+        return;                                  // the title screen has no camera drag
+    }
+
+    if (dead) { respawn(); return; }
     for (const Btn& b : btns_) {
         if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
             if (b.id >= BTN_SLOT_BASE) { sel = b.id - BTN_SLOT_BASE; return; }
@@ -162,6 +213,10 @@ void Game::onDown(int id, float x, float y) {
                 case BTN_RIGHT: mvR_ = true; break;
                 case BTN_LANG: lang = (lang == LANG_ZH) ? LANG_EN : LANG_ZH; savePrefs(); layout(); return;
                 case BTN_SET: settingsOpen_ = !settingsOpen_; if (!settingsOpen_) savePrefs(); return;
+                case BTN_PAUSE: saveWorld(); screen_ = SC_MENU; layout();
+                    ptrs_.clear(); joyX_ = joyY_ = 0; joyPtr_ = -1;
+                    mineHeld_ = placeHeld_ = jumpHeld_ = false;
+                    return;
             }
             // remember which pointer pressed the button
             for (Ptr& p : ptrs_) if (p.id == id) { p.role = 3; p.btn = b.id; }
@@ -244,8 +299,7 @@ void Game::update(const InputFrame& in, float dt) {
     if (in.width != w_ || in.height != h_) { w_ = in.width; h_ = in.height; layout(); }
     dt = clampf(dt, 0.0f, 0.08f);
     bootT += dt;
-    if (updFlashT_ > 0) updFlashT_ -= dt;
-    if (updWaitT_ > 0) updWaitT_ -= dt;
+
     clockT_ += dt;
     // slow drift of the whole starfield / ringed planet: the station feels like it is turning
     skySpin += dt * 0.0085f;
@@ -280,6 +334,14 @@ void Game::update(const InputFrame& in, float dt) {
         }
     }
 
+    if (screen_ == SC_MENU) {
+        // title screen: no physics, no mining, no autosave - just the turning sky
+        menuT_ += dt;
+        updateParts(dt);
+        for (Ptr& p : ptrs_) p.t += dt;
+        return;
+    }
+
     V3 fwd = forward();
     aim = world.raycast(eye(), fwd, 5.6f);
 
@@ -294,6 +356,7 @@ void Game::update(const InputFrame& in, float dt) {
         if (mining) tryMine(dt); else mineProgress_ *= 0.80f;
         stepLift_ *= 0.86f;
         if (stepLift_ < 0.004f) stepLift_ = 0.0f;
+        updateParts(dt);
     } else {
         if (freeCam) { /* photo mode: camera driven from outside */ }
         mineProgress_ = 0;
@@ -301,7 +364,7 @@ void Game::update(const InputFrame& in, float dt) {
 
     // autosave: the island quietly persists, there is no editor UI any more
     autosaveT_ += dt;
-    if (autosaveT_ > 15.0f && !freeCam) {
+    if (autosaveT_ > 15.0f && !freeCam && screen_ == SC_PLAY) {
         autosaveT_ = 0;
         std::string p = dir_ + "/world.sisl";
         world.save(p.c_str());
@@ -369,14 +432,23 @@ void Game::physics(float dt) {
                 } else camPos.y += sy;
             }
         }
-        // auto step-up: a knee-high ledge is walked over instead of stopping the player dead
-        if (blockedH && ground0 && (fabsf(dx) + fabsf(dz)) > 1e-4f) {
+        // auto step-up: a knee-high ledge is walked over instead of stopping the player dead.
+        // Only when the ledge really is ahead: brushing a wall while sliding past it used to fire
+        // this too and popped the player up a block (the "walk sideways and it jumps" bug).
+        float push = sqrtf(dx * dx + dz * dz);
+        if (blockedH && ground0 && push > 0.012f) {
             float nx2 = camPos.x + dx, nz2 = camPos.z + dz;
-            float ty = (float)floorf(camPos.y + 0.02f) + 1.02f;
-            if (ty - camPos.y < 1.06f && !boxHits(nx2, ty, nz2)) {
-                camPos.x = nx2; camPos.z = nz2;
-                stepLift_ += ty - camPos.y;
-                camPos.y = ty; vy_ = 0; onGround_ = true;
+            bool ahead_blocked = boxHits(nx2, camPos.y, nz2);     // the destination itself is solid
+            if (ahead_blocked) {
+                float ty = (float)floorf(camPos.y + 0.02f) + 1.02f;
+                bool headroom = !boxHits(nx2, ty, nz2);
+                // and the thing to climb has to be one block tall, not a wall
+                bool oneStep = !boxHits(nx2, ty + 1.0f, nz2);
+                if (ty - camPos.y < 1.06f && headroom && oneStep) {
+                    camPos.x = nx2; camPos.z = nz2;
+                    stepLift_ += ty - camPos.y;
+                    camPos.y = ty; vy_ = 0; onGround_ = true;
+                }
             }
         }
         camPos.x = clampf(camPos.x, 0.4f, WSX - 0.4f);
@@ -433,6 +505,7 @@ void Game::tryMine(float dt) {
     if (mineProgress_ >= 1.0f) {
         world.set(aim.x, aim.y, aim.z, B_AIR);
         world.markDirtyAround(aim.x, aim.y, aim.z);
+        burstParts(aim.x, aim.y, aim.z, b);
         inv[b] = std::min(255, inv[b] + 1);
         mineProgress_ = 0;
         flashT_ = 0.08f;
@@ -462,23 +535,32 @@ void Game::respawn() {
 // ---------------------------------------------------------------- render
 void Game::render(Renderer& r, float time) {
     layout();
-    float bobPh = bobT_ * 2.2f;
-    float bobY = sinf(bobPh * 2.0f) * 0.040f * walkSpd_;
-    float bobX = sinf(bobPh) * 0.026f * walkSpd_;
-    V3 eyeP = eye();
-    eyeP.y += bobY - stepLift_;
-    eyeP.x += cosf(yaw) * bobX; eyeP.z += sinf(yaw) * bobX;
-    float vy_aw = yaw + swayY, vp_itch = pitch + swayP;
-    V3 fwd = v3(sinf(vy_aw) * cosf(vp_itch), sinf(vp_itch), -cosf(vy_aw) * cosf(vp_itch));
-    // roll-free basis: right = fwd x worldUp, up = right x fwd. Pitch is clamped to +-83 deg so
-    // this never degenerates, and looking straight down can no longer roll the camera sideways.
-    V3 right = cross(fwd, v3(0, 1, 0));
-    V3 upv = norm(cross(norm(right), fwd));
+    V3 eyeP, fwd, upv;
+    if (screen_ == SC_MENU) {
+        // title screen backdrop: a slow orbit around the island
+        float a = 2.35f + menuT_ * 0.045f;
+        V3 c = v3(32.0f, 33.5f, 32.0f);
+        eyeP = c + v3(cosf(a) * 46.0f, 17.0f + 2.4f * sinf(menuT_ * 0.11f), sinf(a) * 46.0f);
+        fwd = norm(c + v3(0.0f, 18.0f, 0.0f) - eyeP);  // aim above the island so it sits low
+        upv = norm(cross(norm(cross(fwd, v3(0, 1, 0))), fwd));
+    } else {
+        float bobPh = bobT_ * 2.2f;
+        float bobY = sinf(bobPh * 2.0f) * 0.040f * walkSpd_;
+        float bobX = sinf(bobPh) * 0.026f * walkSpd_;
+        eyeP = eye();
+        eyeP.y += bobY - stepLift_;
+        eyeP.x += cosf(yaw) * bobX; eyeP.z += sinf(yaw) * bobX;
+        float vy_aw = yaw + swayY, vp_itch = pitch + swayP;
+        fwd = v3(sinf(vy_aw) * cosf(vp_itch), sinf(vp_itch), -cosf(vy_aw) * cosf(vp_itch));
+        // roll-free basis: right = fwd x worldUp, up = right x fwd
+        upv = norm(cross(norm(cross(fwd, v3(0, 1, 0))), fwd));
+    }
     M4 view = m4LookAt(eyeP, eyeP + fwd, upv);
     float aspect = (float)w_ / std::max(1, h_);
     M4 proj = m4Persp(74.0f, aspect, 0.05f, 520.0f);
     M4 vp = m4Mul(proj, view);
     M4 invVP = m4Invert(vp);
+    vp_ = vp;
 
     r.setViewport(w_, h_);
     if (hideSky) glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
@@ -486,202 +568,419 @@ void Game::render(Renderer& r, float time) {
     r.syncWorld(world);
     if (!hideSky) r.drawSky(invVP, eyeP, time, skySpin);
     r.drawWorld(vp, eyeP, time);
-    float mp = (previewMineProgress >= 0.0f) ? previewMineProgress : mineProgress_;
-    if (aim.hit && !dead) {
-        r.drawHighlight(aim.x, aim.y, aim.z, vp, mp, aim.nx, aim.ny, aim.nz);
-        if (mp > 0.02f) r.drawCrack(aim.x, aim.y, aim.z, vp, mp, aim.nx, aim.ny, aim.nz);
+    if (screen_ == SC_PLAY) {
+        float mp = (previewMineProgress >= 0.0f) ? previewMineProgress : mineProgress_;
+        if (aim.hit && !dead) {
+            r.drawHighlight(aim.x, aim.y, aim.z, vp, mp, aim.nx, aim.ny, aim.nz);
+            if (mp > 0.02f) r.drawCrack(aim.x, aim.y, aim.z, vp, mp, aim.nx, aim.ny, aim.nz);
+        }
     }
-    if (!hideHud) drawHud(r);
+    if (!hideHud) {
+        if (screen_ == SC_MENU) drawMenu(r);
+        else drawHud(r);
+    }
 }
 
 static void textCenter(Renderer& r, float cx, float y, float px, const std::string& s, float cr, float cg, float cb, float ca) {
     r.uiTextAuto(cx - r.uiTextAutoWidth(px, s) * 0.5f, y, px, s, cr, cg, cb, ca);
 }
 
+// centre with the minecraft-style hard drop shadow
+static void textCenterS(Renderer& r, float cx, float y, float px, const std::string& s, float cr, float cg, float cb, float ca, float u) {
+    float th = r.uiTextAutoHeight(px), tw = r.uiTextAutoWidth(px, s);
+    float x = cx - tw * 0.5f;
+    r.uiTextAuto(x + 1.3f * u, y + 1.3f * u, px, s, 0.06f, 0.06f, 0.08f, 0.85f * ca);
+    r.uiTextAuto(x, y, px, s, cr, cg, cb, ca);
+}
+
+// ---------------------------------------------------------------- minecraft-ish widgets
+static void mcPanel(Renderer& r, float x, float y, float w, float h, float u) {
+    const float t = 2.0f * u;
+    r.uiRect(x + 4 * u, y + 4 * u, w, h, 0.0f, 0.0f, 0.0f, 0.30f);
+    r.uiRect(x, y, w, h, 0.16f, 0.17f, 0.18f, 1.0f);
+    r.uiRect(x + t, y + t, w - 2 * t, h - 2 * t, 0.60f, 0.61f, 0.62f, 1.0f);
+    r.uiRect(x + t, y + t, w - 2 * t, t, 0.80f, 0.81f, 0.82f, 1.0f);
+    r.uiRect(x + t, y + t, t, h - 2 * t, 0.72f, 0.73f, 0.74f, 1.0f);
+    r.uiRect(x + t, y + h - 2 * t, w - 2 * t, t, 0.40f, 0.41f, 0.42f, 1.0f);
+    r.uiRect(x + w - 2 * t, y + t, t, h - 2 * t, 0.34f, 0.35f, 0.36f, 1.0f);
+}
+
+static void mcButton(Renderer& r, float x, float y, float w, float h, float u, bool pressed, const std::string& label, float px) {
+    const float bd = 2.5f * u, t = 2.2f * u;
+    float base = pressed ? 0.40f : 0.54f;
+    r.uiRect(x, y, w, h, 0.11f, 0.11f, 0.12f, 1.0f);
+    r.uiRect(x + bd, y + bd, w - 2 * bd, h - 2 * bd, base, base + 0.02f, base + 0.03f, 1.0f);
+    r.uiRect(x + bd, y + bd, w - 2 * bd, t, base + 0.24f, base + 0.25f, base + 0.26f, 1.0f);
+    r.uiRect(x + bd, y + bd, t, h - 2 * bd, base + 0.17f, base + 0.18f, base + 0.19f, 1.0f);
+    r.uiRect(x + bd, y + h - bd - t, w - 2 * bd, t, base - 0.20f, base - 0.19f, base - 0.18f, 1.0f);
+    r.uiRect(x + w - bd - t, y + bd, t, h - 2 * bd, base - 0.13f, base - 0.12f, base - 0.11f, 1.0f);
+    float th = r.uiTextAutoHeight(px), tw = r.uiTextAutoWidth(px, label);
+    float lx = x + (w - tw) * 0.5f, ly = y + (h - th) * 0.5f + (pressed ? 1.2f * u : 0.0f);
+    r.uiTextAuto(lx + 1.3f * u, ly + 1.3f * u, px, label, 0.08f, 0.08f, 0.09f, 0.9f);
+    r.uiTextAuto(lx, ly, px, label, 0.96f, 0.97f, 0.97f, 1.0f);
+}
+
+static void mcSlot(Renderer& r, float x, float y, float s, float u, bool on) {
+    float bw = 1.5f * u;
+    r.uiRect(x, y, s, s, 0.18f, 0.19f, 0.20f, 0.96f);
+    r.uiRect(x + bw, y + bw, s - 2 * bw, s - 2 * bw, 0.32f, 0.33f, 0.34f, 0.98f);
+    r.uiRect(x + bw, y + bw, s - 2 * bw, bw, 0.20f, 0.21f, 0.22f, 1.0f);
+    r.uiRect(x + bw, y + s - 2 * bw, s - 2 * bw, bw, 0.55f, 0.56f, 0.57f, 1.0f);
+    if (on) {
+        r.uiRect(x, y, s, 3.0f * u, 1.0f, 1.0f, 1.0f, 1.0f);
+        r.uiRect(x, y + s - 3.0f * u, s, 3.0f * u, 1.0f, 1.0f, 1.0f, 1.0f);
+        r.uiRect(x, y, 3.0f * u, s, 1.0f, 1.0f, 1.0f, 1.0f);
+        r.uiRect(x + s - 3.0f * u, y, 3.0f * u, s, 1.0f, 1.0f, 1.0f, 1.0f);
+    }
+}
+
+// shards: little screen-space squares so they read like minecraft block particles
+void Game::drawParts(Renderer& r) {
+    if (parts_.empty()) return;
+    float u = h_ / 720.0f;
+    V3 ey = eye();
+    for (const Part& p : parts_) {
+        float cw = vp_.m[3] * p.p.x + vp_.m[7] * p.p.y + vp_.m[11] * p.p.z + vp_.m[15];
+        if (cw < 0.06f) continue;
+        float nx = (vp_.m[0] * p.p.x + vp_.m[4] * p.p.y + vp_.m[8] * p.p.z + vp_.m[12]) / cw;
+        float ny = (vp_.m[1] * p.p.x + vp_.m[5] * p.p.y + vp_.m[9] * p.p.z + vp_.m[13]) / cw;
+        if (nx < -1.3f || nx > 1.3f || ny < -1.3f || ny > 1.3f) continue;
+        float sx = (nx * 0.5f + 0.5f) * (float)w_;
+        float sy = (1.0f - (ny * 0.5f + 0.5f)) * (float)h_;
+        float dist = len(p.p - ey);
+        float sz = clampf(p.size * (float)h_ * 1.15f / std::max(0.6f, dist), 2.5f * u, 16.0f * u);
+        float t = clampf(p.life / std::max(0.05f, p.maxLife), 0.0f, 1.0f);
+        float al = 0.15f + 0.85f * t;
+        // dark sliver + lit top face: cheap two-tone cube so it reads as debris, not a dot
+        r.uiRect(sx - sz * 0.5f - 1.0f * u, sy - sz * 0.5f - 1.0f * u, sz + 2 * u, sz + 2 * u, 0.06f, 0.06f, 0.07f, al * 0.55f);
+        r.uiRect(sx - sz * 0.5f, sy - sz * 0.5f, sz, sz, p.r * 0.72f, p.g * 0.72f, p.b * 0.72f, al);
+        r.uiRect(sx - sz * 0.5f, sy - sz * 0.5f, sz, sz * 0.42f, p.r + 0.10f, p.g + 0.10f, p.b + 0.10f, al);
+    }
+}
+
+static void blockShardColor(uint8_t b, float& r, float& g, float& bl) {
+    switch (b) {
+        case B_ROCK:     r = 0.46f; g = 0.44f; bl = 0.56f; break;
+        case B_REGOLITH: r = 0.83f; g = 0.80f; bl = 0.84f; break;
+        case B_ICE:      r = 0.66f; g = 0.84f; bl = 1.00f; break;
+        case B_CRYSTAL:  r = 0.40f; g = 0.90f; bl = 0.95f; break;
+        case B_METAL:    r = 0.62f; g = 0.66f; bl = 0.72f; break;
+        case B_GLASS:    r = 0.62f; g = 0.78f; bl = 0.84f; break;
+        case B_LAMP:     r = 1.00f; g = 0.90f; bl = 0.62f; break;
+        case B_O2GEN:    r = 0.45f; g = 0.92f; bl = 0.92f; break;
+        case B_STRUT:    r = 0.34f; g = 0.36f; bl = 0.40f; break;
+        default:         r = 0.70f; g = 0.70f; bl = 0.72f; break;
+    }
+}
+
+void Game::burstParts(int x, int y, int z, uint8_t blk) {
+    static uint32_t seed = 0x9E3779B9u;
+    float cr, cg, cb;
+    blockShardColor(blk, cr, cg, cb);
+    int n = 15;
+    for (int i = 0; i < n; ++i) {
+        seed = seed * 1103515245u + 12345u;
+        float rx = (float)((seed >> 8) & 1023) / 511.5f - 1.0f;
+        seed = seed * 1103515245u + 12345u;
+        float ry = (float)((seed >> 8) & 1023) / 511.5f - 1.0f;
+        seed = seed * 1103515245u + 12345u;
+        float rz = (float)((seed >> 8) & 1023) / 511.5f - 1.0f;
+        Part q;
+        q.p = v3(x + 0.5f + rx * 0.55f, y + 0.5f + ry * 0.55f, z + 0.5f + rz * 0.55f);
+        q.v = v3(rx * 2.6f, 1.1f + fabsf(ry) * 2.4f, rz * 2.6f);
+        q.life = q.maxLife = 0.55f + 0.45f * fabsf(ry);
+        q.size = 0.075f + 0.045f * fabsf(rz);
+        float tint = 0.80f + 0.35f * fabsf(rx);
+        q.r = clampf(cr * tint, 0, 1); q.g = clampf(cg * tint, 0, 1); q.b = clampf(cb * tint, 0, 1);
+        parts_.push_back(q);
+    }
+    if (parts_.size() > 260) parts_.erase(parts_.begin(), parts_.begin() + (parts_.size() - 260));
+}
+
+void Game::updateParts(float dt) {
+    for (size_t i = 0; i < parts_.size();) {
+        Part& p = parts_[i];
+        p.life -= dt;
+        if (p.life <= 0) { parts_.erase(parts_.begin() + i); continue; }
+        p.v.y -= 5.4f * dt;
+        p.p += p.v * dt;
+        int bx = (int)floorf(p.p.x), by = (int)floorf(p.p.y), bz = (int)floorf(p.p.z);
+        if (world.solid(bx, by, bz)) {                       // bounce off the island instead of sinking
+            p.p.y = (float)by + 1.02f;
+            p.v.y = fabsf(p.v.y) * 0.32f;
+            p.v.x *= 0.6f; p.v.z *= 0.6f;
+        }
+        ++i;
+    }
+}
+
+// ---------------------------------------------------------------- title screen
+void Game::drawMenu(Renderer& r) {
+    r.uiBegin(w_, h_);
+    float u = h_ / 720.0f;
+    float cx = w_ * 0.5f;
+
+    // darken the orbit backdrop a touch so the panel text stays readable
+    r.uiRect(0, 0, (float)w_, (float)h_, 0.02f, 0.03f, 0.05f, 0.72f);
+
+    textCenterS(r, cx, h_ * 0.15f, 7.5f * u, T(lang, S_TITLE), 0.98f, 0.99f, 1.0f, 1.0f, u);
+    textCenterS(r, cx, h_ * 0.15f + 84 * u, 2.0f * u, "S T A R I S L E   C O.", 0.70f, 0.78f, 0.88f, 1.0f, u);
+
+    for (const Btn& b : btns_) {
+        if (b.id >= BTN_SLOT_BASE) continue;
+        if (b.id == BTN_LANG) {
+            mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 1.9f * u);
+            continue;
+        }
+        mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 2.5f * u);
+    }
+
+    if (!savesOpen_) {
+        // tell the player what 继续游戏 will do when there is nothing saved yet
+        if (!hasSave_) {
+            float px = 1.9f * u;
+            std::string t = T(lang, S_NO_SAVE_YET);
+            float tw = r.uiTextWidth(px, t.c_str());
+            float ty = h_ - 92 * u;
+            r.uiRect(cx - tw * 0.5f - 14 * u, ty - 6 * u, tw + 28 * u, 30 * u, 0.05f, 0.05f, 0.07f, 0.55f);
+            textCenterS(r, cx, ty, px, t, 0.86f, 0.80f, 0.62f, 0.95f, u);
+        }
+        // plain build tag bottom-right, minecraft style; the play hint has no place on a menu
+        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.0"), h_ - 34 * u, 1.6f * u,
+                 "STARISLE  v0.3.0", 0.05f, 0.05f, 0.06f, 0.9f);
+        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.0"), h_ - 36 * u, 1.6f * u,
+                 "STARISLE  v0.3.0", 0.62f, 0.66f, 0.72f, 0.9f);
+    }
+
+    if (savesOpen_) {
+        float pw = 420 * u, phh = 380 * u;
+        float px = (w_ - pw) * 0.5f, py = (h_ - phh) * 0.5f;
+        mcPanel(r, px, py, pw, phh, u);
+        textCenter(r, w_ * 0.5f, py + 24 * u, 3.0f * u, T(lang, S_SAVES), 0.14f, 0.14f, 0.16f, 1.0f);
+        // a small sep line, minecraft panels love those
+        r.uiRect(px + 24 * u, py + 62 * u, pw - 48 * u, 2.0f * u, 0.36f, 0.37f, 0.39f, 1.0f);
+        for (const Btn& b : btns_) {
+            if (b.id == BTN_W_SAVE || b.id == BTN_W_LOAD || b.id == BTN_W_NEW || b.id == BTN_MENU_BACK)
+                mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 2.2f * u);
+        }
+    }
+
+    if (settingsOpen_) drawSettingsSheet(r);
+    r.uiEnd();
+}
+
+// ---------------------------------------------------------------- settings sheet (both screens)
+void Game::drawSettingsSheet(Renderer& r) {
+    float u = h_ / 720.0f;
+    r.uiRect(0, 0, (float)w_, (float)h_, 0.0f, 0.0f, 0.0f, 0.45f);
+    mcPanel(r, setPx_, setPy_, setPw_, setPh_, u);
+    drawSettingsBody(r, u);
+}
+
+void Game::drawSettingsBody(Renderer& r, float u) {
+    textCenter(r, setPx_ + setPw_ * 0.5f, setPy_ + 22 * u, 2.9f * u, T(lang, S_SENS), 0.13f, 0.13f, 0.15f, 1.0f);
+    r.uiRect(setPx_ + 28 * u, setPy_ + 64 * u, setPw_ - 56 * u, 2.0f * u, 0.38f, 0.39f, 0.41f, 1.0f);
+
+    // slider: dark inset track, plain knob, no glow anywhere
+    float tt = 10.0f * u;
+    float t01 = (sens_ - 0.4f) / 1.8f;
+    r.uiRect(setTrackX_, setTrackY_ - tt * 0.5f, setTrackW_, tt, 0.24f, 0.25f, 0.26f, 1.0f);
+    r.uiRect(setTrackX_, setTrackY_ - tt * 0.5f, setTrackW_, 1.5f * u, 0.16f, 0.17f, 0.18f, 1.0f);
+    r.uiRect(setTrackX_ + 2 * u, setTrackY_ - tt * 0.5f + 2 * u, (setTrackW_ - 4 * u) * t01, tt - 4 * u, 0.46f, 0.62f, 0.44f, 1.0f);
+    float kx2 = setTrackX_ + setTrackW_ * t01;
+    float ks = 30 * u;
+    r.uiRect(kx2 - ks * 0.5f, setTrackY_ - ks * 0.5f, ks, ks, 0.12f, 0.12f, 0.13f, 1.0f);
+    r.uiRect(kx2 - ks * 0.5f + 2 * u, setTrackY_ - ks * 0.5f + 2 * u, ks - 4 * u, ks - 4 * u, 0.62f, 0.63f, 0.64f, 1.0f);
+    r.uiRect(kx2 - ks * 0.5f + 2 * u, setTrackY_ - ks * 0.5f + 2 * u, ks - 4 * u, 2 * u, 0.85f, 0.86f, 0.88f, 1.0f);
+
+    char sb[32];
+    snprintf(sb, sizeof(sb), "%.2fx", sens_);
+    r.uiText(setPx_ + setPw_ - 26 * u - r.uiTextWidth(1.9f * u, sb), setPy_ + 24 * u, 1.9f * u, sb, 0.16f, 0.16f, 0.18f, 1.0f);
+
+    r.uiTextAuto(setPx_ + 28 * u, setPy_ + 150 * u, 1.7f * u, T(lang, S_SENS_HINT), 0.20f, 0.21f, 0.23f, 1.0f);
+
+    mcButton(r, setBackX_, setBackY_, setBackW_, setBackH_, u, false, T(lang, S_BACK), 2.2f * u);
+}
+
+// ---------------------------------------------------------------- in-game hud
 void Game::drawHud(Renderer& r) {
     r.uiBegin(w_, h_);
     float u = h_ / 720.0f;
     float cx = w_ * 0.5f, cy = h_ * 0.5f;
+    char buf[64];
 
-    // ------------- vitals
-    float lpx = 1.9f * u;
-    float lh = r.uiTextAutoHeight(lpx);
-    // vitals card: keeps the readouts legible when a bright planet fills the sky behind them
+    drawParts(r);
+
+    // ------------- vitals: two plain bars, minecraft legibility, no neon frame
     {
-        float labelW = std::max(r.uiTextAutoWidth(lpx, T(lang, S_O2)), r.uiTextAutoWidth(lpx, T(lang, S_HP)));
-        float rightmost = 26 * u + labelW + 10 * u + 168 * u + 8 * u + 18 * u
-                        + 16 * u + r.uiTextAutoWidth(1.9f * u, T(lang, S_GRAV));
-        float px0 = 14 * u, py0 = 11 * u;
-        float pw = rightmost + 12 * u, ph = 20 * u + lh + 6 * u + 26 * u + lh + 12 * u;
-        r.uiRect(px0, py0, pw, ph, 0.003f, 0.005f, 0.010f, 0.84f);
-        r.uiRect(px0, py0, 2.4f * u, ph, 0.36f, 0.84f, 1.0f, 0.60f);
-        r.uiRect(px0, py0, pw, 1.0f * u, 0.36f, 0.84f, 1.0f, 0.26f);
+        float px0 = 14 * u, py0 = 12 * u;
+        r.uiRect(px0, py0, 286 * u, 72 * u, 0.06f, 0.06f, 0.07f, 0.55f);
+        r.uiRect(px0, py0, 286 * u, 1.5f * u, 0.78f, 0.79f, 0.80f, 0.35f);
     }
     auto bar = [&](float x, float y, float ww, float hh, float v, float cr, float cg, float cb, const char* label, const char* val) {
-        float lw = r.uiTextAutoWidth(lpx, label);
-        float bx = x + lw + 10 * u;
-        float top = y - (lh - 7 * lpx) * 0.5f - 1.6f * u;
-        r.uiTextAuto(x, top, lpx, label, cr, cg, cb, 0.9f);
-        r.uiRect(bx, y, ww, hh, 0.04f, 0.05f, 0.09f, 0.62f);
-        r.uiRect(bx + 2 * u, y + 2 * u, (ww - 4 * u) * clampf(v / 100.0f, 0, 1), hh - 4 * u, cr, cg, cb, 0.92f);
-        r.uiFrame(bx, y, ww, hh, 1.2f * u, cr, cg, cb, 0.42f);
-        r.uiTextAuto(bx + ww + 8 * u, y - 2.4f * u, 2.0f * u, val, 0.92f, 0.95f, 1.0f, 0.85f);
+        float lpx = 1.8f * u;
+        float lh = r.uiTextAutoHeight(lpx);
+        float top = y + (hh - lh) * 0.5f;
+        r.uiTextAuto(x + 1.3f * u, top + 1.3f * u, lpx, label, 0.05f, 0.05f, 0.06f, 0.85f);
+        r.uiTextAuto(x, top, lpx, label, 0.95f, 0.96f, 0.97f, 1.0f);
+        float bx = x + 54 * u;
+        r.uiRect(bx, y, ww, hh, 0.12f, 0.12f, 0.13f, 0.95f);
+        r.uiRect(bx + 1.5f * u, y + 1.5f * u, ww - 3 * u, hh - 3 * u, 0.26f, 0.26f, 0.27f, 1.0f);
+        float fill = (ww - 3 * u) * clampf(v / 100.0f, 0, 1);
+        r.uiRect(bx + 1.5f * u, y + 1.5f * u, fill, hh - 3 * u, cr, cg, cb, 1.0f);
+        r.uiRect(bx + 1.5f * u, y + 1.5f * u, fill, 1.5f * u, cr + 0.15f, cg + 0.15f, cb + 0.15f, 1.0f);
+        r.uiTextAuto(bx + ww + 10 * u, top + 1.3f * u, 1.8f * u, val, 0.05f, 0.05f, 0.06f, 0.8f);
+        r.uiTextAuto(bx + ww + 8 * u, top, 1.8f * u, val, 0.95f, 0.96f, 0.97f, 1.0f);
     };
-    char buf[64];
     snprintf(buf, sizeof(buf), "%d", (int)o2);
-    bar(26 * u, 20 * u, 168 * u, 15 * u, o2, 0.35f, 0.85f, 0.95f, T(lang, S_O2), buf);
+    bar(26 * u, 18 * u, 158 * u, 16 * u, o2, 0.40f, 0.66f, 0.86f, T(lang, S_O2), buf);
     snprintf(buf, sizeof(buf), "%d", (int)hp);
-    bar(26 * u, 20 * u + lh + 6 * u, 168 * u, 12 * u, hp, 0.95f, 0.35f, 0.42f, T(lang, S_HP), buf);
-    {
-        // gravity lives next to the life bar now
-        float bx2 = 26 * u + r.uiTextAutoWidth(lpx, T(lang, S_HP)) + 10 * u;
-        float vx2 = bx2 + 168 * u + 8 * u + r.uiTextAutoWidth(2.0f * u, buf) + 16 * u;
-        r.uiTextAuto(vx2, 20 * u + lh + 6 * u - 3.2f * u, 1.9f * u, T(lang, S_GRAV), 0.55f, 0.82f, 0.92f, 0.75f);
-    }
+    bar(26 * u, 50 * u, 158 * u, 14 * u, hp, 0.78f, 0.30f, 0.32f, T(lang, S_HP), buf);
 
-    // ------------- crosshair
+    // ------------- crosshair: white cross with a hard dark outline
     float mp0 = (previewMineProgress >= 0.0f) ? previewMineProgress : mineProgress_;
-    float ch = (9 - 3.6f * clampf(mp0, 0, 1)) * u, ct = 2 * u;
-    float cr = aim.hit ? 0.55f : 0.85f, cg = aim.hit ? 1.0f : 0.9f, cb = 1.0f;
-    r.uiRect(cx - ch, cy - ct * 0.5f, ch * 2, ct, cr, cg, cb, 0.85f);
-    r.uiRect(cx - ct * 0.5f, cy - ch, ct, ch * 2, cr, cg, cb, 0.85f);
-    r.uiRect(cx - 2 * u, cy - 2 * u, 4 * u, 4 * u, 0.0f, 0.0f, 0.0f, 0.5f);
+    float ch = (9 - 3.2f * clampf(mp0, 0, 1)) * u, ct = 2.0f * u;
+    r.uiRect(cx - ch - 1.2f * u, cy - ct * 0.5f - 1.2f * u, (ch + 1.2f * u) * 2, ct + 2.4f * u, 0.0f, 0.0f, 0.0f, 0.55f);
+    r.uiRect(cx - ct * 0.5f - 1.2f * u, cy - ch - 1.2f * u, ct + 2.4f * u, (ch + 1.2f * u) * 2, 0.0f, 0.0f, 0.0f, 0.55f);
+    float ccr = aim.hit ? 0.98f : 1.0f;
+    r.uiRect(cx - ch, cy - ct * 0.5f, ch * 2, ct, ccr, 1.0f, 0.98f, 0.95f);
+    r.uiRect(cx - ct * 0.5f, cy - ch, ct, ch * 2, ccr, 1.0f, 0.98f, 0.95f);
 
-    (void)0;
-
-    // ------------- hotbar
-    float s = 56 * u, gap = 7 * u;
-    float total = 8 * s + 7 * gap, x0 = (w_ - total) * 0.5f, y0 = h_ - 26 * u - s;
-    for (int i = 0; i < 8; ++i) {
-        float x = x0 + i * (s + gap);
+    // ------------- hotbar: nine chunky slots on one strip
+    float hs = 58 * u, hg = 4 * u;
+    float total = 9 * hs + 8 * hg;
+    float x0 = (w_ - total) * 0.5f, y0 = h_ - 28 * u - hs;
+    r.uiRect(x0 - 6 * u, y0 - 6 * u, total + 12 * u, hs + 12 * u, 0.10f, 0.10f, 0.11f, 0.80f);
+    r.uiRect(x0 - 6 * u, y0 - 6 * u, total + 12 * u, 1.6f * u, 0.80f, 0.81f, 0.83f, 0.55f);
+    r.uiRect(x0 - 6 * u, y0 + hs + 4 * u, total + 12 * u, 1.6f * u, 0.25f, 0.26f, 0.27f, 0.7f);
+    for (int i = 0; i < 9; ++i) {
+        float x = x0 + i * (hs + hg);
         uint8_t b = (uint8_t)kHotbar[i];
         bool on = (i == sel);
-        r.uiRect(x, y0, s, s, 0.04f, 0.05f, 0.09f, 0.72f);
-        r.uiFrame(x, y0, s, s, on ? 2.5f * u : 1.2f * u, on ? 0.45f : 0.35f, on ? 1.0f : 0.55f, on ? 1.0f : 0.65f, on ? 0.95f : 0.5f);
+        mcSlot(r, x, y0, hs, u, on);
         int tile = blockDef(b).top;
-        float pad = 6 * u;
-        r.uiIcon(x + pad, y0 + pad, s - 2 * pad, s - 2 * pad - 11 * u, tile, 1, 1, 1, inv[b] > 0 ? 1.0f : 0.35f);
+        float pad = 7 * u;
+        float lvl = inv[b] > 0 ? 1.0f : 0.55f;
+        r.uiIcon(x + pad, y0 + pad, hs - 2 * pad, hs - 2 * pad, tile, lvl, lvl, lvl, 1.0f);
         snprintf(buf, sizeof(buf), "%d", inv[b]);
-        r.uiText(x + s - 15 * u, y0 + s - 13 * u, 1.6f * u, buf, 0.9f, 0.95f, 1.0f, 0.92f);
+        r.uiText(x + hs - 17 * u + 1.2f * u, y0 + hs - 15 * u + 1.2f * u, 1.7f * u, buf, 0.06f, 0.06f, 0.08f, 0.9f);
+        r.uiText(x + hs - 17 * u, y0 + hs - 15 * u, 1.7f * u, buf, 1.0f, 1.0f, 1.0f, 1.0f);
+    }
+    // selected item name, minecraft-style, above the strip
+    if (inv[(uint8_t)kHotbar[sel]] > 0 || true) {
+        std::string nm = T(lang, blockStrId((uint8_t)kHotbar[sel]));
+        textCenterS(r, cx, y0 - 26 * u, 2.0f * u, nm, 0.96f, 0.96f, 0.96f, 1.0f, u);
     }
 
-    // ------------- round joystick
+    // ------------- joystick: plain grey disc, bevel ring, no glow
     {
         float kx = joyOX_ + joyX_ * (joyR_ - joyKnob_ * 0.45f);
         float ky = joyOY_ + joyY_ * (joyR_ - joyKnob_ * 0.45f);
-        r.uiCircle(joyOX_, joyOY_, joyR_, 0.012f, 0.026f, 0.055f, 0.52f, 44);
-        r.uiRing(joyOX_, joyOY_, joyR_, 1.8f * u, 0.42f, 0.86f, 1.0f, 0.62f);
-        r.uiRing(joyOX_, joyOY_, joyR_ * 0.54f, 1.2f * u, 0.42f, 0.86f, 1.0f, 0.26f);
-        r.uiCircle(kx, ky, joyKnob_, 0.13f, 0.38f, 0.55f, 0.66f, 34);
-        r.uiRing(kx, ky, joyKnob_, 1.8f * u, 0.72f, 0.96f, 1.0f, 0.92f);
+        r.uiCircle(joyOX_, joyOY_, joyR_ + 2 * u, 0.10f, 0.10f, 0.11f, 0.50f, 44);
+        r.uiCircle(joyOX_, joyOY_, joyR_, 0.30f, 0.31f, 0.33f, 0.26f, 44);
+        r.uiRing(joyOX_, joyOY_, joyR_, 2.0f * u, 0.72f, 0.73f, 0.75f, 0.42f);
+        r.uiCircle(joyOX_, joyOY_, joyR_ * 0.52f, 0.22f, 0.23f, 0.24f, 0.22f, 32);
+        r.uiCircle(kx, ky, joyKnob_, 0.46f, 0.47f, 0.49f, 0.62f, 32);
+        r.uiCircle(kx, ky, joyKnob_ * 0.84f, 0.60f, 0.61f, 0.63f, 0.78f, 30);
     }
 
-    // ------------- buttons
+    // ------------- action buttons
     for (const Btn& b : btns_) {
         if (b.id >= BTN_SLOT_BASE) continue;
         bool hot = (b.id == BTN_JUMP && jumpHeld_) || (b.id == BTN_MINE && mineHeld_) ||
-                   (b.id == BTN_PLACE && placeHeld_) || (b.id == BTN_FWD && mvF_) ||
-                   (b.id == BTN_BACK && mvB_) || (b.id == BTN_LEFT && mvL_) ||
-                   (b.id == BTN_RIGHT && mvR_);
-        float r0 = 0.34f, g0 = 0.82f, b0 = 1.0f;
-        if (hot) r.uiRect(b.x, b.y, b.w, b.h, 0.16f, 0.56f, 0.76f, 0.34f);
-        else    r.uiRect(b.x, b.y, b.w, b.h, 0.02f, 0.03f, 0.07f, 0.42f);
-        r.uiRect(b.x, b.y, b.w, 2.0f * u, r0, g0, b0, hot ? 1.0f : 0.70f);
-        r.uiFrame(b.x, b.y, b.w, b.h, 1.4f * u, r0, g0, b0, hot ? 0.95f : 0.62f);
-        if (b.id >= BTN_FWD && b.id <= BTN_RIGHT) {
-            float mx2 = b.x + b.w * 0.5f, my2 = b.y + b.h * 0.5f, tri = b.w * 0.20f;
-            const float cr = (b.id == BTN_FWD || b.id == BTN_BACK) ? 0.55f : 0.92f;
-            if (b.id == BTN_FWD) r.uiTri(mx2, my2 - tri, mx2 - tri, my2 + tri * 0.55f, mx2 + tri, my2 + tri * 0.55f, cr, 1.0f, 0.98f, 0.95f);
-            if (b.id == BTN_BACK) r.uiTri(mx2, my2 + tri, mx2 - tri, my2 - tri * 0.55f, mx2 + tri, my2 - tri * 0.55f, cr, 1.0f, 0.98f, 0.95f);
-            if (b.id == BTN_LEFT) r.uiTri(mx2 - tri, my2, mx2 + tri * 0.55f, my2 - tri, mx2 + tri * 0.55f, my2 + tri, cr, 1.0f, 0.98f, 0.95f);
-            if (b.id == BTN_RIGHT) r.uiTri(mx2 + tri, my2, mx2 - tri * 0.55f, my2 - tri, mx2 - tri * 0.55f, my2 + tri, cr, 1.0f, 0.98f, 0.95f);
-        } else if (b.id == BTN_SET) {
-            // three faders, the middle one grabbed: reads as "settings" without any font glyph
-            float gx = b.x + b.w * 0.16f, gw = b.w * 0.68f;
+                   (b.id == BTN_PLACE && placeHeld_);
+        if (b.id == BTN_SET) {
+            // three faders - drawn, not a glyph, but flat grey now
+            r.uiRect(b.x, b.y, b.w, b.h, 0.11f, 0.11f, 0.12f, 1.0f);
+            r.uiRect(b.x + 2 * u, b.y + 2 * u, b.w - 4 * u, b.h - 4 * u, 0.54f, 0.55f, 0.56f, 1.0f);
+            r.uiRect(b.x + 2 * u, b.y + 2 * u, b.w - 4 * u, 1.6f * u, 0.78f, 0.79f, 0.80f, 1.0f);
+            r.uiRect(b.x + 2 * u, b.y + b.h - 3.6f * u, b.w - 4 * u, 1.6f * u, 0.34f, 0.35f, 0.36f, 1.0f);
+            float gx = b.x + b.w * 0.18f, gw = b.w * 0.64f;
             for (int i = 0; i < 3; ++i) {
-                float gy = b.y + b.h * (0.27f + 0.23f * i);
-                r.uiRect(gx, gy - 1.2f * u, gw, 2.4f * u, 0.45f, 0.88f, 1.0f, 0.55f);
+                float gy = b.y + b.h * (0.30f + 0.20f * i);
+                r.uiRect(gx, gy - 1.4f * u, gw, 2.8f * u, 0.30f, 0.31f, 0.33f, 1.0f);
             }
-            r.uiCircle(gx + gw * 0.30f, b.y + b.h * 0.50f, 4.6f * u, 0.60f, 0.95f, 1.0f, 0.95f, 12);
-            r.uiCircle(gx + gw * 0.72f, b.y + b.h * 0.73f, 4.6f * u, 0.60f, 0.95f, 1.0f, 0.95f, 12);
-            r.uiCircle(gx + gw * 0.50f, b.y + b.h * 0.27f, 4.6f * u, 0.60f, 0.95f, 1.0f, 0.95f, 12);
+            r.uiRect(gx + gw * 0.26f - 4.5f * u, b.y + b.h * 0.52f - 4.5f * u, 9 * u, 9 * u, 0.86f, 0.87f, 0.88f, 1.0f);
+            r.uiRect(gx + gw * 0.70f - 4.5f * u, b.y + b.h * 0.72f - 4.5f * u, 9 * u, 9 * u, 0.86f, 0.87f, 0.88f, 1.0f);
+            r.uiRect(gx + gw * 0.46f - 4.5f * u, b.y + b.h * 0.32f - 4.5f * u, 9 * u, 9 * u, 0.86f, 0.87f, 0.88f, 1.0f);
+        } else if (b.id == BTN_PAUSE) {
+            r.uiRect(b.x, b.y, b.w, b.h, 0.11f, 0.11f, 0.12f, 1.0f);
+            r.uiRect(b.x + 2 * u, b.y + 2 * u, b.w - 4 * u, b.h - 4 * u, 0.54f, 0.55f, 0.56f, 1.0f);
+            r.uiRect(b.x + 2 * u, b.y + 2 * u, b.w - 4 * u, 1.6f * u, 0.78f, 0.79f, 0.80f, 1.0f);
+            r.uiRect(b.x + 2 * u, b.y + b.h - 3.6f * u, b.w - 4 * u, 1.6f * u, 0.34f, 0.35f, 0.36f, 1.0f);
+            float yy0 = b.y + b.h * 0.24f, yy1 = b.y + b.h * 0.76f;
+            r.uiRect(b.x + b.w * 0.22f, yy0, b.w * 0.56f, 3.2f * u, 0.92f, 0.93f, 0.94f, 1.0f);
+            r.uiRect(b.x + b.w * 0.22f, (yy0 + yy1) * 0.5f - 1.6f * u, b.w * 0.56f, 3.2f * u, 0.92f, 0.93f, 0.94f, 1.0f);
+            r.uiRect(b.x + b.w * 0.22f, yy1 - 3.2f * u, b.w * 0.56f, 3.2f * u, 0.92f, 0.93f, 0.94f, 1.0f);
+        } else if (b.id == BTN_LANG) {
+            mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 1.9f * u);
         } else {
-            float lh2 = r.uiTextAutoHeight(2.0f * u);
-            textCenter(r, b.x + b.w * 0.5f, b.y + (b.h - lh2) * 0.5f, 2.0f * u, b.label,
-                       hot ? 0.55f : 0.90f, hot ? 1.0f : 0.96f, hot ? 0.95f : 1.0f, 1.0f);
+            mcButton(r, b.x, b.y, b.w, b.h, u, hot, b.label, 2.4f * u);
         }
     }
 
-    // ------------- status line
-    {
-        // environment readout sits under the vitals, clear of the move pad
-        std::string st = T(lang, S_STATUS);
-        float spx = 1.75f * u;
-        r.uiTextAuto(26 * u, 20 * u + lh + 6 * u + 26 * u, spx, st, 0.62f, 0.72f, 0.84f, 0.75f);
-    }
+    // ------------- messages
     if (o2 < 30 && !dead) {
         float a = 0.55f + 0.45f * sinf(o2WarnT_ * 6.0f);
-        textCenter(r, cx, cy - 90 * u, 3.0f * u, T(lang, S_LOW_O2), 1.0f, 0.45f, 0.35f, a);
+        textCenterS(r, cx, cy - 96 * u, 2.6f * u, T(lang, S_LOW_O2), 0.95f, 0.45f, 0.38f, a, u);
     }
     if (toastT > 0 && toastId >= 0) {
+        // minecraft action bar: a small centred line just above the hotbar strip
         float a = clampf(toastT, 0, 1);
-        textCenter(r, cx, h_ * 0.78f, 2.4f * u, T(lang, toastId), 0.85f, 1.0f, 0.95f, a);
+        std::string t = T(lang, toastId);
+        float px = 2.0f * u;
+        float tw = r.uiTextWidth(px, t.c_str());
+        float ty = h_ - 156 * u;
+        r.uiRect(cx - tw * 0.5f - 12 * u, ty - 5 * u, tw + 24 * u, 30 * u, 0.05f, 0.05f, 0.06f, 0.42f * a);
+        textCenterS(r, cx, ty, px, t, 0.95f, 0.97f, 0.98f, a, u);
     }
     if (hurtT_ > 0) {
-        r.uiRect(0, 0, (float)w_, (float)h_, 0.9f, 0.1f, 0.15f, 0.18f * (hurtT_ / 0.35f));
+        r.uiRect(0, 0, (float)w_, (float)h_, 0.7f, 0.08f, 0.10f, 0.16f * (hurtT_ / 0.35f));
     }
-
     if (dead) {
-        r.uiRect(0, 0, (float)w_, (float)h_, 0.02f, 0.02f, 0.05f, 0.72f);
-        textCenter(r, cx, cy - 40 * u, 5.0f * u, T(lang, S_DEAD), 1.0f, 0.4f, 0.4f, 0.95f);
-        textCenter(r, cx, cy + 30 * u, 2.4f * u, T(lang, S_RESPAWN), 0.8f, 0.9f, 1.0f, 0.85f);
+        r.uiRect(0, 0, (float)w_, (float)h_, 0.05f, 0.02f, 0.03f, 0.68f);
+        textCenterS(r, cx, cy - 44 * u, 4.6f * u, T(lang, S_DEAD), 0.92f, 0.36f, 0.34f, 0.98f, u);
+        textCenterS(r, cx, cy + 24 * u, 2.2f * u, T(lang, S_RESPAWN), 0.88f, 0.90f, 0.92f, 0.90f, u);
     }
-    // ------------- settings sheet (camera sensitivity)
+
     if (settingsOpen_) {
-        float du = h_ / 720.0f;
-        r.uiRect(0, 0, w_, h_, 0.0f, 0.0f, 0.0f, 0.42f);
-        r.uiRect(setPx_, setPy_, setPw_, setPh_, 0.008f, 0.012f, 0.022f, 0.92f);
-        r.uiFrame(setPx_, setPy_, setPw_, setPh_, 1.6f * du, 0.40f, 0.86f, 1.0f, 0.55f);
-        r.uiRect(setPx_, setPy_, 3.0f * du, setPh_, 0.40f, 0.86f, 1.0f, 0.75f);
-        r.uiTextAuto(setPx_ + 26 * du, setPy_ + 26 * du, 2.3f * du, T(lang, S_SENS), 0.85f, 0.96f, 1.0f, 0.95f);
-
-        // track
-        float tt = 8.0f * du;
-        r.uiRect(setTrackX_, setTrackY_ - tt * 0.5f, setTrackW_, tt, 0.05f, 0.07f, 0.11f, 0.85f);
-        float t01 = (sens_ - 0.4f) / 1.8f;
-        r.uiRect(setTrackX_, setTrackY_ - tt * 0.5f, setTrackW_ * t01, tt, 0.30f, 0.72f, 0.95f, 0.85f);
-        r.uiFrame(setTrackX_, setTrackY_ - tt * 0.5f, setTrackW_, tt, 1.0f * du, 0.40f, 0.86f, 1.0f, 0.35f);
-        // knob
-        float kx2 = setTrackX_ + setTrackW_ * t01;
-        r.uiCircle(kx2, setTrackY_, 17 * du, 0.10f, 0.30f, 0.44f, 0.75f, 26);
-        r.uiRing(kx2, setTrackY_, 17 * du, 2.0f * du, 0.70f, 0.95f, 1.0f, 0.95f);
-
-        char sb[32];
-        snprintf(sb, sizeof(sb), "%.2fx", sens_);
-        r.uiText(setTrackX_ + setTrackW_ - 60 * du, setTrackY_ - 46 * du, 2.6f * du, sb, 0.92f, 0.97f, 1.0f, 0.95f);
-        r.uiTextAuto(setPx_ + 26 * du, setPy_ + 146 * du, 1.7f * du, T(lang, S_SENS_HINT), 0.55f, 0.72f, 0.82f, 0.85f);
-
-        // ---- update row: one tap asks the platform layer to check the channel and, if there is
-        // a newer build, pop the install dialog. Still works on a network where github is blocked
-        // because the downloader walks a list of mirrors.
-        float uf = clampf(updFlashT_, 0, 1);
-        r.uiRect(updX_, updY_, updW_, updH_, 0.06f + 0.10f * uf, 0.10f + 0.16f * uf, 0.16f + 0.12f * uf, 0.90f);
-        r.uiFrame(updX_, updY_, updW_, updH_, 1.4f * du, 0.35f + 0.35f * uf, 0.80f, 1.0f, 0.55f + 0.35f * uf);
-        // refresh glyph: a circular arrow drawn from two arcs + a tick, no font needed
-        float igx = updX_ + 34 * du, igy = updY_ + updH_ * 0.5f, igr = 13 * du;
-        r.uiArc(igx, igy, igr, 2.2f * du, 0.62f, 5.30f, 0.55f, 0.88f, 1.0f, 0.95f, 18);
-        // arrow head at the end of the arc, pointing down-right
-        r.uiRect(igx + igr * 0.62f, igy - igr * 1.22f, 3.2f * du, 8 * du, 0.55f, 0.88f, 1.0f, 0.95f);
-        r.uiRect(igx + igr * 0.30f, igy - igr * 1.10f, 3.2f * du, 8 * du, 0.55f, 0.88f, 1.0f, 0.95f);
-        r.uiRect(igx + igr * 0.34f, igy - igr * 1.52f, 9 * du, 3.2f * du, 0.55f, 0.88f, 1.0f, 0.95f);
-        const char* updTxt = (updWaitT_ > 0) ? T(lang, S_UPD_BUSY) : T(lang, S_UPD);
-        r.uiTextAuto(updX_ + 62 * du, updY_ + (updH_ - 34 * du) * 0.5f, 2.1f * du, updTxt, 0.88f, 0.97f, 1.0f, 0.95f);
-        r.uiText(setPx_ + setPw_ - 92 * du, updY_ + (updH_ - 22 * du) * 0.5f, 1.7f * du, T(lang, S_VER), 0.45f, 0.62f, 0.76f, 0.85f);
-
-        // offline note under the row
-        r.uiTextAuto(setPx_ + 26 * du, updY_ + updH_ + 14 * du, 1.5f * du,
-                     "MIRRORS: GITHUB / JSDELIVR / GHPROXY",
-                     0.42f, 0.58f, 0.70f, 0.80f);
+        r.uiRect(0, 0, (float)w_, (float)h_, 0.0f, 0.0f, 0.0f, 0.45f);
+        mcPanel(r, setPx_, setPy_, setPw_, setPh_, u);
+        drawSettingsBody(r, u);
     }
     r.uiEnd();
+}
+
+// ---------------------------------------------------------------- world transitions
+void Game::saveWorld() {
+    std::string p = dir_ + "/world.sisl";
+    if (world.save(p.c_str())) { hasSave_ = true; sayId(S_SAVED); }
+    else sayId(S_SAVE_FAIL);
+}
+
+void Game::loadWorld() {
+    std::string p = dir_ + "/world.sisl";
+    if (world.load(p.c_str())) { world.markAllDirty(); hasSave_ = true; }
+}
+
+void Game::startGame(bool load) {
+    if (load) {
+        if (hasSave_) { world.load((dir_ + "/world.sisl").c_str()); world.markAllDirty(); sayId(S_LOADED); }
+        else { world.generate(20261127u); world.markAllDirty(); sayId(S_NEW_ISLAND); }
+    } else {
+        world.generate((uint32_t)(clockT_ * 1000.0f) + 4711u);
+        world.markAllDirty();
+        for (int i = 0; i < B_COUNT; ++i) inv[i] = 0;
+        inv[B_REGOLITH] = 32;
+        inv[B_METAL] = 16;
+        inv[B_LAMP] = 4;
+        inv[B_O2GEN] = 1;
+        sayId(S_NEW_ISLAND);
+    }
+    spawn();
+    parts_.clear();
+    savesOpen_ = false;
+    settingsOpen_ = false;
+    screen_ = SC_PLAY;
+    layout();
 }

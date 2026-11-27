@@ -123,6 +123,7 @@ int main(int argc, char** argv) {
     if (!renderer.init(&err)) { printf("renderer init failed:\n%s\n", err.c_str()); return 1; }
     game.init(W, H, outDir.c_str(), true);
     game.freeCam = true;
+    game.screen_ = SC_PLAY;
 
     V3 center = v3(32, 26, 32);
     float t = 0;

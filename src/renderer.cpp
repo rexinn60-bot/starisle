@@ -69,141 +69,159 @@ float noise3(vec3 x){
 void main(){
   vec4 wp = uInvVP * vec4(vNdc, 1.0, 1.0);
   vec3 dir = normalize(wp.xyz / wp.w - uCam);
-  // the star field slowly sweeps around us: reads as the station turning, without moving the planet
   float cs = cos(uSpin), sn = sin(uSpin);
   vec3 dirS = vec3(dir.x * cs - dir.z * sn, dir.y, dir.x * sn + dir.z * cs);
 
-  vec3 col = vec3(0.004, 0.006, 0.014);
+  vec3 col = vec3(0.008, 0.010, 0.020);
 
-  // ---- deep space nebula
-  float n = noise3(dirS*2.1)*0.65 + noise3(dirS*4.6 + 7.0)*0.28 + noise3(dirS*9.3)*0.12;
-  float band = pow(max(0.0, 1.0 - abs(dir.y*1.9)), 2.2);
-  vec3 nebA = vec3(0.13, 0.05, 0.26);
-  vec3 nebB = vec3(0.02, 0.13, 0.18);
-  vec3 neb = mix(nebA, nebB, smoothstep(0.35, 0.75, n));
-  col += neb * pow(n, 1.6) * (0.28 + 0.72*band) * 0.9;
+  // ---- faint dust, no neon nebula
+  float n = noise3(dirS*3.2)*0.70 + noise3(dirS*8.0)*0.30;
+  col += vec3(0.048, 0.044, 0.078) * pow(n, 3.2) * 0.42;
 
-  // ---- stars (single sampled field)
-  vec3 sp = dirS * 210.0;
+  // ---- stars
+  vec3 sp = dirS * 190.0;
   vec3 cell = floor(sp);
   vec3 f = fract(sp) - 0.5;
   float h = hash31(cell);
   vec3 off = vec3(hash31(cell+1.7), hash31(cell+3.3), hash31(cell+5.9)) - 0.5;
-  float d = length(f - off*0.72);
-  float star = smoothstep(0.34, 0.0, d) * step(0.955, h);
-  float tw = 0.72 + 0.28*sin(uTime*1.8 + h*63.0);
-  col += vec3(0.82,0.90,1.0) * star * tw * (0.9 + 1.6*hash31(cell+9.1));
-  // a few big bright stars
-  col += vec3(1.0,0.97,0.90) * pow(star, 3.0) * 0.8 * step(0.985, h);
+  float sd0 = length(f - off*0.70);
+  float star = smoothstep(0.33, 0.0, sd0) * step(0.958, h);
+  float tw = 0.72 + 0.28*sin(uTime*1.6 + h*63.0);
+  col += vec3(0.86,0.91,1.0) * star * tw * (0.55 + 1.25*hash31(cell+9.1));
+  col += vec3(1.0,0.97,0.90) * pow(star, 3.0) * 0.72 * step(0.988, h);
 
-  // ---- distant sun
-  vec3 sunDir = normalize(vec3(-0.881, -0.185, 0.434));
-  float sd = max(0.0, dot(dir, sunDir));
-  col += vec3(1.0, 0.94, 0.80) * (pow(sd, 2600.0)*18.0 + pow(sd, 90.0)*0.35 + pow(sd, 12.0)*0.035);
+  // ---------------------------------------------------------------- the sun: a huge disc
+  vec3 sunDir = normalize(vec3(-0.62, 0.115, 0.78));
+  float cang = clamp(dot(dir, sunDir), -1.0, 1.0);
+  float ang = acos(cang);
+  float sunR = 0.155;
+  float sdisc = smoothstep(sunR, sunR*0.93, ang);
+  // hot white core, warm limb, then a couple of wide-ish corona shells
+  float limb = smoothstep(sunR*0.62, sunR*1.00, ang);
+  vec3 core = vec3(1.00, 0.985, 0.950) * 2.30;
+  vec3 edge = vec3(1.00, 0.760, 0.430) * 1.05;
+  col += mix(core, edge, limb*0.62) * sdisc;
+  col += vec3(1.00,0.82,0.55) * pow(max(cang,0.0), 150.0) * 0.95;
+  col += vec3(1.00,0.72,0.42) * pow(max(cang,0.0), 26.0)  * 0.20;
+  col += vec3(0.86,0.88,1.00) * pow(max(cang,0.0), 7.0)   * 0.055;
 
-  // ---- colossal ice giant: Neptune, ringed and enormous
-  vec3 pcen = normalize(vec3(0.40, 0.235, -0.88)) * 980.0;
-  float prad = 470.0;
-  vec3 rn2 = normalize(vec3(0.24, 1.0, 0.46));
-  // planet -> sun. Kept close to the view axis so the disc facing us stays lit:
-  // the terminator sits just inside the limb instead of swallowing the whole disc.
-  vec3 L = normalize(vec3(-0.881, -0.185, 0.434));
-  float b = dot(dir, pcen);
-  float c = dot(pcen, pcen) - prad*prad;
-  float disc = b*b - c;
-  float tSphere = 1e9;
-  vec3 sphereCol = vec3(0.0);
-  vec3 atmos = vec3(0.0);
-  if (disc > 0.0) {
-    tSphere = b - sqrt(disc);
-    if (tSphere > 0.0) {
-      vec3 hit = dir * tSphere;
-      vec3 nrm = normalize(hit - pcen);
-      float mu = dot(nrm, L);
-      vec3 lc = hit / prad;
-      float lat = asin(clamp(lc.y, -1.0, 1.0));
-      float lon = atan(lc.z, lc.x + 0.0001) + uTime * 0.006;
+  vec3 L = sunDir;
+  float bestT = 1e9;
+  vec3 bestCol = vec3(0.0);
 
-      // zonal flow: methane bands stretched along longitude and sheared by latitude
-      float shear = sin(lat * 9.0) * 0.35;
-      float bandA = noise3(vec3(lon * 1.15 + shear, lat * 7.2, 2.7));
-      float bandB = noise3(vec3(lon * 3.60 + shear * 1.6, lat * 19.0, 5.1));
-      float bandC = noise3(vec3(lon * 9.50 + shear * 2.4, lat * 44.0, 8.3));
-      float turb = bandA * 0.58 + bandB * 0.30 + bandC * 0.12;
-      float st1 = sin(lat * 15.0 + turb * 5.2);
-      float st2 = sin(lat * 33.0 + bandB * 6.5);
+  // ---------------------------------------------------------------- Neptune, deep blue
+  vec3 npc = normalize(vec3(0.46, 0.255, -0.86)) * 1150.0;
+  float nrad = 285.0;
+  {
+    float b = dot(dir, npc);
+    float c2 = dot(npc, npc) - nrad*nrad;
+    float disc2 = b*b - c2;
+    if (disc2 > 0.0) {
+      float t = b - sqrt(disc2);
+      if (t > 0.0 && t < bestT) {
+        vec3 hit = dir * t;
+        vec3 nrm = normalize(hit - npc);
+        float mu = dot(nrm, L);
+        vec3 lc = hit / nrad;
+        float lat = asin(clamp(lc.y, -1.0, 1.0));
+        float lon = atan(lc.z, lc.x + 0.0001) + uTime * 0.010;
+        float shear = sin(lat*8.0)*0.30;
+        float bandA = noise3(vec3(lon*1.2 + shear, lat*6.4, 2.7));
+        float bandB = noise3(vec3(lon*3.4 + shear*1.5, lat*16.0, 5.1));
+        float bandC = noise3(vec3(lon*8.4 + shear*2.2, lat*36.0, 8.3));
+        float turb = bandA*0.60 + bandB*0.28 + bandC*0.12;
+        float st1 = sin(lat*13.0 + turb*4.6);
+        vec3 belt = vec3(0.045, 0.115, 0.300);
+        vec3 zone = vec3(0.130, 0.330, 0.640);
+        vec3 cirr = vec3(0.520, 0.720, 0.920);
+        vec3 base = mix(belt, zone, smoothstep(-0.55, 0.55, st1));
+        base = mix(base, cirr, smoothstep(0.62, 0.98, sin(lat*28.0 + bandB*5.0)) * (0.20 + 0.38*turb));
+        base *= 0.85 + 0.25*turb;
+        vec2 stp = vec2((lon + 0.35)*cos(lat*0.9), lat*1.85 - 0.42);
+        float spot = exp(-(stp.x*stp.x*3.0 + stp.y*stp.y*7.5));
+        base = mix(base, vec3(0.020, 0.055, 0.170), spot*0.80);
+        // night side stays readable instead of collapsing into a black hole
+        float lit = 0.34 + 0.66*smoothstep(-0.25, 0.30, mu);
+        float limb = pow(1.0 - clamp(dot(nrm, -dir), 0.0, 1.0), 2.4);
+        vec3 pc = base * lit;
+        pc = mix(pc, vec3(0.12, 0.28, 0.50), limb*0.30);
+        bestT = t; bestCol = pc;
+      }
+    }
+    float dd = dot(npc, npc) - b*b;
+    if (dd > 0.0 && b > 0.0) {
+      float gap = sqrt(dd) - nrad;
+      if (gap > 0.0 && gap < 70.0) {
+        vec3 haze = vec3(0.22,0.50,0.95) * exp(-gap/9.0) * 0.30;
+        if (bestT < 1e8) bestCol += haze*0.35; else col += haze;
+      }
+    }
+  }
 
-      vec3 belt = vec3(0.050, 0.115, 0.330);
-      vec3 zone = vec3(0.150, 0.350, 0.720);
-      vec3 cirr = vec3(0.660, 0.830, 0.980);
-      vec3 base = mix(belt, zone, smoothstep(-0.55, 0.55, st1));
-      base = mix(base, cirr, smoothstep(0.60, 0.98, st2) * (0.30 + 0.45 * turb));
-      base *= 0.86 + 0.26 * turb;
-      // bright polar hood, the signature blue cap
-      base = mix(base, vec3(0.34, 0.53, 0.88), smoothstep(0.78, 1.0, abs(lc.y)) * 0.55);
-
-      // Great Dark Spot with its white companion cloud deck
-      vec2 st = vec2((lon + 0.42) * cos(lat * 0.85), lat * 1.9 - 0.52);
-      float spot = exp(-(st.x * st.x * 3.2 + st.y * st.y * 8.4));
-      base = mix(base, vec3(0.018, 0.050, 0.185), spot * 0.86);
-      float comp = exp(-(pow(st.x - 0.34, 2.0) * 5.5 + pow(st.y + 0.06, 2.0) * 24.0));
-      base = mix(base, vec3(0.88, 0.95, 1.0), comp * 0.55);
-
-      // ring shadow cast on the cloud deck
-      float dl = dot(L, rn2);
-      float shadow = 0.0;
-      if (abs(dl) > 1e-4) {
-        float sl = dot(pcen - hit, rn2) / dl;
-        if (sl > 0.0) {
-          vec3 rp0 = hit + L * sl - pcen;
-          float rad0 = length(rp0);
-          float a0s = prad * 1.42, a1s = prad * 1.96;
-          if (rad0 > a0s && rad0 < a1s) {
-            float u2 = (rad0 - a0s) / (a1s - a0s);
-            shadow = 0.50 * (0.30 + 0.70 * noise3(vec3(u2 * 18.0, 0.0, 0.0)));
-          }
+  // ---------------------------------------------------------------- Saturn, ringed
+  vec3 spc = normalize(vec3(0.82, 0.14, 0.55)) * 940.0;
+  float srad = 215.0;
+  vec3 rn2 = normalize(vec3(0.42, 0.74, -0.52));
+  float ringT = 1e9;
+  vec3 ringC = vec3(0.0);
+  float ringA = 0.0;
+  {
+    float b = dot(dir, spc);
+    float c2 = dot(spc, spc) - srad*srad;
+    float disc2 = b*b - c2;
+    if (disc2 > 0.0) {
+      float t = b - sqrt(disc2);
+      if (t > 0.0) {
+        vec3 hit = dir * t;
+        vec3 nrm = normalize(hit - spc);
+        float mu = dot(nrm, L);
+        vec3 lc = hit / srad;
+        float lat = asin(clamp(lc.y, -1.0, 1.0));
+        float lon = atan(lc.z, lc.x + 0.0001) + uTime * 0.008;
+        float bandA = noise3(vec3(lon*1.4, lat*7.0, 1.7));
+        float bandB = noise3(vec3(lon*4.0, lat*18.0, 4.3));
+        float st1 = sin(lat*11.0 + bandA*3.4);
+        float st2 = sin(lat*24.0 + bandB*4.0);
+        vec3 belt = vec3(0.500, 0.395, 0.240);
+        vec3 zone = vec3(0.820, 0.700, 0.480);
+        vec3 acc  = vec3(0.930, 0.860, 0.660);
+        vec3 base = mix(belt, zone, smoothstep(-0.60, 0.60, st1));
+        base = mix(base, acc, smoothstep(0.55, 0.95, st2) * 0.55);
+        base *= 0.88 + 0.22*bandA;
+        float lit = 0.32 + 0.68*smoothstep(-0.22, 0.32, mu);
+        float limb = pow(1.0 - clamp(dot(nrm, -dir), 0.0, 1.0), 2.4);
+        vec3 pc = base * lit;
+        pc = mix(pc, vec3(0.55, 0.48, 0.34), limb*0.45);
+        if (t < bestT) { bestT = t; bestCol = pc; }
+        // rings occluded by the globe are handled below with ringT vs bestT
+      }
+    }
+    float denom = dot(dir, rn2);
+    if (abs(denom) > 1e-4) {
+      float tr = dot(spc, rn2) / denom;
+      if (tr > 0.0) {
+        vec3 rp = dir*tr - spc;
+        float rad = length(rp);
+        float a0 = srad*1.45, a1 = srad*2.50;
+        if (rad > a0 && rad < a1) {
+          float u = (rad - a0)/(a1 - a0);
+          float bands = 0.55 + 0.45*noise3(vec3(u*70.0, 0.0, 0.0));
+          bands *= 0.70 + 0.30*noise3(vec3(u*14.0, 3.0, 1.0));
+          // Cassini division
+          float cd = 1.0 - 0.80*smoothstep(0.10, 0.03, abs(u - 0.64));
+          bands *= cd;
+          bands *= smoothstep(0.0, 0.06, u) * smoothstep(1.0, 0.93, u);
+          vec3 rc = mix(vec3(0.60,0.53,0.40), vec3(0.92,0.86,0.72), smoothstep(0.15, 0.88, u));
+          float sunOnRing = 0.60 + 0.40*abs(dot(L, rn2));
+          ringT = tr; ringC = rc*sunOnRing; ringA = bands*0.62*sunOnRing;
         }
       }
-
-      float lit = smoothstep(-0.055, 0.155, mu);
-      float limb = pow(1.0 - clamp(dot(nrm, -dir), 0.0, 1.0), 2.6);
-      sphereCol = base * (0.105 + 0.895 * lit) * (1.0 - shadow * 0.85);
-      sphereCol = mix(sphereCol, vec3(0.10, 0.26, 0.52), limb * 0.35);
-      // methane haze welded to the limb, brightest where the sun grazes the edge
-      atmos += vec3(0.34, 0.63, 1.0) * pow(1.0 - clamp(dot(nrm, -dir), 0.0, 1.0), 3.4)
-               * (0.18 + 0.82 * smoothstep(-0.30, 0.30, mu)) * 0.95;
-    }
-  }
-  float d2 = dot(pcen, pcen) - b*b;
-  if (d2 > 0.0) {
-    float dd = sqrt(d2) - prad;
-    if (dd > 0.0) {
-      atmos += vec3(0.26, 0.56, 1.0) * exp(-dd / 15.0) * 0.58;
-      atmos += vec3(0.58, 0.76, 1.0) * exp(-dd / 3.0) * 0.46;
     }
   }
 
-  // rings: faint, thin, ice-blue; two gaps keep it from reading as a Saturn disc
-  float denom = dot(dir, rn2);
-  if (abs(denom) > 1e-4) {
-    float tr = dot(pcen, rn2) / denom;
-    if (tr > 0.0 && tr < tSphere) {
-      vec3 rp = dir*tr - pcen;
-      float rad = length(rp);
-      float a0 = prad*1.42, a1 = prad*1.96;
-      if (rad > a0 && rad < a1) {
-        float u = (rad - a0)/(a1 - a0);
-        float bands = 0.22 + 0.78*noise3(vec3(u*40.0, 0.0, 0.0));
-        bands *= 0.50 + 0.50*noise3(vec3(u*9.0, 3.0, 1.0));
-        bands *= smoothstep(0.03, 0.12, abs(u - 0.46));
-        bands *= smoothstep(0.07, 0.16, abs(u - 0.78));
-        bands *= smoothstep(0.0, 0.08, u) * smoothstep(1.0, 0.90, u);
-        vec3 rc = mix(vec3(0.24,0.29,0.36), vec3(0.55,0.64,0.76), smoothstep(0.3,0.95,u));
-        col = mix(col, rc, bands * 0.30);
-      }
-    }
-  }
-  col += sphereCol + atmos;
+  if (bestT < 1e8) col = bestCol;
+  // rings in front of the globe (or of empty sky) paint over whatever is behind
+  if (ringA > 0.0 && ringT < bestT) col = mix(col, ringC, clamp(ringA, 0.0, 1.0));
 
   // subtle vignette so HUD reads well
   float vig = distance(vNdc, vec2(0.0)) * 0.55;
