@@ -958,6 +958,21 @@ static void mcSlot(Renderer& r, float x, float y, float s, float u, bool on) {
     }
 }
 
+// one inventory cell: MC-style isometric block icon, count in the corner, nothing at all when empty
+static void itemCell(Renderer& r, float x, float y, float s, float u, uint8_t blk, int cnt) {
+    if (blk == 0 || blk >= B_COUNT || cnt <= 0) return;
+    float pad = 5 * u;
+    r.uiIcon(x + pad, y + pad, s - 2 * pad, s - 2 * pad, 32 + (int)blk, 1.0f, 1.0f, 1.0f, 1.0f);
+    if (cnt > 1) {
+        char cb[16];
+        snprintf(cb, sizeof(cb), "%d", cnt);
+        float tx = x + s - 3.0f * u - r.uiTextWidth(1.7f * u, cb);
+        float ty = y + s - 16.0f * u;
+        r.uiText(tx + 1.2f * u, ty + 1.2f * u, 1.7f * u, cb, 0.05f, 0.05f, 0.07f, 0.95f);
+        r.uiText(tx, ty, 1.7f * u, cb, 1.0f, 1.0f, 1.0f, 1.0f);
+    }
+}
+
 // shards: little screen-space squares so they read like minecraft block particles
 void Game::drawParts(Renderer& r) {
     if (parts_.empty()) return;
@@ -1070,10 +1085,10 @@ void Game::drawMenu(Renderer& r) {
             textCenterS(r, cx, ty, px, t, 0.86f, 0.80f, 0.62f, 0.95f, u);
         }
         // plain build tag bottom-right, minecraft style; the play hint has no place on a menu
-        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.5"), h_ - 34 * u, 1.6f * u,
-                 "STARISLE  v0.3.5", 0.05f, 0.05f, 0.06f, 0.9f);
-        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.5"), h_ - 36 * u, 1.6f * u,
-                 "STARISLE  v0.3.5", 0.62f, 0.66f, 0.72f, 0.9f);
+        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.6"), h_ - 34 * u, 1.6f * u,
+                 "STARISLE  v0.3.6", 0.05f, 0.05f, 0.06f, 0.9f);
+        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.6"), h_ - 36 * u, 1.6f * u,
+                 "STARISLE  v0.3.6", 0.62f, 0.66f, 0.72f, 0.9f);
     }
 
     if (savesOpen_) {
@@ -1192,13 +1207,7 @@ void Game::drawHud(Renderer& r) {
         uint8_t b = (uint8_t)hotbar_[i];
         bool on = (i == sel);
         mcSlot(r, x, y0, hs, u, on);
-        int tile = blockDef(b).top;
-        float pad = 7 * u;
-        float lvl = inv[b] > 0 ? 1.0f : 0.55f;
-        r.uiIcon(x + pad, y0 + pad, hs - 2 * pad, hs - 2 * pad, tile, lvl, lvl, lvl, 1.0f);
-        snprintf(buf, sizeof(buf), "%d", inv[b]);
-        r.uiText(x + hs - 17 * u + 1.2f * u, y0 + hs - 15 * u + 1.2f * u, 1.7f * u, buf, 0.06f, 0.06f, 0.08f, 0.9f);
-        r.uiText(x + hs - 17 * u, y0 + hs - 15 * u, 1.7f * u, buf, 1.0f, 1.0f, 1.0f, 1.0f);
+        itemCell(r, x, y0, hs, u, b, inv[b]);     // owned -> the little cube, empty -> bare slot
     }
     // selected item name, minecraft-style, above the strip
     if (inv[(uint8_t)hotbar_[sel]] > 0 || true) {
@@ -1356,13 +1365,7 @@ void Game::drawInventory(Renderer& r) {
         if (blk >= B_COUNT) { mcSlot(r, b.x, b.y, b.w, u, false); continue; }
         bool inSlot = (hotbar_[sel] == blk);
         mcSlot(r, b.x, b.y, b.w, u, inSlot);
-        float pad = 9 * u;
-        float lvl = inv[blk] > 0 ? 1.0f : 0.48f;
-        r.uiIcon(b.x + pad, b.y + pad, b.w - 2 * pad, b.w - 2 * pad, blockDef(blk).top, lvl, lvl, lvl, 1.0f);
-        char cb[16];
-        snprintf(cb, sizeof(cb), "%d", inv[blk]);
-        r.uiText(b.x + b.w - 15 * u + 1.2f * u, b.y + b.w - 15 * u + 1.2f * u, 1.7f * u, cb, 0.06f, 0.06f, 0.08f, 0.9f);
-        r.uiText(b.x + b.w - 15 * u, b.y + b.w - 15 * u, 1.7f * u, cb, 1.0f, 1.0f, 1.0f, 1.0f);
+        itemCell(r, b.x, b.y, b.w, u, blk, inv[blk]);
     }
     for (const Btn& b : btns_)
         if (b.id == BTN_INV_CLOSE) mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 2.2f * u);
@@ -1405,13 +1408,7 @@ void Game::drawChest(Renderer& r) {
         bool inSlot = (!isChest && hotbar_[sel] == blk);
         mcSlot(r, b.x, b.y, b.w, u, inSlot);
         int cnt = isChest ? (nChest >= 0 ? chests_[nChest].cnt[blk] : 0) : inv[blk];
-        float pad = 9 * u;
-        float lvl = cnt > 0 ? 1.0f : 0.45f;
-        r.uiIcon(b.x + pad, b.y + pad, b.w - 2 * pad, b.w - 2 * pad, blockDef(blk).top, lvl, lvl, lvl, 1.0f);
-        char cb[16];
-        snprintf(cb, sizeof(cb), "%d", cnt);
-        r.uiText(b.x + b.w - 14 * u + 1.2f * u, b.y + b.w - 14 * u + 1.2f * u, 1.6f * u, cb, 0.06f, 0.06f, 0.08f, 0.9f);
-        r.uiText(b.x + b.w - 14 * u, b.y + b.w - 14 * u, 1.6f * u, cb, 1.0f, 1.0f, 1.0f, 1.0f);
+        itemCell(r, b.x, b.y, b.w, u, blk, cnt);
     }
     for (const Btn& b : btns_)
         if (b.id == BTN_CHEST_CLOSE) mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 2.2f * u);

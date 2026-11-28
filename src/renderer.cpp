@@ -153,8 +153,8 @@ void main(){
 
   // ---------------------------------------------------------------- Neptune, deep blue ice giant
   {
-    vec3 npc = normalize(vec3(-0.150, 0.420, -0.895)) * 600.0;
-    float nrad = 250.0;
+    vec3 npc = normalize(vec3(-0.150, 0.420, -0.895)) * 580.0;
+    float nrad = 360.0;
     vec3 nrmOut;
     float t = sphHit(uCam, dir, npc, nrad, nrmOut);
     if (t > 0.0 && t < bestT) {
@@ -168,8 +168,8 @@ void main(){
 
       // --- banded cloud deck: long stretched flow, fine turbulence on top
       float stretched = lon * (0.45 + 0.55 * cos(lat)) ;
-      float q1 = fbm(vec3(stretched * 1.05, lat * 5.0, 3.7));
-      float q2 = fbm(vec3(stretched * 5.0 + q1 * 1.0, lat * 26.0, 11.0));
+      float q1 = fbm(vec3(stretched * 1.55, lat * 7.5, 3.7));
+      float q2 = fbm(vec3(stretched * 7.5 + q1 * 1.0, lat * 38.0, 11.0));
       float flow = sin(lat * 11.0 + q1 * 1.5 + q2 * 0.55);
       float band = smoothstep(-0.35, 0.55, flow);
       vec3 deepC = vec3(0.030, 0.088, 0.265);
@@ -178,14 +178,14 @@ void main(){
       vec3 base = mix(deepC, midC, band);
       base = mix(base, paleC, smoothstep(0.55, 0.95, q2) * 0.30);
       // cirrus wisps that only exist at the high latitudes
-      float cir = smoothstep(0.72, 0.98, sin(lat * 17.0 + q2 * 3.0)) * smoothstep(0.30, 0.95, abs(lat) / 1.2);
+      float cir = smoothstep(0.72, 0.98, sin(lat * 24.0 + q2 * 3.0)) * smoothstep(0.30, 0.95, abs(lat) / 1.2);
       base = mix(base, vec3(0.58, 0.74, 0.94), cir * 0.30);
 
       // --- relief: derivative of the fine noise gives grain instead of flat paint
       float e = 0.018;
-      float nA = noise3(vec3(stretched * 20.0, lat * 44.0, 21.0));
-      float nx = noise3(vec3((stretched + e) * 20.0, lat * 44.0, 21.0)) - nA;
-      float ny = noise3(vec3(stretched * 20.0, (lat + e) * 44.0, 21.0)) - nA;
+      float nA = noise3(vec3(stretched * 29.0, lat * 62.0, 21.0));
+      float nx = noise3(vec3((stretched + e) * 29.0, lat * 62.0, 21.0)) - nA;
+      float ny = noise3(vec3(stretched * 29.0, (lat + e) * 62.0, 21.0)) - nA;
       base *= 1.0 + clamp((nx * 1.4 - ny * 3.0) * 5.0, -0.07, 0.07);
 
       // --- the dark storm oval
@@ -211,7 +211,7 @@ void main(){
       vec3 cp = uCam + dir * b - npc;
       float d = length(cp);
       if (d > nrad) {
-        float g = exp(-(d - nrad) / 30.0);
+        float g = exp(-(d - nrad) / (nrad * 0.092));
         float facing = smoothstep(0.0, 0.85, dot(normalize(cp), L) * 0.5 + 0.5);
         bestCol += vec3(0.26, 0.52, 1.00) * g * (0.14 + 0.34 * facing);
       }
@@ -222,8 +222,8 @@ void main(){
   float ringOwner = 0.0, ringDepth = -1.0;
   vec3 ringRGB = vec3(0.0);
   {
-    vec3 spc = normalize(vec3(0.720, 0.420, -0.552)) * 1400.0;
-    float srad = 340.0;
+    vec3 spc = normalize(vec3(0.906, 0.389, 0.164)) * 2900.0;
+    float srad = 850.0;   // 现实里土星半径约是海王星的 2.4 倍
     vec3 rn = normalize(vec3(-0.047, 0.966, -0.240));
     float a0 = srad * 1.45, a1 = srad * 2.28;
 
@@ -327,7 +327,7 @@ void main(){
       float b = dot(oc, dir);
       vec3 cp = uCam + dir * b - spc;
       float d = length(cp);
-      if (d > srad && !(tG > 0.0)) bestCol += vec3(0.80, 0.74, 0.60) * exp(-(d - srad) / 26.0) * 0.05;
+      if (d > srad && !(tG > 0.0)) bestCol += vec3(0.80, 0.74, 0.60) * exp(-(d - srad) / (srad * 0.033)) * 0.05;
     }
 
     // ring thickness is treated as a thin sheet: remember it, composite at the end
@@ -617,6 +617,46 @@ void Renderer::buildAtlas() {
         float shade = 0.92f + 0.08f * ((float)y / (float)T);
         float cuff = (x == 0 || x == 1) ? 0.82f : 1.0f;
         tile(18, x, y, 0.60f * shade * cuff, 0.66f * shade * cuff, 0.72f * shade * cuff);
+    }
+
+    // ---- 0.3.6 inventory icons: a little isometric cube per block (MC style)
+    //      tile 32 + blockId. Empty slots simply draw nothing, so this is only ever
+    //      used for things the player actually owns.
+    for (uint8_t b = 1; b < B_COUNT; ++b) {
+        const BlockDef& d = blockDef(b);
+        int dst = 32 + (int)b;
+        auto samp = [&](int srcTile, float uu, float vv, float& rr, float& gg, float& bb) {
+            int tx = (srcTile % 8) * T, ty = (srcTile / 8) * T;
+            int sx = tx + (int)(clampf(uu, 0.0f, 0.998f) * T);
+            int sy = ty + (int)(clampf(vv, 0.0f, 0.998f) * T);
+            size_t i = (size_t)(sy * S + sx) * 4;
+            rr = img[i] / 255.0f; gg = img[i + 1] / 255.0f; bb = img[i + 2] / 255.0f;
+        };
+        // a parallelogram face: A(0,0) B(1,0) C(0,1) -> screen corners
+        auto face = [&](int srcTile, float ax, float ay, float bx, float by, float cx, float cy, float shade) {
+            float e1x = bx - ax, e1y = by - ay, e2x = cx - ax, e2y = cy - ay;
+            float det = e1x * e2y - e1y * e2x;
+            if (fabsf(det) < 1e-6f) return;
+            float px4 = bx + cx - ax, py4 = by + cy - ay;
+            int x0 = (int)floorf(std::min(std::min(ax, bx), std::min(cx, px4)));
+            int x1 = (int)ceilf(std::max(std::max(ax, bx), std::max(cx, px4)));
+            int y0 = (int)floorf(std::min(std::min(ay, by), std::min(cy, py4)));
+            int y1 = (int)ceilf(std::max(std::max(ay, by), std::max(cy, py4)));
+            for (int y = y0; y <= y1; ++y)
+                for (int x = x0; x <= x1; ++x) {
+                    float dx = (float)x + 0.5f - ax, dy = (float)y + 0.5f - ay;
+                    float uu = (dx * e2y - dy * e2x) / det;
+                    float vv = (e1x * dy - e1y * dx) / det;
+                    if (uu < 0.0f || uu > 1.0f || vv < 0.0f || vv > 1.0f) continue;
+                    float rr, gg, bb;
+                    samp(srcTile, uu, vv, rr, gg, bb);
+                    tile(dst, x, y, rr * shade, gg * shade, bb * shade);
+                }
+        };
+        // top face (bright), then the two visible sides
+        face(d.top, 8.0f, 1.0f, 15.0f, 4.0f, 1.0f, 4.0f, 1.00f);    // rhombus top
+        face(d.side, 1.0f, 4.0f, 8.0f, 7.0f, 1.0f, 11.0f, 0.80f);   // left side
+        face(d.side, 8.0f, 7.0f, 15.0f, 4.0f, 8.0f, 14.0f, 0.62f);  // right side
     }
 
     glGenTextures(1, &atlas_);

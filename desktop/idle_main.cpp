@@ -157,10 +157,10 @@ int main(int argc, char** argv) {
     }
     if (getenv("LAYOUT")) { game.layoutEdit_ = true; game.lox_[1] = -60; game.loy_[1] = -40; }
     if (getenv("SKY")) { game.setLook(-0.166f, 0.433f); game.hideHud = true; }   // Neptune
-    if (getenv("SKY2")) { game.setLook(0.916f, 0.435f); game.hideHud = true; }  // Saturn
+    if (getenv("SKY2")) { game.setLook(1.750f, 0.400f); game.hideHud = true; }  // Saturn
     if (getenv("SKYN") || getenv("SKYS")) {
         game.freeCam = true; game.hideHud = true; game.camPos.y += 70;
-        game.setLook(getenv("SKYS") ? 0.916f : -0.166f, getenv("SKYS") ? 0.435f : 0.433f);
+        game.setLook(getenv("SKYS") ? 1.750f : -0.166f, getenv("SKYS") ? 0.400f : 0.433f);
     }
     game.layout();
 
