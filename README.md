@@ -30,8 +30,9 @@
 
 ## 下载与安装
 
-- 最新安装包：[**dist/StarIsle.apk —— 点此直接下载（1.4 MB）**](https://raw.githubusercontent.com/rexinn60-bot/starisle/main/dist/StarIsle.apk)（arm64-v8a，Android 8.0+）
-- 版本说明：[`dist/version.json`](dist/version.json)
+- 最新安装包：[**Releases · v0.3.8 —— 点此下载（1.4 MB）**](https://github.com/rexinn60-bot/starisle/releases/download/v0.3.8/StarIsle.apk)（arm64-v8a，Android 8.0+）
+- 全部版本（含每个版本的更新说明与校验值）：[Releases](https://github.com/rexinn60-bot/starisle/releases)
+- 仓库内同版本备份：[`dist/StarIsle.apk`](dist/StarIsle.apk)、[`dist/version.json`](dist/version.json)
 
 安装步骤：
 
