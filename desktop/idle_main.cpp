@@ -120,6 +120,25 @@ int main(int argc, char** argv) {
     if (getenv("SAVES")) game.savesOpen_ = true;
     if (getenv("SETTINGS")) game.settingsOpen_ = true;
     if (getenv("INV")) game.invOpen_ = true;
+    if (getenv("BAG")) {                      // pack with a full-ish bag and its hotbar row
+        game.screen_ = SC_PLAY; game.invOpen_ = true;
+        game.inv[B_REGOLITH] = 32; game.inv[B_ROCK] = 11; game.inv[B_CRYSTAL] = 6;
+        game.inv[B_METAL] = 4; game.inv[B_COPPER] = 9; game.inv[B_SAND] = 7;
+        game.inv[B_MOSS] = 3; game.inv[B_TABLE] = 1; game.inv[B_CHEST] = 2;
+        for (int i = 0; i < 9; ++i) game.hotbar_[i] = (uint8_t)(i < 5 ? (i + 1) : 0);
+        game.sel = 2;
+    }
+    if (getenv("BAGDRAG")) {                  // the stack lifted by a finger, mid-drag
+        game.screen_ = SC_PLAY; game.invOpen_ = true;
+        game.inv[B_REGOLITH] = 32; game.inv[B_ROCK] = 11; game.inv[B_CRYSTAL] = 6;
+        game.inv[B_COPPER] = 9; game.inv[B_METAL] = 4;
+        for (int i = 0; i < 5; ++i) game.hotbar_[i] = (uint8_t)(i + 1);
+        game.sel = 2; game.layout();
+        game.bagDragPtr_ = 21; game.bagDragFrom_ = -1; game.bagDragged_ = true;
+        game.bagDragBlk_ = B_COPPER;
+        game.bagDragX_ = game.invHotX_ + 5 * (game.invHotS_ + game.invHotG_) + game.invHotS_ * 0.5f;
+        game.bagDragY_ = game.invHotY_ + game.invHotS_ * 0.75f;
+    }
     if (getenv("INTRO")) { game.screen_ = SC_INTRO; game.introT_ = atof(getenv("INTRO")); }
     if (getenv("CRAFT")) {
         game.screen_ = SC_PLAY;

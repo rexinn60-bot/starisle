@@ -23,7 +23,8 @@ enum BtnId {
     BTN_SLOT_BASE = 100,
     BTN_INV_BASE = 200,
     BTN_CHEST_BASE = 300,
-    BTN_RECIPE_BASE = 400
+    BTN_RECIPE_BASE = 400,
+    BTN_BAGHOT_BASE = 500
 };
 
 enum Screen { SC_SPLASH = 0, SC_INTRO, SC_MENU, SC_PLAY };
@@ -76,6 +77,9 @@ public:
     float splashT_ = 0;
     float introT_ = 0;
     float craftPx_ = 0, craftPy_ = 0, craftPw_ = 0, craftPh_ = 0;
+    float invPx_ = 0, invPy_ = 0, invPw_ = 0, invPh_ = 0;      // the pack sheet
+    float invHotX_ = 0, invHotY_ = 0, invHotS_ = 0, invHotG_ = 0;   // its hotbar row
+    float invGridX_ = 0, invGridY_ = 0;
 
     const std::vector<Btn>& buttons() const { return btns_; }
     V3 eye() const { return v3(camPos.x, camPos.y + 1.62f, camPos.z); }
@@ -95,6 +99,12 @@ public:
     std::vector<ChestBox> chests_;
     bool chestOpen_ = false;
     bool craftOpen_ = false;
+    // 0.3.8 pack drag: an item picked up in the pack follows the finger until it is dropped
+    int bagDragPtr_ = -1;
+    int bagDragFrom_ = -1;        // -1 = grabbed from the pack grid, >=0 = grabbed from hotbar slot
+    uint8_t bagDragBlk_ = 0;
+    float bagDragX_ = 0, bagDragY_ = 0;
+    bool bagDragged_ = false;
     int craftSel_ = 0;
     M4 vp_ = m4Identity();           // current view-projection, the particle layer projects with it
 

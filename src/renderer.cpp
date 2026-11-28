@@ -721,6 +721,7 @@ void Renderer::buildUiTexture() {
 // ---------------------------------------------------------------- init
 bool Renderer::init(std::string* err) {
     font.init();
+    for (int i = 0; i < NCH; ++i) { chunks_[i].vao = 0; chunks_[i].vbo = 0; chunks_[i].ibo = 0; chunks_[i].count = 0; }
     progSky_ = compile(kSkyVS, kSkyFS, "sky", err);
     progWorld_ = compile(kWorldVS, kWorldFS, "world", err);
     progUi_ = compile(kUiVS, kUiFS, "ui", err);
@@ -805,12 +806,33 @@ void Renderer::shutdown() {
         if (chunks_[i].vbo) glDeleteBuffers(1, &chunks_[i].vbo);
         if (chunks_[i].ibo) glDeleteBuffers(1, &chunks_[i].ibo);
         if (chunks_[i].vao) glDeleteVertexArrays(1, &chunks_[i].vao);
+        // 0.3.8: a GL name is meaningless once the context is gone. If these were left
+        // non-zero, the next init() would think the chunk was already uploaded, bind a dead
+        // VAO and the whole island would silently stop drawing after a resume.
+        chunks_[i].vao = 0; chunks_[i].vbo = 0; chunks_[i].ibo = 0; chunks_[i].count = 0;
     }
     if (atlas_) glDeleteTextures(1, &atlas_);
     if (uiTex_) glDeleteTextures(1, &uiTex_);
     if (whiteTex_) glDeleteTextures(1, &whiteTex_);
     if (cjkTex_) glDeleteTextures(1, &cjkTex_);
-    cjkTex_ = 0;
+    if (crackTex_) glDeleteTextures(1, &crackTex_);
+    atlas_ = 0; uiTex_ = 0; whiteTex_ = 0; cjkTex_ = 0; crackTex_ = 0;
+    if (skyVbo_) glDeleteBuffers(1, &skyVbo_);
+    if (lineVbo_) glDeleteBuffers(1, &lineVbo_);
+    if (uiVbo_) glDeleteBuffers(1, &uiVbo_);
+    if (quadVbo_) glDeleteBuffers(1, &quadVbo_);
+    if (skyVao_) glDeleteVertexArrays(1, &skyVao_);
+    if (lineVao_) glDeleteVertexArrays(1, &lineVao_);
+    if (uiVao_) glDeleteVertexArrays(1, &uiVao_);
+    if (quadVao_) glDeleteVertexArrays(1, &quadVao_);
+    skyVao_ = 0; skyVbo_ = 0; lineVao_ = 0; lineVbo_ = 0;
+    uiVao_ = 0; uiVbo_ = 0; quadVao_ = 0; quadVbo_ = 0;
+    if (progSky_) glDeleteProgram(progSky_);
+    if (progWorld_) glDeleteProgram(progWorld_);
+    if (progUi_) glDeleteProgram(progUi_);
+    if (progLine_) glDeleteProgram(progLine_);
+    if (progQuad_) glDeleteProgram(progQuad_);
+    progSky_ = 0; progWorld_ = 0; progUi_ = 0; progLine_ = 0; progQuad_ = 0;
     ready_ = false;
 }
 
@@ -824,6 +846,15 @@ void Renderer::syncWorld(World& w) {
         w.clearDirty(i);
         w.buildChunk(i % NCX, i / NCX, md);
         ChunkGpu& c = chunks_[i];
+        // 0.3.8: after a resume a name kept from the dead context looks valid but is not - the
+        // driver may hand the same name to something else. Re-create whenever GL says it is gone.
+        if (c.vao && !glIsVertexArray(c.vao)) {
+            GLuint oldV = c.vbo, oldI = c.ibo;
+            c.vao = 0;
+            if (oldV) glDeleteBuffers(1, &oldV);
+            if (oldI) glDeleteBuffers(1, &oldI);
+            c.vbo = 0; c.ibo = 0;
+        }
         if (!c.vao) {
             glGenVertexArrays(1, &c.vao);
             glGenBuffers(1, &c.vbo);

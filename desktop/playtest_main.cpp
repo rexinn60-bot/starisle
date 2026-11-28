@@ -585,11 +585,56 @@ int main(int argc, char** argv) {
         check("the pack stays open after picking a cell", bg.g.invOpen_ && bg.g.hotbar_[2] == B_GLASS, buf);
     }
 
+    // 28e) dragging a stack out of the pack and dropping it on a hotbar slot binds it there
+    {
+        Harness dg; dg.w = hs.w; dg.h = hs.h; dg.g.init(dg.w, dg.h, dir, true);
+        dg.g.screen_ = SC_PLAY; dg.g.invOpen_ = true; dg.g.sel = 0;
+        dg.g.inv[B_CRYSTAL] = 7; dg.g.hotbar_[4] = 0; dg.g.layout();
+        const Btn* cell = nullptr; const Btn* slot = nullptr;
+        for (const Btn& b : dg.g.buttons()) {
+            if (b.id == BTN_INV_BASE + (int)B_CRYSTAL - 1) cell = &b;
+            if (b.id == BTN_BAGHOT_BASE + 4) slot = &b;
+        }
+        if (cell && slot) {
+            float cx = (cell->x + cell->w * 0.5f) / dg.w, cy = (cell->y + cell->h * 0.5f) / dg.h;
+            float sx = (slot->x + slot->w * 0.5f) / dg.w, sy = (slot->y + slot->h * 0.5f) / dg.h;
+            dg.touch(7, 0, cx, cy);
+            dg.touch(7, 1, (cx + sx) * 0.5f, (cy + sy) * 0.5f);
+            dg.touch(7, 2, sx, sy);
+        }
+        snprintf(buf, sizeof buf, "slot4=%d sel=%d drag=%d", (int)dg.g.hotbar_[4], dg.g.sel, (int)dg.g.bagDragPtr_);
+        check("drag from the pack fills the hotbar slot it is dropped on",
+              dg.g.hotbar_[4] == B_CRYSTAL && dg.g.sel == 4 && dg.g.bagDragPtr_ == -1, buf);
+    }
+
+    // 28f) dragging between two hotbar slots swaps them
+    {
+        Harness sg; sg.w = hs.w; sg.h = hs.h; sg.g.init(sg.w, sg.h, dir, true);
+        sg.g.screen_ = SC_PLAY; sg.g.invOpen_ = true;
+        sg.g.hotbar_[1] = B_ICE; sg.g.hotbar_[6] = B_LAMP; sg.g.layout();
+        const Btn* a = nullptr; const Btn* b2 = nullptr;
+        for (const Btn& b : sg.g.buttons()) {
+            if (b.id == BTN_BAGHOT_BASE + 1) a = &b;
+            if (b.id == BTN_BAGHOT_BASE + 6) b2 = &b;
+        }
+        if (a && b2) {
+            float ax = (a->x + a->w * 0.5f) / sg.w, ay = (a->y + a->h * 0.5f) / sg.h;
+            float bx = (b2->x + b2->w * 0.5f) / sg.w, by = (b2->y + b2->h * 0.5f) / sg.h;
+            sg.touch(9, 0, ax, ay);
+            sg.touch(9, 1, bx, by);
+            sg.touch(9, 2, bx, by);
+        }
+        snprintf(buf, sizeof buf, "slot1=%d slot6=%d", (int)sg.g.hotbar_[1], (int)sg.g.hotbar_[6]);
+        check("dragging between hotbar slots swaps them",
+              sg.g.hotbar_[1] == B_LAMP && sg.g.hotbar_[6] == B_ICE, buf);
+    }
+
     // 29) the pack opens with the bag button and can refill the selected slot
     {
         hs.g.screen_ = SC_PLAY;
         hs.g.invOpen_ = false;
         hs.g.hotbar_[2] = B_ICE;
+        hs.g.inv[B_GLASS] = 5;
         hs.g.layout();
         const Btn* bag = nullptr;
         for (const Btn& b : hs.g.buttons()) if (b.id == BTN_BAG) bag = &b;

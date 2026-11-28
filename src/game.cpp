@@ -247,10 +247,21 @@ void Game::layout() {
         const int COLS = 5, ROWS = 3;
         float gridW = COLS * cw + (COLS - 1) * cg;
         float gridH = ROWS * cw + (ROWS - 1) * cg;
-        float gx = (w_ - gridW) * 0.5f, gy = (h_ - gridH) * 0.5f + 14 * u;
+        float hs = 50 * u, hg = 6 * u;
+        float hotW = 9 * hs + 8 * hg;
+        invPw_ = std::max(gridW, hotW) + 56 * u;
+        invPh_ = 92 * u + gridH + 46 * u + hs + 76 * u;
+        invPx_ = (w_ - invPw_) * 0.5f; invPy_ = (h_ - invPh_) * 0.5f;
+        invGridX_ = invPx_ + (invPw_ - gridW) * 0.5f;
+        invGridY_ = invPy_ + 92 * u;
+        invHotX_ = invPx_ + (invPw_ - hotW) * 0.5f;
+        invHotY_ = invGridY_ + gridH + 46 * u;
+        invHotS_ = hs; invHotG_ = hg;
         for (int i = 0; i < COLS * ROWS; ++i)
-            add(gx + (i % COLS) * (cw + cg), gy + (i / COLS) * (cw + cg), cw, cw, BTN_INV_BASE + i, "");
-        add((w_ - 180 * u) * 0.5f, gy + gridH + 22 * u, 180 * u, 50 * u, BTN_INV_CLOSE, T(lang, S_BACK));
+            add(invGridX_ + (i % COLS) * (cw + cg), invGridY_ + (i / COLS) * (cw + cg), cw, cw, BTN_INV_BASE + i, "");
+        for (int i = 0; i < 9; ++i)
+            add(invHotX_ + i * (hs + hg), invHotY_, hs, hs, BTN_BAGHOT_BASE + i, "");
+        add((w_ - 180 * u) * 0.5f, invPy_ + invPh_ - 62 * u, 180 * u, 50 * u, BTN_INV_CLOSE, T(lang, S_BACK));
     }
 }
 
@@ -383,15 +394,34 @@ void Game::onDown(int id, float x, float y) {
     if (invOpen_) {
         for (const Btn& b : btns_) {
             if (x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) continue;
-            if (b.id == BTN_INV_CLOSE) { invOpen_ = false; audio_.click(); layout(); return; }
-            if (b.id >= BTN_INV_BASE) {
+            if (b.id == BTN_INV_CLOSE) {
+                bagDragPtr_ = -1; bagDragged_ = false;
+                invOpen_ = false; audio_.click(); layout(); return;
+            }
+            if (b.id >= BTN_INV_BASE && b.id < BTN_BAGHOT_BASE) {
                 int idx = b.id - BTN_INV_BASE;
-                if (idx >= 0 && idx < 15 && idx + 1 < B_COUNT) {
-                    hotbar_[sel] = (uint8_t)(idx + 1);   // cell i holds block i+1 (block 0 is air)
+                if (idx >= 0 && idx < 15 && idx + 1 < B_COUNT && inv[(uint8_t)(idx + 1)] > 0) {
+                    // 0.3.8: pick the stack up - it follows the finger until it is dropped
+                    bagDragPtr_ = id; bagDragFrom_ = -1; bagDragged_ = false;
+                    bagDragBlk_ = (uint8_t)(idx + 1);
+                    bagDragX_ = x; bagDragY_ = y;
+                    for (Ptr& p : ptrs_) if (p.id == id) { p.role = 9; p.px = x; p.py = y; }
                     audio_.click();
-                    sayId(S_HOTBAR_SET);
                 }
-                return;                              // 0.3.7: the pack stays open until 返回 is pressed
+                return;
+            }
+            if (b.id >= BTN_BAGHOT_BASE && b.id < BTN_BAGHOT_BASE + 9) {
+                int slot = b.id - BTN_BAGHOT_BASE;
+                sel = slot;                                   // tapping a hotbar slot selects it
+                if (hotbar_[slot] != 0) {
+                    bagDragPtr_ = id; bagDragFrom_ = slot; bagDragged_ = false;
+                    bagDragBlk_ = hotbar_[slot];
+                    bagDragX_ = x; bagDragY_ = y;
+                    for (Ptr& p : ptrs_) if (p.id == id) { p.role = 9; p.px = x; p.py = y; }
+                }
+                audio_.click();
+                layout();
+                return;
             }
         }
         return;
@@ -488,6 +518,10 @@ void Game::onMove(int id, float x, float y) {
             else if (p.btn == 12) { volSfx_ = t; audio_.setSfxVol(t); }
             else if (p.btn == 13) { volStep_ = t; audio_.setStepVol(t); }
             p.px = x; p.py = y;
+        } else if (p.role == 9) {
+            bagDragX_ = x; bagDragY_ = y;
+            float u = h_ / 720.0f;
+            if (fabsf(x - p.ox) > 14.0f * u || fabsf(y - p.oy) > 14.0f * u) bagDragged_ = true;
         } else if (p.role == 8) {
             float u = h_ / 720.0f;
             int e = p.btn;
@@ -505,10 +539,38 @@ void Game::onMove(int id, float x, float y) {
     }
 }
 
+static const Btn* hitBtn(const std::vector<Btn>& bs, float x, float y) {
+    for (const Btn& b : bs) if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return &b;
+    return nullptr;
+}
+
 void Game::onUp(int id, float x, float y) {
-    (void)x; (void)y;
     for (Ptr& p : ptrs_) {
         if (p.id != id) continue;
+
+        if (p.role == 9 && bagDragPtr_ == id) {          // drop the carried stack
+            const Btn* b = hitBtn(btns_, x, y);
+            if (b && b->id >= BTN_BAGHOT_BASE && b->id < BTN_BAGHOT_BASE + 9) {
+                int slot = b->id - BTN_BAGHOT_BASE;
+                if (bagDragFrom_ >= 0 && bagDragFrom_ != slot) {   // hotbar -> hotbar: swap them
+                    uint8_t t = hotbar_[slot];
+                    hotbar_[slot] = hotbar_[bagDragFrom_];
+                    hotbar_[bagDragFrom_] = t;
+                    audio_.click();
+                } else if (bagDragFrom_ < 0) {
+                    hotbar_[slot] = bagDragBlk_;      // pack -> hotbar slot
+                    sayId(S_HOTBAR_SET);
+                    audio_.click();
+                }
+                sel = slot;
+            } else if (!bagDragged_ && bagDragFrom_ < 0) {
+                hotbar_[sel] = bagDragBlk_;           // a plain tap still fills the selected slot
+                sayId(S_HOTBAR_SET);
+                audio_.click();
+            }
+            bagDragPtr_ = -1; bagDragFrom_ = -1; bagDragged_ = false;
+            layout();
+        }
 
         if (p.role == 2 && lookPtr_ == p.id) lookPtr_ = -1;
         if (p.role == 1 && joyPtr_ == p.id) { joyPtr_ = -1; joyX_ = 0; joyY_ = 0; }
@@ -1136,10 +1198,10 @@ void Game::drawMenu(Renderer& r) {
             textCenterS(r, cx, ty, px, t, 0.86f, 0.80f, 0.62f, 0.95f, u);
         }
         // plain build tag bottom-right, minecraft style; the play hint has no place on a menu
-        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.7"), h_ - 34 * u, 1.6f * u,
-                 "STARISLE  v0.3.7", 0.05f, 0.05f, 0.06f, 0.9f);
-        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.7"), h_ - 36 * u, 1.6f * u,
-                 "STARISLE  v0.3.7", 0.62f, 0.66f, 0.72f, 0.9f);
+        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.8"), h_ - 34 * u, 1.6f * u,
+                 "STARISLE  v0.3.8", 0.05f, 0.05f, 0.06f, 0.9f);
+        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.8"), h_ - 36 * u, 1.6f * u,
+                 "STARISLE  v0.3.8", 0.62f, 0.66f, 0.72f, 0.9f);
     }
 
     if (savesOpen_) {
@@ -1400,27 +1462,45 @@ void Game::drawInventory(Renderer& r) {
     float cx = w_ * 0.5f;
     r.uiRect(0, 0, (float)w_, (float)h_, 0.0f, 0.0f, 0.0f, 0.52f);
 
-    float cw = 64 * u, cg = 10 * u;
-    float pw = 5 * cw + 4 * cg + 56 * u;
-    float phh = 3 * cw + 2 * cg + 168 * u;
-    float px = (w_ - pw) * 0.5f, py = (h_ - phh) * 0.5f;
-    mcPanel(r, px, py, pw, phh, u);
-    textCenterS(r, cx, py + 22 * u, 3.0f * u, T(lang, S_BAG), 0.95f, 0.96f, 0.97f, 1.0f, u);
-    r.uiRect(px + 24 * u, py + 64 * u, pw - 48 * u, 2.0f * u, 0.36f, 0.37f, 0.39f, 1.0f);
-    textCenterS(r, cx, py + 82 * u, 1.5f * u, T(lang, S_INV_HINT), 0.86f, 0.86f, 0.84f, 0.95f, u);
+    mcPanel(r, invPx_, invPy_, invPw_, invPh_, u);
+    textCenterS(r, cx, invPy_ + 20 * u, 3.0f * u, T(lang, S_BAG), 0.95f, 0.96f, 0.97f, 1.0f, u);
+    r.uiRect(invPx_ + 24 * u, invPy_ + 62 * u, invPw_ - 48 * u, 2.0f * u, 0.42f, 0.43f, 0.45f, 1.0f);
+    textCenterS(r, cx, invPy_ + 74 * u, 1.5f * u, T(lang, S_INV_HINT), 0.86f, 0.86f, 0.84f, 0.95f, u);
 
+    // pack grid
     for (const Btn& b : btns_) {
-        if (b.id < BTN_INV_BASE || b.id == BTN_INV_CLOSE) continue;
+        if (b.id < BTN_INV_BASE || b.id >= BTN_BAGHOT_BASE) continue;
         int idx = b.id - BTN_INV_BASE;
         if (idx < 0 || idx >= 15) continue;
         uint8_t blk = (uint8_t)(idx + 1);
         if (blk >= B_COUNT) { mcSlot(r, b.x, b.y, b.w, u, false); continue; }
-        bool inSlot = (hotbar_[sel] == blk);
-        mcSlot(r, b.x, b.y, b.w, u, inSlot);
-        itemCell(r, b.x, b.y, b.w, u, blk, inv[blk]);
+        bool lifted = (bagDragPtr_ >= 0 && bagDragFrom_ < 0 && bagDragBlk_ == blk);
+        mcSlot(r, b.x, b.y, b.w, u, false);
+        if (!lifted) itemCell(r, b.x, b.y, b.w, u, blk, inv[blk]);
     }
+
+    // hotbar row inside the sheet: drag a stack here to bind it to that slot
+    textCenterS(r, cx, invHotY_ - 22 * u, 1.4f * u, T(lang, S_HOTBAR), 0.78f, 0.80f, 0.82f, 1.0f, u);
+    for (const Btn& b : btns_) {
+        if (b.id < BTN_BAGHOT_BASE || b.id >= BTN_BAGHOT_BASE + 9) continue;
+        int slot = b.id - BTN_BAGHOT_BASE;
+        bool lifted = (bagDragPtr_ >= 0 && bagDragFrom_ == slot);
+        mcSlot(r, b.x, b.y, b.w, u, slot == sel && !lifted);
+        uint8_t blk = hotbar_[slot];
+        // the hotbar row shows what the slot will place; the pile itself (and its count) lives in the pack
+        if (blk < B_COUNT && !lifted) itemCell(r, b.x, b.y, b.w, u, blk, inv[blk] > 0 ? 1 : 0);
+    }
+
     for (const Btn& b : btns_)
         if (b.id == BTN_INV_CLOSE) mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 2.2f * u);
+
+    // the carried stack rides on the finger, slightly above it so the fingertip never hides it
+    if (bagDragPtr_ >= 0 && bagDragBlk_ < B_COUNT) {
+        float s2 = 56 * u;
+        float dx = bagDragX_ - s2 * 0.5f, dy = bagDragY_ - s2 - 12 * u;
+        r.uiRect(dx + 2 * u, dy + 2 * u, s2, s2, 0.0f, 0.0f, 0.0f, 0.35f);
+        itemCell(r, dx, dy, s2, u, bagDragBlk_, 1);
+    }
 }
 
 void Game::openChestAt(int x, int y, int z) {

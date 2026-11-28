@@ -17,7 +17,7 @@ enum StrId {
     S_BAG, S_INV_HINT, S_STEP_VOL, S_LAY_SAVE, S_LAY_RESET, S_TAP_START,
     S_CHEST_HINT, S_TAP_CHEST,
     S_CRAFT, S_TAP_TABLE, S_CRAFT_HINT, S_MAKE, S_NEED, S_CRAFT_OK, S_NO_MATS,
-    S_INTRO1, S_INTRO2, S_INTRO3, S_COUNT
+    S_INTRO1, S_INTRO2, S_INTRO3, S_HOTBAR, S_COUNT
 };
 
 struct StrDef { const char* en; const char* zh; };
@@ -92,7 +92,7 @@ static const StrDef kStrings[S_COUNT] = {
     /* S_LAYOUT_SAVED*/ {"LAYOUT SAVED", "布局已保存"},
     /* S_HOTBAR_SET  */ {"PUT INTO THIS SLOT", "已放入当前格"},
     /* S_BAG         */ {"PACK", "背包"},
-    /* S_INV_HINT    */ {"TAP A BLOCK TO FILL THE SELECTED SLOT", "点方块 放进选中的格子"},
+    /* S_INV_HINT    */ {"HOLD A BLOCK AND DRAG IT DOWN TO THE HOTBAR", "按住方块 拖到下面的物品栏"},
     /* S_STEP_VOL    */ {"FOOTSTEPS", "脚步声"},
     /* S_LAY_SAVE    */ {"SAVE", "保存"},
     /* S_LAY_RESET   */ {"RESET", "复位"},
@@ -109,6 +109,7 @@ static const StrDef kStrings[S_COUNT] = {
     /* S_INTRO1      */ {"An island drifts above the terminator line.", "轨道上漂着一座岛，尘土被风磨成一片灰白。"},
     /* S_INTRO2      */ {"The oxygen rig still hums. It is all you have.", "制氧机还在响，你只有它，和手里的一把镐。"},
     /* S_INTRO3      */ {"Dig down. Build out. Leave a mark in the starlight.", "往下挖，往外建，把自己留在这片星光里。"},
+    /* S_HOTBAR      */ {"HOTBAR", "物品栏"},
 };
 
 inline const char* T(int lang, int id) { return (lang == LANG_ZH) ? kStrings[id].zh : kStrings[id].en; }
