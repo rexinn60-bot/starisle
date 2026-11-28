@@ -18,12 +18,15 @@ enum BtnId {
     BTN_LAY_SAVE, BTN_LAY_RESET, BTN_LAY_DONE,
     BTN_INV_CLOSE,
     BTN_CHEST_CLOSE,
+    BTN_CRAFT_CLOSE,
+    BTN_CRAFT_MAKE,
     BTN_SLOT_BASE = 100,
     BTN_INV_BASE = 200,
-    BTN_CHEST_BASE = 300
+    BTN_CHEST_BASE = 300,
+    BTN_RECIPE_BASE = 400
 };
 
-enum Screen { SC_SPLASH = 0, SC_MENU, SC_PLAY };
+enum Screen { SC_SPLASH = 0, SC_INTRO, SC_MENU, SC_PLAY };
 // movable on-screen controls: [0] stick, [1] jump, [2] mine, [3] place, [4] bag
 enum LayElem { LE_JOY = 0, LE_JUMP, LE_MINE, LE_PLACE, LE_BAG, LE_COUNT };
 
@@ -71,6 +74,8 @@ public:
     bool layoutEdit_ = false;     // drag controls around and save
     float lox_[LE_COUNT], loy_[LE_COUNT];   // per-control offsets, in "u" units, persisted
     float splashT_ = 0;
+    float introT_ = 0;
+    float craftPx_ = 0, craftPy_ = 0, craftPw_ = 0, craftPh_ = 0;
 
     const std::vector<Btn>& buttons() const { return btns_; }
     V3 eye() const { return v3(camPos.x, camPos.y + 1.62f, camPos.z); }
@@ -89,6 +94,8 @@ public:
     std::vector<Drop> drops_;
     std::vector<ChestBox> chests_;
     bool chestOpen_ = false;
+    bool craftOpen_ = false;
+    int craftSel_ = 0;
     M4 vp_ = m4Identity();           // current view-projection, the particle layer projects with it
 
     static const int kHotbar[9];
@@ -112,6 +119,11 @@ private:
     void drawSplash(Renderer& r);
     void drawInventory(Renderer& r);
     void drawChest(Renderer& r);
+    void drawCraft(Renderer& r);
+    void drawIntro(Renderer& r);
+    void openTableAt(int x, int y, int z);
+    bool canCraft(int idx) const;
+    void makeCraft(int idx);
     void openChestAt(int x, int y, int z);
     void saveChests();
     void loadChests();

@@ -612,6 +612,27 @@ void Renderer::buildAtlas() {
         tile(19, x, y, r0, g0, b0);
     }
 
+    // 20 crafting table top: an oak slab with the 2x2 recipe grid burned into it
+    for (int y = 0; y < T; ++y) for (int x = 0; x < T; ++x) {
+        float n = h2(x, y, 203) / 255.0f;
+        float plank = (y % 5 == 0) ? 0.80f : 1.0f;
+        float v = (0.90f + 0.14f * n) * plank;
+        float grid = ((x == 7 || x == 8) || (y == 7 || y == 8)) ? 0.62f : 1.0f;
+        float rim = (x < 1 || y < 1 || x > T - 2 || y > T - 2) ? 0.72f : 1.0f;
+        tile(20, x, y, 0.60f * v * grid * rim, 0.41f * v * grid * rim, 0.21f * v * grid * rim);
+    }
+
+    // 21 crafting table side: planks, a tool rack shadow and two legs
+    for (int y = 0; y < T; ++y) for (int x = 0; x < T; ++x) {
+        float n = h2(x, y, 213) / 255.0f;
+        float plank = (y % 5 == 0) ? 0.74f : 1.0f;
+        float v = (0.86f + 0.14f * n) * plank;
+        float legs = (y > 11 && (x < 2 || x > T - 3)) ? 0.56f : 1.0f;
+        float saw = (y >= 4 && y <= 6 && x >= 3 && x <= 12) ? 0.88f : 1.0f;   // a saw hanging on the side
+        float rim = (x < 1 || y < 1) ? 0.75f : 1.0f;
+        tile(21, x, y, 0.55f * v * legs * saw * rim, 0.37f * v * legs * saw * rim, 0.19f * v * legs * saw * rim);
+    }
+
     // 18 the suit sleeve the arm comes out of
     for (int y = 0; y < T; ++y) for (int x = 0; x < T; ++x) {
         float shade = 0.92f + 0.08f * ((float)y / (float)T);
@@ -796,8 +817,10 @@ void Renderer::shutdown() {
 // ---------------------------------------------------------------- world
 void Renderer::syncWorld(World& w) {
     MeshData md;
+    int budget = 3;                       // 0.3.7: a whole-chunk rebuild is a few ms; never do 16 in one frame
     for (int i = 0; i < NCH; ++i) {
         if (!w.chunkDirty(i)) continue;
+        if (budget-- <= 0) break;
         w.clearDirty(i);
         w.buildChunk(i % NCX, i / NCX, md);
         ChunkGpu& c = chunks_[i];
@@ -826,7 +849,11 @@ void Renderer::syncWorld(World& w) {
 }
 
 void Renderer::drawSky(const M4& invVP, V3 cam, float time, float spin) {
-    glDisable(GL_DEPTH_TEST);
+    // 0.3.7 perf: the sky is drawn AFTER the world now. The full-screen triangle writes
+    // depth 1.0, and LEQUAL means every pixel the terrain already covered is rejected
+    // before the (very expensive) planet shader runs.
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
     glDepthMask(GL_FALSE);
     glDisable(GL_CULL_FACE);
     glUseProgram(progSky_);
@@ -838,6 +865,7 @@ void Renderer::drawSky(const M4& invVP, V3 cam, float time, float spin) {
     glDrawArrays(GL_TRIANGLES, 0, 3);
     glBindVertexArray(0);
     glDepthMask(GL_TRUE);
+    glDepthFunc(GL_LESS);
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
 }

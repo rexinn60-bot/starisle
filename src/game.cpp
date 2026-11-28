@@ -8,6 +8,19 @@ const int Game::kHotbar[9] = {B_REGOLITH, B_ROCK, B_ICE, B_CRYSTAL, B_METAL, B_L
 
 static const char* blockName(uint8_t b) { return blockDef(b).name; }
 
+// 0.3.7 crafting: every recipe is a short ingredient list, checked and consumed in one step.
+struct CraftIn { uint8_t b; uint8_t n; };
+struct CraftRec { uint8_t out; uint8_t outN; CraftIn in[3]; int inN; };
+static const CraftRec kRecipes[] = {
+    /* 0 */ {B_TABLE,  1, {{B_COPPER, 3}, {B_ROCK,    2}, {0, 0}}, 2},   // the table itself, so you can build more
+    /* 1 */ {B_STRUT,  2, {{B_METAL,  3}, {0, 0},      {0, 0}}, 1},
+    /* 2 */ {B_CHEST,  1, {{B_COPPER, 4}, {B_METAL,   2}, {0, 0}}, 2},
+    /* 3 */ {B_LAMP,   2, {{B_CRYSTAL,2}, {B_METAL,   1}, {0, 0}}, 2},
+    /* 4 */ {B_GLASS,  2, {{B_SAND,   3}, {B_CRYSTAL, 1}, {0, 0}}, 2},
+    /* 5 */ {B_O2GEN,   1, {{B_CRYSTAL,3}, {B_METAL,   3}, {B_LAMP, 1}}, 3},
+};
+static const int kRecipeCount = (int)(sizeof(kRecipes) / sizeof(kRecipes[0]));
+
 static int blockStrId(uint8_t b) {
     switch (b) {
         case B_ROCK:    return S_B_ROCK;
@@ -22,6 +35,8 @@ static int blockStrId(uint8_t b) {
         case B_COPPER:  return S_B_COPPER;
         case B_MOSS:    return S_B_MOSS;
         case B_SAND:    return S_B_SAND;
+        case B_CHEST:   return S_B_CHEST;
+        case B_TABLE:   return S_B_TABLE;
         default:        return S_B_AIR;
     }
 }
@@ -203,7 +218,16 @@ void Game::layout() {
         add(16 * u + 252 * u, hy, 118 * u, hh, BTN_LAY_DONE, T(lang, S_CLOSE));
     }
 
-    if (chestOpen_) {
+    if (craftOpen_) {
+        btns_.clear();
+        float pw = 700 * u, phh = 520 * u;
+        float px = (w_ - pw) * 0.5f, py = (h_ - phh) * 0.5f;
+        craftPx_ = px; craftPy_ = py; craftPw_ = pw; craftPh_ = phh;
+        for (int i = 0; i < kRecipeCount; ++i)
+            add(px + 22 * u, py + 96 * u + i * 60 * u, 330 * u, 52 * u, BTN_RECIPE_BASE + i, "");
+        add(px + 388 * u, py + phh - 92 * u, 250 * u, 56 * u, BTN_CRAFT_MAKE, T(lang, S_MAKE));
+        add(px + pw - 146 * u, py + 14 * u, 130 * u, 46 * u, BTN_CRAFT_CLOSE, T(lang, S_BACK));
+    } else if (chestOpen_) {
         btns_.clear();
         float cw = 64 * u, cg = 10 * u;
         float pw = 5 * cw + 4 * cg + 56 * u;
@@ -233,8 +257,12 @@ void Game::layout() {
 // ---------------------------------------------------------------- input
 void Game::onDown(int id, float x, float y) {
     float u = h_ / 720.0f;
-    if (splashT_ >= 0.0f && screen_ == SC_SPLASH) {        // tap the logo to skip it
+    if (screen_ == SC_SPLASH) {                            // tap the logo to skip it
         splashT_ = 99.0f;
+        return;
+    }
+    if (screen_ == SC_INTRO) {                             // tap the intro to jump to the title
+        introT_ = 99.0f;
         return;
     }
     if (settingsOpen_) {
@@ -316,6 +344,16 @@ void Game::onDown(int id, float x, float y) {
         return;                                  // editing owns every touch: no digging, no looking
     }
 
+    if (craftOpen_) {
+        for (const Btn& b : btns_) {
+            if (x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) continue;
+            if (b.id == BTN_CRAFT_CLOSE) { craftOpen_ = false; audio_.click(); layout(); return; }
+            if (b.id == BTN_CRAFT_MAKE) { makeCraft(craftSel_); return; }
+            if (b.id >= BTN_RECIPE_BASE) { craftSel_ = b.id - BTN_RECIPE_BASE; audio_.click(); return; }
+        }
+        return;
+    }
+
     if (chestOpen_) {
         for (const Btn& b : btns_) {
             if (x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) continue;
@@ -353,9 +391,7 @@ void Game::onDown(int id, float x, float y) {
                     audio_.click();
                     sayId(S_HOTBAR_SET);
                 }
-                invOpen_ = false;
-                layout();
-                return;
+                return;                              // 0.3.7: the pack stays open until 返回 is pressed
             }
         }
         return;
@@ -532,7 +568,15 @@ void Game::update(const InputFrame& in, float dt) {
 
     if (screen_ == SC_SPLASH) {
         splashT_ += dt;
-        if (splashT_ > 4.0f) { screen_ = SC_MENU; splashT_ = 0; audio_.splash(); }
+        if (splashT_ > 4.0f) { screen_ = SC_INTRO; introT_ = 0; splashT_ = 0; audio_.splash(); }
+        return;
+    }
+
+    if (screen_ == SC_INTRO) {          // 0.3.7: three lines drift past the island before the title
+        introT_ += dt;
+        menuT_ += dt;
+        updateParts(dt);
+        if (introT_ > 8.4f) { screen_ = SC_MENU; introT_ = 0; }
         return;
     }
 
@@ -549,12 +593,12 @@ void Game::update(const InputFrame& in, float dt) {
     aim = world.raycast(eye(), fwd, 5.6f);
 
     // mining is a button-only action now; a second finger is free to drag the camera meanwhile
-    bool mining = mineHeld_ && !chestOpen_ && !invOpen_;
+    bool mining = mineHeld_ && !chestOpen_ && !invOpen_ && !craftOpen_;
 
     if (!freeCam && !dead) {
         physics(dt);
         survival(dt);
-        if (placeHeld_ && !chestOpen_ && !invOpen_) tryPlace();
+        if (placeHeld_ && !chestOpen_ && !invOpen_ && !craftOpen_) tryPlace();
         placeTap_ = false;
         if (mining) tryMine(dt); else mineProgress_ *= 0.80f;
         stepLift_ *= 0.86f;
@@ -814,6 +858,12 @@ void Game::tryMine(float dt) {
 
 void Game::tryPlace() {
     if (!aim.hit || placeCooldown_ > 0) return;
+    if (world.get(aim.x, aim.y, aim.z) == B_TABLE) {   // aim at a table + press place = open crafting
+        openTableAt(aim.x, aim.y, aim.z);
+        placeCooldown_ = 0.20f;
+        audio_.click();
+        return;
+    }
     if (world.get(aim.x, aim.y, aim.z) == B_CHEST) {   // aim at a chest + press place = open it
         openChestAt(aim.x, aim.y, aim.z);
         placeCooldown_ = 0.20f;
@@ -851,7 +901,7 @@ void Game::render(Renderer& r, float time) {
         return;
     }
     V3 eyeP, fwd, upv;
-    if (screen_ == SC_MENU) {
+    if (screen_ == SC_MENU || screen_ == SC_INTRO) {
         // title screen backdrop: a slow orbit around the island
         float a = 2.35f + menuT_ * 0.045f;
         V3 c = v3(32.0f, 33.5f, 32.0f);
@@ -881,8 +931,8 @@ void Game::render(Renderer& r, float time) {
     if (hideSky) glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     r.syncWorld(world);
-    if (!hideSky) r.drawSky(invVP, eyeP, time, skySpin);
     r.drawWorld(vp, eyeP, time);
+    if (!hideSky) r.drawSky(invVP, eyeP, time, skySpin);   // after the world: depth kills covered pixels
     if (screen_ == SC_PLAY) {
         float mp = (previewMineProgress >= 0.0f) ? previewMineProgress : mineProgress_;
         if (aim.hit && !dead) {
@@ -900,7 +950,8 @@ void Game::render(Renderer& r, float time) {
         r.drawArm(vp, eyeP, fwd, upv, sw, bobT_, clampf(walkSpd_, 0.0f, 1.0f));
     }
     if (!hideHud) {
-        if (screen_ == SC_MENU) drawMenu(r);
+        if (screen_ == SC_INTRO) drawIntro(r);
+        else if (screen_ == SC_MENU) drawMenu(r);
         else drawHud(r);      // the pack / layout sheets are painted inside the same ui batch
     }
 }
@@ -920,13 +971,13 @@ static void textCenterS(Renderer& r, float cx, float y, float px, const std::str
 // ---------------------------------------------------------------- minecraft-ish widgets
 static void mcPanel(Renderer& r, float x, float y, float w, float h, float u) {
     const float t = 2.0f * u;
-    r.uiRect(x + 4 * u, y + 4 * u, w, h, 0.0f, 0.0f, 0.0f, 0.30f);
-    r.uiRect(x, y, w, h, 0.16f, 0.17f, 0.18f, 1.0f);
-    r.uiRect(x + t, y + t, w - 2 * t, h - 2 * t, 0.60f, 0.61f, 0.62f, 1.0f);
-    r.uiRect(x + t, y + t, w - 2 * t, t, 0.80f, 0.81f, 0.82f, 1.0f);
-    r.uiRect(x + t, y + t, t, h - 2 * t, 0.72f, 0.73f, 0.74f, 1.0f);
-    r.uiRect(x + t, y + h - 2 * t, w - 2 * t, t, 0.40f, 0.41f, 0.42f, 1.0f);
-    r.uiRect(x + w - 2 * t, y + t, t, h - 2 * t, 0.34f, 0.35f, 0.36f, 1.0f);
+    r.uiRect(x + 4 * u, y + 4 * u, w, h, 0.0f, 0.0f, 0.0f, 0.40f);
+    r.uiRect(x, y, w, h, 0.06f, 0.07f, 0.08f, 1.0f);
+    r.uiRect(x + t, y + t, w - 2 * t, h - 2 * t, 0.16f, 0.17f, 0.19f, 1.0f);
+    r.uiRect(x + t, y + t, w - 2 * t, t, 0.34f, 0.35f, 0.37f, 1.0f);
+    r.uiRect(x + t, y + t, t, h - 2 * t, 0.27f, 0.28f, 0.30f, 1.0f);
+    r.uiRect(x + t, y + h - 2 * t, w - 2 * t, t, 0.09f, 0.10f, 0.11f, 1.0f);
+    r.uiRect(x + w - 2 * t, y + t, t, h - 2 * t, 0.11f, 0.12f, 0.13f, 1.0f);
 }
 
 static void mcButton(Renderer& r, float x, float y, float w, float h, float u, bool pressed, const std::string& label, float px) {
@@ -946,10 +997,10 @@ static void mcButton(Renderer& r, float x, float y, float w, float h, float u, b
 
 static void mcSlot(Renderer& r, float x, float y, float s, float u, bool on) {
     float bw = 1.5f * u;
-    r.uiRect(x, y, s, s, 0.18f, 0.19f, 0.20f, 0.96f);
-    r.uiRect(x + bw, y + bw, s - 2 * bw, s - 2 * bw, 0.32f, 0.33f, 0.34f, 0.98f);
-    r.uiRect(x + bw, y + bw, s - 2 * bw, bw, 0.20f, 0.21f, 0.22f, 1.0f);
-    r.uiRect(x + bw, y + s - 2 * bw, s - 2 * bw, bw, 0.55f, 0.56f, 0.57f, 1.0f);
+    r.uiRect(x, y, s, s, 0.07f, 0.08f, 0.09f, 1.0f);
+    r.uiRect(x + bw, y + bw, s - 2 * bw, s - 2 * bw, 0.20f, 0.21f, 0.22f, 1.0f);
+    r.uiRect(x + bw, y + bw, s - 2 * bw, bw, 0.11f, 0.12f, 0.13f, 1.0f);
+    r.uiRect(x + bw, y + s - 2 * bw, s - 2 * bw, bw, 0.38f, 0.39f, 0.40f, 1.0f);
     if (on) {
         r.uiRect(x, y, s, 3.0f * u, 1.0f, 1.0f, 1.0f, 1.0f);
         r.uiRect(x, y + s - 3.0f * u, s, 3.0f * u, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -1085,17 +1136,17 @@ void Game::drawMenu(Renderer& r) {
             textCenterS(r, cx, ty, px, t, 0.86f, 0.80f, 0.62f, 0.95f, u);
         }
         // plain build tag bottom-right, minecraft style; the play hint has no place on a menu
-        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.6"), h_ - 34 * u, 1.6f * u,
-                 "STARISLE  v0.3.6", 0.05f, 0.05f, 0.06f, 0.9f);
-        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.6"), h_ - 36 * u, 1.6f * u,
-                 "STARISLE  v0.3.6", 0.62f, 0.66f, 0.72f, 0.9f);
+        r.uiText(w_ - 14 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.7"), h_ - 34 * u, 1.6f * u,
+                 "STARISLE  v0.3.7", 0.05f, 0.05f, 0.06f, 0.9f);
+        r.uiText(w_ - 16 * u - r.uiTextWidth(1.6f * u, "STARISLE  v0.3.7"), h_ - 36 * u, 1.6f * u,
+                 "STARISLE  v0.3.7", 0.62f, 0.66f, 0.72f, 0.9f);
     }
 
     if (savesOpen_) {
         float pw = 420 * u, phh = 380 * u;
         float px = (w_ - pw) * 0.5f, py = (h_ - phh) * 0.5f;
         mcPanel(r, px, py, pw, phh, u);
-        textCenter(r, w_ * 0.5f, py + 24 * u, 3.0f * u, T(lang, S_SAVES), 0.14f, 0.14f, 0.16f, 1.0f);
+        textCenter(r, w_ * 0.5f, py + 24 * u, 3.0f * u, T(lang, S_SAVES), 0.95f, 0.96f, 0.97f, 1.0f);
         // a small sep line, minecraft panels love those
         r.uiRect(px + 24 * u, py + 62 * u, pw - 48 * u, 2.0f * u, 0.36f, 0.37f, 0.39f, 1.0f);
         for (const Btn& b : btns_) {
@@ -1117,8 +1168,8 @@ void Game::drawSettingsSheet(Renderer& r) {
 }
 
 void Game::drawSettingsBody(Renderer& r, float u) {
-    textCenter(r, setPx_ + setPw_ * 0.5f, setPy_ + 20 * u, 2.9f * u, T(lang, S_SETTINGS), 0.13f, 0.13f, 0.15f, 1.0f);
-    r.uiRect(setPx_ + 28 * u, setPy_ + 58 * u, setPw_ - 56 * u, 2.0f * u, 0.38f, 0.39f, 0.41f, 1.0f);
+    textCenter(r, setPx_ + setPw_ * 0.5f, setPy_ + 20 * u, 2.9f * u, T(lang, S_SETTINGS), 0.95f, 0.96f, 0.97f, 1.0f);
+    r.uiRect(setPx_ + 28 * u, setPy_ + 58 * u, setPw_ - 56 * u, 2.0f * u, 0.42f, 0.43f, 0.45f, 1.0f);
 
     const char* labels[4] = { T(lang, S_SENS), T(lang, S_MUSIC), T(lang, S_SFX), T(lang, S_STEP_VOL) };
     float vals[4] = { (sens_ - 0.4f) / 1.8f, volMusic_, volSfx_, volStep_ };
@@ -1132,8 +1183,8 @@ void Game::drawSettingsBody(Renderer& r, float u) {
     for (int i = 0; i < 4; ++i) {
         float ty = setTrackY_ + (float)i * setTrackGap_;
         float t01 = clampf(vals[i], 0, 1);
-        r.uiTextAuto(setTrackX_, ty - 30 * u, 1.7f * u, labels[i], 0.20f, 0.21f, 0.23f, 1.0f);
-        r.uiText(setPx_ + setPw_ - 30 * u - r.uiTextWidth(1.7f * u, txt[i]), ty - 30 * u, 1.7f * u, txt[i], 0.16f, 0.16f, 0.18f, 1.0f);
+        r.uiTextAuto(setTrackX_, ty - 30 * u, 1.7f * u, labels[i], 0.92f, 0.93f, 0.94f, 1.0f);
+        r.uiText(setPx_ + setPw_ - 30 * u - r.uiTextWidth(1.7f * u, txt[i]), ty - 30 * u, 1.7f * u, txt[i], 0.78f, 0.80f, 0.82f, 1.0f);
         // plain inset track + grey knob, the same language as the hotbar slots
         r.uiRect(setTrackX_, ty - tt * 0.5f, setTrackW_, tt, 0.24f, 0.25f, 0.26f, 1.0f);
         r.uiRect(setTrackX_, ty - tt * 0.5f, setTrackW_, 1.5f * u, 0.16f, 0.17f, 0.18f, 1.0f);
@@ -1300,7 +1351,8 @@ void Game::drawHud(Renderer& r) {
         textCenterS(r, cx, cy + 24 * u, 2.2f * u, T(lang, S_RESPAWN), 0.88f, 0.90f, 0.92f, 0.90f, u);
     }
 
-    if (chestOpen_) drawChest(r);
+    if (craftOpen_) drawCraft(r);
+    else if (chestOpen_) drawChest(r);
     else if (invOpen_) drawInventory(r);
     if (layoutEdit_) drawLayoutTicks(r);
     if (settingsOpen_) {
@@ -1507,4 +1559,142 @@ void Game::startGame(bool load) {
     settingsOpen_ = false;
     screen_ = SC_PLAY;
     layout();
+}
+
+// ---------------------------------------------------------------- 0.3.7 crafting
+bool Game::canCraft(int idx) const {
+    if (idx < 0 || idx >= kRecipeCount) return false;
+    const CraftRec& rc = kRecipes[idx];
+    for (int i = 0; i < rc.inN; ++i) {
+        uint8_t b = rc.in[i].b;
+        if (b == 0 || b >= B_COUNT) continue;
+        if (inv[b] < rc.in[i].n) return false;
+    }
+    return true;
+}
+
+void Game::makeCraft(int idx) {
+    if (idx < 0 || idx >= kRecipeCount) return;
+    const CraftRec& rc = kRecipes[idx];
+    if (!canCraft(idx)) { sayId(S_NO_MATS); audio_.click(); return; }
+    for (int i = 0; i < rc.inN; ++i) {
+        uint8_t b = rc.in[i].b;
+        if (b == 0 || b >= B_COUNT) continue;
+        inv[b] = (uint8_t)(inv[b] - rc.in[i].n);
+    }
+    inv[rc.out] = (uint8_t)std::min(255, (int)inv[rc.out] + (int)rc.outN);
+    audio_.place();
+    sayId(S_CRAFT_OK);
+}
+
+void Game::openTableAt(int x, int y, int z) {
+    (void)x; (void)y; (void)z;      // recipes are carried by the player, any table works
+    craftOpen_ = true; chestOpen_ = false; invOpen_ = false; settingsOpen_ = false;
+    craftSel_ = 0;
+    layout();
+}
+
+void Game::drawCraft(Renderer& r) {
+    float u = h_ / 720.0f;
+    r.uiRect(0, 0, (float)w_, (float)h_, 0.0f, 0.0f, 0.0f, 0.54f);
+    mcPanel(r, craftPx_, craftPy_, craftPw_, craftPh_, u);
+    textCenterS(r, craftPx_ + craftPw_ * 0.5f, craftPy_ + 20 * u, 2.8f * u, T(lang, S_CRAFT), 0.95f, 0.96f, 0.97f, 1.0f, u);
+    r.uiRect(craftPx_ + 20 * u, craftPy_ + 62 * u, craftPw_ - 40 * u, 2.0f * u, 0.36f, 0.37f, 0.39f, 1.0f);
+    textCenterS(r, craftPx_ + craftPw_ * 0.5f, craftPy_ + 72 * u, 1.5f * u, T(lang, S_CRAFT_HINT), 0.86f, 0.86f, 0.84f, 0.95f, u);
+
+    // ---- recipe rows on the left
+    for (int i = 0; i < kRecipeCount; ++i) {
+        float bx = craftPx_ + 22 * u, by = craftPy_ + 96 * u + i * 60 * u, bw = 330 * u, bh = 52 * u;
+        bool on = (i == craftSel_);
+        bool ok = canCraft(i);
+        r.uiRect(bx, by, bw, bh, on ? 0.30f : 0.20f, on ? 0.31f : 0.21f, on ? 0.33f : 0.22f, 0.98f);
+        r.uiRect(bx, by, bw, 2.0f * u, on ? 0.90f : 0.32f, on ? 0.91f : 0.33f, on ? 0.92f : 0.35f, 1.0f);
+        itemCell(r, bx + 6 * u, by + 6 * u, 40 * u, u, kRecipes[i].out, 1);
+        std::string nm = T(lang, blockStrId(kRecipes[i].out));
+        r.uiTextAuto(bx + 54 * u, by + 8 * u, 1.9f * u, nm, ok ? 1.0f : 0.66f, ok ? 1.0f : 0.66f, ok ? 1.0f : 0.68f, 1.0f);
+        char outn[16]; snprintf(outn, sizeof(outn), "x%d", (int)kRecipes[i].outN);
+        r.uiTextAuto(bx + 54 * u, by + 31 * u, 1.3f * u, outn, 0.62f, 0.63f, 0.65f, 1.0f);
+        // ingredient chips on the right: small cube + xN, red when short
+        float ix = bx + bw - 22 * u, iy = by + 16 * u;   // right-aligned, drawn right to left
+        for (int k = kRecipes[i].inN - 1; k >= 0; --k) {
+            uint8_t b = kRecipes[i].in[k].b;
+            if (b == 0 || b >= B_COUNT) continue;
+            char buf[12]; snprintf(buf, sizeof(buf), "x%d", (int)kRecipes[i].in[k].n);
+            float tw2 = r.uiTextAutoWidth(1.3f * u, buf);
+            ix -= tw2;
+            bool have = inv[b] >= kRecipes[i].in[k].n;
+            r.uiTextAuto(ix, iy + 3 * u, 1.3f * u, buf, have ? 0.80f : 0.88f, have ? 0.82f : 0.40f, have ? 0.84f : 0.34f, 1.0f);
+            ix -= 20 * u;
+            itemCell(r, ix, iy, 20 * u, u, b, 1);
+            ix -= 12 * u;
+        }
+    }
+
+    // ---- selected recipe detail on the right
+    if (craftSel_ >= 0 && craftSel_ < kRecipeCount) {
+        const CraftRec& rc = kRecipes[craftSel_];
+        float dx = craftPx_ + 388 * u;
+        mcSlot(r, dx, craftPy_ + 96 * u, 92 * u, u, false);
+        itemCell(r, dx, craftPy_ + 96 * u, 92 * u, u, rc.out, 1);
+        std::string nm = T(lang, blockStrId(rc.out));
+        textCenterS(r, dx + 46 * u, craftPy_ + 96 * u + 92 * u + 12 * u, 2.1f * u, nm, 1.0f, 1.0f, 1.0f, 1.0f, u);
+        char cnt[32]; snprintf(cnt, sizeof(cnt), "x%d", (int)rc.outN);
+        textCenterS(r, dx + 46 * u, craftPy_ + 96 * u + 92 * u + 40 * u, 1.4f * u, cnt, 0.78f, 0.80f, 0.82f, 1.0f, u);
+
+        float ly = craftPy_ + 268 * u;
+        r.uiTextAuto(dx, ly, 1.5f * u, T(lang, S_NEED), 0.80f, 0.81f, 0.83f, 1.0f);
+        ly += 22 * u;
+        for (int k = 0; k < rc.inN; ++k) {
+            uint8_t b = rc.in[k].b;
+            if (b == 0 || b >= B_COUNT) continue;
+            itemCell(r, dx, ly, 26 * u, u, b, 1);
+            std::string inm = T(lang, blockStrId(b));
+            r.uiTextAuto(dx + 32 * u, ly + 2 * u, 1.5f * u, inm, 0.88f, 0.89f, 0.90f, 1.0f);
+            char buf[48];
+            snprintf(buf, sizeof(buf), "%d/%d", (int)inv[b], (int)rc.in[k].n);
+            bool have = inv[b] >= rc.in[k].n;
+            r.uiTextAuto(dx + 168 * u, ly + 2 * u, 1.5f * u, buf, have ? 0.80f : 0.92f, have ? 0.88f : 0.38f, have ? 0.62f : 0.32f, 1.0f);
+            ly += 30 * u;
+        }
+    }
+
+    for (const Btn& b : btns_)
+        if (b.id == BTN_CRAFT_MAKE) {
+            bool on = canCraft(craftSel_);
+            mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 2.2f * u);
+            if (!on) r.uiRect(b.x + 3 * u, b.y + 3 * u, b.w - 6 * u, b.h - 6 * u, 0.0f, 0.0f, 0.0f, 0.38f);
+        } else if (b.id == BTN_CRAFT_CLOSE) {
+            mcButton(r, b.x, b.y, b.w, b.h, u, false, b.label, 2.0f * u);
+        }
+}
+
+// ---------------------------------------------------------------- 0.3.7 intro
+void Game::drawIntro(Renderer& r) {
+    r.uiBegin(w_, h_);
+    float u = h_ / 720.0f;
+    // one smooth full-screen dim instead of a hard band edge: the planets still read, the text pops
+    r.uiRect(0, 0, (float)w_, (float)h_, 0.02f, 0.03f, 0.05f, 0.24f);
+    float cy = h_ * 0.50f;
+
+    const float t0[3] = {0.9f, 2.9f, 4.9f};
+    const int sid[3] = {S_INTRO1, S_INTRO2, S_INTRO3};
+    for (int i = 0; i < 3; ++i) {
+        float t = introT_ - t0[i];
+        float a = 0.0f;
+        if (t > 0.0f) {
+            a = std::min(1.0f, t / 1.1f);
+            float holdEnd = 3.4f + i * 0.6f;
+            if (t > holdEnd) a *= std::max(0.0f, 1.0f - (t - holdEnd) / 1.0f);
+        }
+        if (a <= 0.01f) continue;
+        float sz = (i == 0) ? 3.0f * u : 2.2f * u;
+        float yy = cy - 58 * u + i * 58 * u;
+        textCenterS(r, w_ * 0.5f, yy, sz, T(lang, sid[i]), 0.97f, 0.97f, 0.95f, a, u);
+    }
+    // skip hint fades in after a moment
+    if (introT_ > 1.6f) {
+        float a = std::min(1.0f, (introT_ - 1.6f) / 1.2f) * 0.72f;
+        textCenterS(r, w_ * 0.5f, h_ - 52 * u, 1.6f * u, T(lang, S_TAP_START), 0.92f, 0.92f, 0.92f, a, u);
+    }
+    r.uiEnd();
 }

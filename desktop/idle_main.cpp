@@ -120,6 +120,21 @@ int main(int argc, char** argv) {
     if (getenv("SAVES")) game.savesOpen_ = true;
     if (getenv("SETTINGS")) game.settingsOpen_ = true;
     if (getenv("INV")) game.invOpen_ = true;
+    if (getenv("INTRO")) { game.screen_ = SC_INTRO; game.introT_ = atof(getenv("INTRO")); }
+    if (getenv("CRAFT")) {
+        game.screen_ = SC_PLAY;
+        game.inv[B_COPPER] = 7; game.inv[B_ROCK] = 5; game.inv[B_METAL] = 4;
+        game.inv[B_CRYSTAL] = 2; game.inv[B_SAND] = 6; game.inv[B_LAMP] = 1;
+        game.openTableAt(0, 0, 0);
+        game.craftSel_ = atoi(getenv("CRAFT"));
+    }
+    if (getenv("TABLEW")) {                  // the table standing in the world, aimed at
+        game.world.set(35, game.world.topAt(35, 36) + 1, 36, B_TABLE);
+        game.world.set(35, game.world.topAt(35, 36) + 2, 36, B_TABLE);
+        game.camPos = v3(35.0f, (float)game.world.topAt(35, 38) + 1.0f, 38.0f);
+        game.setLook(0.0f, -0.42f);
+        game.placeAnim_ = 0.0f;
+    }
     if (getenv("DROP")) {
         // a few freshly broken blocks lying on the ground in front of the camera
         game.setLook(-0.10f, -0.22f);

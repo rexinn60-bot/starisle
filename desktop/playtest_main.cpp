@@ -536,9 +536,53 @@ int main(int argc, char** argv) {
         bool splash0 = (gp.screen_ == SC_SPLASH);
         for (int i = 0; i < 190; ++i) gp.update(InputFrame(), 1.0f / 60.0f);   // 3.1 s: still the logo
         bool stillLogo = (gp.screen_ == SC_SPLASH);
-        for (int i = 0; i < 60; ++i) gp.update(InputFrame(), 1.0f / 60.0f);    // 4.1 s: title
-        snprintf(buf, sizeof buf, "boot splash=%d at3s=%d screen=%d", (int)splash0, (int)stillLogo, (int)gp.screen_);
-        check("boot shows the splash then the title", splash0 && stillLogo && gp.screen_ == SC_MENU, buf);
+        for (int i = 0; i < 60; ++i) gp.update(InputFrame(), 1.0f / 60.0f);    // 4.1 s: the intro starts
+        bool inIntro = (gp.screen_ == SC_INTRO);
+        for (int i = 0; i < 540; ++i) gp.update(InputFrame(), 1.0f / 60.0f);   // +9 s: the title screen
+        snprintf(buf, sizeof buf, "boot splash=%d at3s=%d intro=%d screen=%d", (int)splash0, (int)stillLogo, (int)inIntro, (int)gp.screen_);
+        check("boot shows the splash, then the intro, then the title", splash0 && stillLogo && inIntro && gp.screen_ == SC_MENU, buf);
+    }
+
+    // 28b) the intro can be skipped with a tap
+    {
+        Harness ig; ig.w = hs.w; ig.h = hs.h; ig.g.init(ig.w, ig.h, dir, true);
+        ig.g.screen_ = SC_INTRO; ig.g.introT_ = 1.0f; ig.g.layout();
+        ig.tap(0.5f, 0.5f);
+        ig.frame(); ig.frame();
+        snprintf(buf, sizeof buf, "type=%d screen=%d", (int)ig.g.screen_, (int)ig.g.screen_);
+        check("a tap skips the intro", ig.g.screen_ == SC_MENU, buf);
+    }
+
+    // 28c) crafting table: open it, check materials, consume and produce
+    {
+        Harness cg; cg.w = hs.w; cg.h = hs.h; cg.g.init(cg.w, cg.h, dir, true);
+        cg.g.screen_ = SC_PLAY;
+        cg.g.inv[B_COPPER] = 5; cg.g.inv[B_ROCK] = 4; cg.g.inv[B_TABLE] = 0;
+        cg.g.openTableAt(10, 30, 10);
+        bool opened = cg.g.craftOpen_;
+        bool ok0 = cg.g.canCraft(0);
+        cg.g.makeCraft(0);                       // 3 copper + 2 rock -> 1 table
+        snprintf(buf, sizeof buf, "open=%d can=%d table=%d copper=%d rock=%d",
+                 (int)opened, (int)ok0, (int)cg.g.inv[B_TABLE], (int)cg.g.inv[B_COPPER], (int)cg.g.inv[B_ROCK]);
+        check("crafting consumes materials and adds the output",
+              opened && ok0 && cg.g.inv[B_TABLE] == 1 && cg.g.inv[B_COPPER] == 2 && cg.g.inv[B_ROCK] == 2, buf);
+        cg.g.inv[B_O2GEN] = 0; cg.g.inv[B_CRYSTAL] = 1; cg.g.inv[B_METAL] = 1; cg.g.inv[B_LAMP] = 0;
+        cg.g.makeCraft(5);                       // 3 crystal + 3 metal + 1 lamp: not enough
+        bool blocked = (cg.g.inv[B_O2GEN] == 0);
+        cg.g.craftOpen_ = false;
+        check("a recipe without materials is refused", blocked, "o2gen stayed 0");
+    }
+
+    // 28d) the pack no longer closes itself when a cell is tapped
+    {
+        Harness bg; bg.w = hs.w; bg.h = hs.h; bg.g.init(bg.w, bg.h, dir, true);
+        bg.g.screen_ = SC_PLAY; bg.g.sel = 2; bg.g.inv[B_GLASS] = 4;
+        bg.g.invOpen_ = true; bg.g.layout();
+        const Btn* cell = nullptr;
+        for (const Btn& b : bg.g.buttons()) if (b.id == BTN_INV_BASE + (int)B_GLASS - 1) cell = &b;
+        if (cell) bg.tap((cell->x + cell->w * 0.5f) / bg.w, (cell->y + cell->h * 0.5f) / bg.h);
+        snprintf(buf, sizeof buf, "open=%d slot=%d", (int)bg.g.invOpen_, (int)bg.g.hotbar_[2]);
+        check("the pack stays open after picking a cell", bg.g.invOpen_ && bg.g.hotbar_[2] == B_GLASS, buf);
     }
 
     // 29) the pack opens with the bag button and can refill the selected slot

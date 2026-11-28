@@ -6,6 +6,7 @@ enum BlockId : uint8_t {
     B_AIR = 0, B_ROCK, B_REGOLITH, B_ICE, B_CRYSTAL, B_METAL, B_GLASS, B_O2GEN, B_LAMP, B_STRUT,
     B_COPPER, B_MOSS, B_SAND,          // 0.3.4: three more things to dig up
     B_CHEST,                            // 0.3.5: a chest you can put things in
+    B_TABLE,                            // 0.3.7: crafting table
     B_COUNT
 };
 

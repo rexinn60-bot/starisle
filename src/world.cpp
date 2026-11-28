@@ -16,6 +16,7 @@ static const BlockDef kBlocks[B_COUNT] = {
     /* B_MOSS    */ {"MOSS",    13, 13, 14, true,  0.00f, 0.35f},
     /* B_SAND    */ {"SAND",    15, 15, 15, true,  0.00f, 0.30f},
     /* B_CHEST   */ {"CHEST",   19, 19, 19, true,  0.00f, 0.55f},
+    /* B_TABLE   */ {"TABLE",   20, 21, 20, true,  0.00f, 0.60f},
 };
 const BlockDef& blockDef(uint8_t id) { return kBlocks[id < B_COUNT ? id : 0]; }
 
